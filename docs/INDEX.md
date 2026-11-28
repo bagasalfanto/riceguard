@@ -2,7 +2,7 @@
 scope: docs-index
 canonical-for: ["peta dokumentasi", "routing dokumen per tugas", "daftar berkas harness"]
 sources: ["AGENTS.md", "docs-map.json", "docs/"]
-last-verified: 2026-11-28
+last-verified: 2026-11-29
 ---
 
 # Indeks Dokumentasi RiceGuard
@@ -21,6 +21,7 @@ Aturan kanonik: satu fakta hidup di **satu** berkas. Bila fakta muncul di dua te
 | Memahami gambaran proyek, angka dasar, batasan klaim | `docs/CONTEXT.md` |
 | Menyentuh teks antarmuka (label, judul, tombol, status, URL, CSV) | `docs/KAMUS_KOSAKATA.md`, `GLOSSARY.md` |
 | Merancang/mengaudit UI publik & admin, tema OKLCH, peta, grafik, PDF | `docs/DESIGN.md` |
+| Rencana perombakan desain FE, token OKLCH, kosakata ID, & blueprint 19 layar | `docs/redesign/00-master-plan.md` |
 | Menambah/ubah tabel database, kolom, enum, JSONB, ERD, seed | `docs/DOMAIN_MODEL.md` |
 | Peran publik vs admin, auth JWT, siklus versi, wizard, audit log | `docs/ROLES_WORKFLOW.md` |
 | Konvensi REST API, auth header, format error, cache, CORS | `docs/api/README.md` |
@@ -80,6 +81,29 @@ Jika tugas menyentuh kode di `apps/api/` atau `apps/web/`, baca juga `AGENTS.md`
 | `docs/tickets/wave-11-ai-forecast.md` | tiket wave 11 | proxy `/forecast` ter-gating, isolasi, `/prediksi` | `docs/tickets/README.md` | 2026-11-26 |
 | `docs/rekap-riceguard.md` | rekap Trello | snapshot status task tim per PIC (bukan spesifikasi produk) | Trello board 24 Nov | 2026-11-27 |
 | `docs/RiceGuard — PRD & Dokumen Teknis (FE + BE).md` | spesifikasi produk historis | PRD & checklist kriteria fitur awal (arsip rujukan) | `docs/` | 2026-11-26 |
+| `docs/redesign/00-master-plan.md` | rencana redesign FE | visi editorial agraria, sintesis referensi, peta 19 layar, urutan fase | `references/`, `apps/web/src/router.tsx` | 2026-11-29 |
+| `docs/redesign/01-design-tokens.md` | token redesign FE | palet OKLCH `:root`/`.dark`, HUD peta, tipografi Manrope/Public Sans/JetBrains Mono, motion | `apps/web/src/styles/index.css`, `apps/web/index.html` | 2026-11-29 |
+| `docs/redesign/02-bahasa-kosakata.md` | kosakata redesign FE | pemetaan 100% Bahasa Indonesia baku (`Seimbang`, `Neraca Beras`, status versi) | `docs/KAMUS_KOSAKATA.md`, `apps/web/src/lib/status.ts` | 2026-11-29 |
+| `docs/redesign/03-shell-navigasi-peta.md` | shell & peta redesign | `LandingLayout`, `AppShellLayout`, `AdminLayout`, 404, komponen WebGIS HUD & arcs | `apps/web/src/components/layout/`, `apps/web/src/components/map/` | 2026-11-29 |
+| `docs/redesign/screen-landing.md` | blueprint layar `/` | redesign beranda editorial agraria, hero foto terasering, KPI & sumber `/content` | `apps/web/src/features/landing/LandingPage.tsx` | 2026-11-29 |
+| `docs/redesign/screen-dashboard.md` | blueprint layar `/dashboard` | redesign dasbor nasional, KPI, peringkat 38 provinsi, grafik divergen | `apps/web/src/features/dashboard/DashboardPage.tsx` | 2026-11-29 |
+| `docs/redesign/screen-peta.md` | blueprint layar `/peta` | redesign peta penuh kanvas dengan HUD frosted-light & mode banding 2 tahun | `apps/web/src/features/map/PetaPage.tsx` | 2026-11-29 |
+| `docs/redesign/screen-analisis-daftar.md` | blueprint layar `/analisis` | redesign daftar & peringkat 38 provinsi, filter status/pulau/urut | `apps/web/src/features/analysis/AnalisisListView.tsx` | 2026-11-29 |
+| `docs/redesign/screen-analisis-detail.md` | blueprint layar `/analisis/:kode` | redesign detail provinsi, kartu pembuktian rumus terisi, pembulatan | `apps/web/src/features/analysis/AnalisisDetailView.tsx` | 2026-11-29 |
+| `docs/redesign/screen-distribusi.md` | blueprint layar `/distribusi` | redesign peta distribusi full-canvas dengan curved arcs & deck pemasok/matriks jarak | `apps/web/src/features/distribution/DistribusiPage.tsx` | 2026-11-29 |
+| `docs/redesign/screen-rekomendasi.md` | blueprint layar `/rekomendasi` | redesign rekomendasi alokasi resmi, explorer tabel & jejak jarak garis lurus | `apps/web/src/features/recommendations/OfficialRecommendationsTab.tsx` | 2026-11-29 |
+| `docs/redesign/screen-rekomendasi-simulasi.md` | blueprint layar `/rekomendasi/simulasi` | redesign simulasi skenario skoring bobot jarak vs kapasitas | `apps/web/src/features/recommendations/SimulationTab.tsx` | 2026-11-29 |
+| `docs/redesign/screen-tren.md` | blueprint layar `/tren` | redesign grafik tren multi-tahun & gating `< 2` tahun terpublikasi | `apps/web/src/features/trends/TrenPage.tsx` | 2026-11-29 |
+| `docs/redesign/screen-data.md` | blueprint layar `/data` | redesign transparansi data, 5 aturan validasi, unduhan & anchor `#batasan` | `apps/web/src/features/data/DataPage.tsx` | 2026-11-29 |
+| `docs/redesign/screen-laporan.md` | blueprint layar `/laporan` | redesign pusat cetak laporan A4 browser-print, CSV & Excel 4 jenis laporan | `apps/web/src/features/reports/LaporanPage.tsx` | 2026-11-29 |
+| `docs/redesign/screen-prediksi.md` | blueprint layar `/prediksi` | redesign prediksi AI terisolasi & penanganan jujur status `503` | `apps/web/src/features/forecast/PrediksiPage.tsx` | 2026-11-29 |
+| `docs/redesign/screen-admin-login.md` | blueprint layar `/admin/login` | redesign halaman masuk admin Supabase Auth & pesan konfigurasi | `apps/web/src/features/admin/AdminLoginPage.tsx` | 2026-11-29 |
+| `docs/redesign/screen-admin-dashboard.md` | blueprint layar `/admin` | redesign ringkasan admin, status versi & pintasan operasional | `apps/web/src/features/admin/AdminDashboardPage.tsx` | 2026-11-29 |
+| `docs/redesign/screen-admin-versi.md` | blueprint layar `/admin/versi` | redesign tabel daftar versi dataset & aksi siklus versi | `apps/web/src/features/admin/AdminVersionsPage.tsx` | 2026-11-29 |
+| `docs/redesign/screen-admin-upload.md` | blueprint layar `/admin/versi/baru` | redesign wizard unggah dataset `.csv`/`.txt` & pratinjau validasi | `apps/web/src/features/admin/AdminUploadWizardPage.tsx` | 2026-11-29 |
+| `docs/redesign/screen-admin-versi-detail.md` | blueprint layar `/admin/versi/:id` | redesign detail versi, editor inline provinsi, hitung ulang & publish/rollback | `apps/web/src/features/admin/AdminVersionDetailPage.tsx` | 2026-11-29 |
+| `docs/redesign/screen-admin-konten.md` | blueprint layar `/admin/konten` | redesign editor konten beranda (`/content`) & sumber data (`/sources`) | `apps/web/src/features/admin/AdminContentPage.tsx` | 2026-11-29 |
+| `docs/redesign/screen-admin-log.md` | blueprint layar `/admin/log` | redesign log aktivitas admin dengan filter 9 aksi kanonik | `apps/web/src/features/admin/AdminAuditLogPage.tsx` | 2026-11-29 |
 
 Berkas aturan agent dan berkas mesin penegakan dokumentasi di luar `docs/` tetap terdaftar di sini karena memengaruhi routing dan validasi otomatis (rincian mekanisme ada di `docs/RULES.md`):
 
