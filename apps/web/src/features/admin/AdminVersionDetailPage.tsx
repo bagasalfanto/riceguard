@@ -63,6 +63,7 @@ import {
   useAdminVersionProvinces,
   useAdminVersionRecommendations,
   useAdminVersions,
+  VALIDATION_STYLE,
   VERSION_STATUS_META,
   type AdminDeleteVersionResponse,
   type AdminPatchProvinceBody,
@@ -83,32 +84,27 @@ import { formatAngka, formatJiwa, formatKm, formatPersen, formatTon } from "@/li
 import { tampilanStatus, type StatusProvinsi } from "@/lib/status"
 
 function RuleBadge({ status }: { status: ValidationRuleStatus }) {
+  const style = VALIDATION_STYLE[status]
   if (status === "lulus") {
     return (
-      <Badge
-        className="border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300"
-        variant="outline"
-      >
+      <Badge className={style.badgeClass} variant="outline">
         <CheckCircle2 aria-hidden="true" className="size-3" />
-        Lulus
+        {style.label}
       </Badge>
     )
   }
   if (status === "peringatan") {
     return (
-      <Badge
-        className="border-amber-500/40 bg-amber-500/10 text-amber-700 dark:text-amber-300"
-        variant="outline"
-      >
+      <Badge className={style.badgeClass} variant="outline">
         <AlertTriangle aria-hidden="true" className="size-3" />
-        Peringatan
+        {style.label}
       </Badge>
     )
   }
   return (
-    <Badge variant="destructive">
+    <Badge className={style.badgeClass} variant="outline">
       <XCircle aria-hidden="true" className="size-3" />
-      Gagal
+      {style.label}
     </Badge>
   )
 }
@@ -131,9 +127,7 @@ export function AdminVersionDetailPage() {
   const recommendationsQuery = useAdminVersionRecommendations(id)
 
   const version = detailQuery.data?.version
-  const yearVersionsQuery = useAdminVersions(
-    version ? { tahun: version.tahun } : undefined,
-  )
+  const yearVersionsQuery = useAdminVersions(version ? { tahun: version.tahun } : undefined)
 
   const currentPublishedForYear = useMemo(() => {
     if (!version || !yearVersionsQuery.data) return null
@@ -225,7 +219,9 @@ export function AdminVersionDetailPage() {
       !Number.isFinite(beras) ||
       beras < 0
     ) {
-      setEditError("Pastikan seluruh nilai numerik valid (penduduk & konsumsi > 0, produksi ≥ 0).")
+      setEditError(
+        "Pastikan seluruh nilai numerik valid (penduduk & konsumsi > 0, produksi ≥ 0).",
+      )
       return
     }
 
@@ -250,7 +246,9 @@ export function AdminVersionDetailPage() {
         payload,
       )
       await invalidateVersionDetailQueries(queryClient, id)
-      toast.success(`Data ${editingRow.provinsi} diperbarui dan seluruh rekomendasi dihitung ulang.`)
+      toast.success(
+        `Data ${editingRow.provinsi} diperbarui dan seluruh rekomendasi dihitung ulang.`,
+      )
       setEditingRow(null)
     } catch (err) {
       const msg = err instanceof Error ? err.message : "Gagal menyimpan perubahan provinsi."
@@ -302,11 +300,11 @@ export function AdminVersionDetailPage() {
         invalidateDatasetQueries(queryClient, version.tahun),
       ])
       toast.success(
-        `Rollback berhasil: Tahun ${version.tahun} v${version.version_no} kini aktif di publik.`,
+        `Pemulihan berhasil: Tahun ${version.tahun} v${version.version_no} kini berstatus Dipublikasikan.`,
       )
       setConfirmRollbackOpen(false)
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Gagal melakukan rollback versi.")
+      toast.error(err instanceof Error ? err.message : "Gagal memulihkan versi.")
     } finally {
       setRollingBack(false)
     }
@@ -318,11 +316,11 @@ export function AdminVersionDetailPage() {
     try {
       await apiDelete<AdminDeleteVersionResponse>(`/admin/versions/${id}`)
       await invalidateDatasetQueries(queryClient, version.tahun)
-      toast.success(`Draft Tahun ${version.tahun} v${version.version_no} telah dihapus.`)
+      toast.success(`Draf Tahun ${version.tahun} v${version.version_no} telah dihapus.`)
       setConfirmDeleteOpen(false)
       navigate("/admin/versi")
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Gagal menghapus draft.")
+      toast.error(err instanceof Error ? err.message : "Gagal menghapus draf.")
     } finally {
       setDeleting(false)
     }
@@ -333,7 +331,7 @@ export function AdminVersionDetailPage() {
     if (!id || !version) return
     const trimmed = duplicateNotes.trim()
     if (!trimmed) {
-      toast.error("Catatan untuk draft baru wajib diisi.")
+      toast.error("Catatan untuk draf baru wajib diisi.")
       return
     }
     setDuplicating(true)
@@ -343,7 +341,7 @@ export function AdminVersionDetailPage() {
         { notes: trimmed },
       )
       await invalidateDatasetQueries(queryClient, version.tahun)
-      toast.success(`Draft baru v${res.version.version_no} dibuat dari v${version.version_no}.`)
+      toast.success(`Draf baru v${res.version.version_no} dibuat dari v${version.version_no}.`)
       setDuplicateOpen(false)
       navigate(`/admin/versi/${res.version.id}`)
     } catch (err) {
@@ -375,7 +373,7 @@ export function AdminVersionDetailPage() {
   if (detailQuery.isLoading) {
     return (
       <div className="space-y-4">
-        <Skeleton className="h-8 w-52" />
+        <Skeleton className="h-8 w-56" />
         <Skeleton className="h-28 w-full" />
         <Skeleton className="h-72 w-full" />
       </div>
@@ -385,7 +383,7 @@ export function AdminVersionDetailPage() {
   if (detailQuery.error || !detailQuery.data || !version) {
     return (
       <div className="space-y-4">
-        <Button asChild size="sm" variant="ghost">
+        <Button asChild className="-ml-2" size="sm" variant="ghost">
           <Link to="/admin/versi">
             <ArrowLeft aria-hidden="true" className="size-4" />
             Kembali ke Daftar Versi
@@ -417,8 +415,8 @@ export function AdminVersionDetailPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <Button asChild className="-ml-2 mb-2" size="sm" variant="ghost">
+      <div className="space-y-2">
+        <Button asChild className="-ml-2" size="sm" variant="ghost">
           <Link to="/admin/versi">
             <ArrowLeft aria-hidden="true" className="size-4" />
             Kembali ke Daftar Versi
@@ -428,22 +426,19 @@ export function AdminVersionDetailPage() {
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="space-y-2">
             <div className="flex flex-wrap items-center gap-2.5">
-              <h1 className="text-2xl font-semibold tracking-tight">
-                Tahun {version.tahun} · v{version.version_no}
+              <h1 className="font-display text-[1.625rem] font-bold leading-tight tracking-[-0.02em] sm:text-[1.75rem]">
+                Detail Versi {version.tahun} (v{version.version_no})
               </h1>
               <Badge className={statusMeta.badgeClass} variant="outline">
                 {statusMeta.label}
               </Badge>
               {validasi.lulus ? (
-                <Badge
-                  className="border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300"
-                  variant="outline"
-                >
+                <Badge className={VALIDATION_STYLE.lulus.badgeClass} variant="outline">
                   <CheckCircle2 aria-hidden="true" className="size-3" />
                   Validasi Lulus
                 </Badge>
               ) : (
-                <Badge variant="destructive">
+                <Badge className={VALIDATION_STYLE.gagal.badgeClass} variant="outline">
                   <XCircle aria-hidden="true" className="size-3" />
                   Validasi Gagal
                 </Badge>
@@ -452,25 +447,28 @@ export function AdminVersionDetailPage() {
             <p className="text-sm text-muted-foreground">
               {version.notes || "Tanpa catatan perubahan."}
             </p>
-            <div className="flex flex-wrap gap-x-5 gap-y-1 text-xs text-muted-foreground">
+            <div className="flex flex-wrap gap-x-5 gap-y-1 text-xs text-muted-foreground tabular-nums">
               <span>Dibuat: {formatTanggalWaktuId(version.created_at)}</span>
               {version.published_at ? (
                 <span>
-                  Dipublish: {formatTanggalWaktuId(version.published_at)}
+                  Dipublikasikan: {formatTanggalWaktuId(version.published_at)}
                   {version.published_by_nama ? ` oleh ${version.published_by_nama}` : ""}
                 </span>
               ) : null}
+              <span className="font-mono">ID: {version.id}</span>
             </div>
           </div>
         </div>
       </div>
 
-      <Card>
-        <CardHeader className="pb-3">
-          <CardTitle className="text-base">Aksi Versi ({statusMeta.label})</CardTitle>
+      <Card className="gap-3 py-4 shadow-none">
+        <CardHeader className="px-5 pb-0">
+          <CardTitle className="font-display text-base font-semibold tracking-[-0.015em]">
+            Aksi Siklus Versi ({statusMeta.label})
+          </CardTitle>
           <CardDescription>{statusMeta.description}</CardDescription>
         </CardHeader>
-        <CardContent className="flex flex-wrap items-center gap-2">
+        <CardContent className="flex flex-wrap items-center gap-2 px-5">
           {isDraft ? (
             <>
               <Button
@@ -494,7 +492,7 @@ export function AdminVersionDetailPage() {
                   to={`/dashboard?version_id=${version.id}&tahun=${version.tahun}`}
                 >
                   <ExternalLink aria-hidden="true" className="size-4" />
-                  Preview Publik
+                  Pratinjau Publik
                 </Link>
               </Button>
 
@@ -504,7 +502,7 @@ export function AdminVersionDetailPage() {
                 size="sm"
               >
                 <Rocket aria-hidden="true" className="size-4" />
-                Publish
+                Publikasikan
               </Button>
 
               <Button
@@ -514,7 +512,7 @@ export function AdminVersionDetailPage() {
                 variant="destructive"
               >
                 <Trash2 aria-hidden="true" className="size-4" />
-                Hapus Draft
+                Hapus Draf
               </Button>
             </>
           ) : null}
@@ -526,7 +524,7 @@ export function AdminVersionDetailPage() {
               size="sm"
             >
               <RotateCcw aria-hidden="true" className="size-4" />
-              Rollback ke Versi Ini
+              Pulihkan Versi
             </Button>
           ) : null}
 
@@ -541,7 +539,7 @@ export function AdminVersionDetailPage() {
                 variant="outline"
               >
                 <Copy aria-hidden="true" className="size-4" />
-                Duplikat jadi Draft
+                Duplikat
               </Button>
 
               <Button
@@ -563,27 +561,27 @@ export function AdminVersionDetailPage() {
       </Card>
 
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="rounded-lg border bg-card p-3.5">
-          <p className="text-xs text-muted-foreground">Produksi Beras</p>
-          <p className="mt-1 text-lg font-semibold tabular-nums">
+        <div className="rounded-xl border bg-card p-4">
+          <p className="text-xs font-medium text-muted-foreground">Produksi Beras</p>
+          <p className="mt-1 text-lg font-bold tabular-nums">
             {formatTon(ringkasan?.produksi_beras_ton)}
           </p>
         </div>
-        <div className="rounded-lg border bg-card p-3.5">
-          <p className="text-xs text-muted-foreground">Kebutuhan Beras</p>
-          <p className="mt-1 text-lg font-semibold tabular-nums">
+        <div className="rounded-xl border bg-card p-4">
+          <p className="text-xs font-medium text-muted-foreground">Kebutuhan Beras</p>
+          <p className="mt-1 text-lg font-bold tabular-nums">
             {formatTon(ringkasan?.kebutuhan_beras_ton)}
           </p>
         </div>
-        <div className="rounded-lg border bg-card p-3.5">
-          <p className="text-xs text-muted-foreground">Rice Balance</p>
-          <p className="mt-1 text-lg font-semibold tabular-nums">
+        <div className="rounded-xl border bg-card p-4">
+          <p className="text-xs font-medium text-muted-foreground">Neraca Beras</p>
+          <p className="mt-1 text-lg font-bold tabular-nums">
             {formatTon(ringkasan?.rice_balance_ton)}
           </p>
         </div>
-        <div className="rounded-lg border bg-card p-3.5">
-          <p className="text-xs text-muted-foreground">Rasio Swasembada</p>
-          <p className="mt-1 text-lg font-semibold tabular-nums">
+        <div className="rounded-xl border bg-card p-4">
+          <p className="text-xs font-medium text-muted-foreground">Rasio Swasembada</p>
+          <p className="mt-1 text-lg font-bold tabular-nums">
             {ringkasan?.rasio_swasembada !== undefined && ringkasan?.rasio_swasembada !== null
               ? formatAngka(ringkasan.rasio_swasembada, 3)
               : "—"}
@@ -606,11 +604,11 @@ export function AdminVersionDetailPage() {
         <TabsContent className="mt-4 space-y-4" value="provinces">
           {!isDraft ? (
             <Alert>
-              <AlertTriangle aria-hidden="true" />
+              <AlertTriangle aria-hidden="true" className="text-status-balanced-fg" />
               <AlertTitle>Versi Terkunci ({statusMeta.label})</AlertTitle>
               <AlertDescription>
-                Data pada versi berstatus {statusMeta.label.toLowerCase()} tidak dapat diubah.
-                Gunakan tombol &ldquo;Duplikat jadi Draft&rdquo; bila ingin melakukan koreksi.
+                Data pada versi berstatus {statusMeta.label} tidak dapat diubah. Gunakan tombol
+                &ldquo;Duplikat&rdquo; bila ingin membuat draf baru untuk koreksi.
               </AlertDescription>
             </Alert>
           ) : null}
@@ -625,13 +623,13 @@ export function AdminVersionDetailPage() {
             />
             <select
               aria-label="Filter status provinsi"
-              className="h-9 rounded-md border border-input bg-background px-3 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
+              className="h-9 rounded-md border border-input bg-background px-3 text-sm outline-none transition-colors duration-150 focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
               onChange={(e) => setProvinceStatusFilter(e.target.value as "" | StatusProvinsi)}
               value={provinceStatusFilter}
             >
               <option value="">Semua status</option>
               <option value="surplus">Surplus</option>
-              <option value="balanced">Balanced</option>
+              <option value="balanced">Seimbang</option>
               <option value="defisit">Defisit</option>
             </select>
           </div>
@@ -642,14 +640,23 @@ export function AdminVersionDetailPage() {
             <Alert variant="destructive">
               <AlertCircle aria-hidden="true" />
               <AlertTitle>Gagal memuat tabel provinsi</AlertTitle>
-              <AlertDescription>
-                {provincesQuery.error instanceof Error
-                  ? provincesQuery.error.message
-                  : "Terjadi kesalahan."}
+              <AlertDescription className="flex flex-wrap items-center justify-between gap-2">
+                <span>
+                  {provincesQuery.error instanceof Error
+                    ? provincesQuery.error.message
+                    : "Terjadi kesalahan."}
+                </span>
+                <Button onClick={() => void provincesQuery.refetch()} size="sm" variant="outline">
+                  Coba Lagi
+                </Button>
               </AlertDescription>
             </Alert>
+          ) : filteredProvinces.length === 0 ? (
+            <div className="rounded-xl border bg-card py-10 text-center text-sm text-muted-foreground">
+              Tidak ada provinsi yang cocok dengan filter pencarian.
+            </div>
           ) : (
-            <div className="rounded-lg border">
+            <div className="overflow-x-auto rounded-xl border bg-card">
               <Table>
                 <TableHeader>
                   <TableRow>
@@ -660,7 +667,7 @@ export function AdminVersionDetailPage() {
                     <TableHead className="text-right">Padi (GKG)</TableHead>
                     <TableHead className="text-right">Beras</TableHead>
                     <TableHead className="text-right">Kebutuhan</TableHead>
-                    <TableHead className="text-right">Balance</TableHead>
+                    <TableHead className="text-right">Neraca Beras</TableHead>
                     <TableHead className="text-right">Rasio</TableHead>
                     <TableHead>Status</TableHead>
                     {isDraft ? <TableHead className="text-right">Aksi</TableHead> : null}
@@ -677,7 +684,7 @@ export function AdminVersionDetailPage() {
                             <span className="font-medium">{row.provinsi}</span>
                             {row.is_edited ? (
                               <Badge
-                                className="border-amber-500/40 bg-amber-500/10 text-[10px] text-amber-700 dark:text-amber-300"
+                                className="border-status-balanced/40 bg-status-balanced/15 text-[10px] text-status-balanced-fg"
                                 variant="outline"
                               >
                                 Diedit
@@ -740,20 +747,27 @@ export function AdminVersionDetailPage() {
             <Alert variant="destructive">
               <AlertCircle aria-hidden="true" />
               <AlertTitle>Gagal memuat rekomendasi</AlertTitle>
-              <AlertDescription>
-                {recommendationsQuery.error instanceof Error
-                  ? recommendationsQuery.error.message
-                  : "Terjadi kesalahan."}
+              <AlertDescription className="flex flex-wrap items-center justify-between gap-2">
+                <span>
+                  {recommendationsQuery.error instanceof Error
+                    ? recommendationsQuery.error.message
+                    : "Terjadi kesalahan."}
+                </span>
+                <Button
+                  onClick={() => void recommendationsQuery.refetch()}
+                  size="sm"
+                  variant="outline"
+                >
+                  Coba Lagi
+                </Button>
               </AlertDescription>
             </Alert>
           ) : recommendations.length === 0 ? (
-            <Card>
-              <CardContent className="py-10 text-center text-sm text-muted-foreground">
-                Tidak ada rekomendasi distribusi pada versi ini.
-              </CardContent>
-            </Card>
+            <div className="rounded-xl border bg-card py-10 text-center text-sm text-muted-foreground">
+              Tidak ada rekomendasi distribusi pada versi ini.
+            </div>
           ) : (
-            <div className="rounded-lg border">
+            <div className="overflow-x-auto rounded-xl border bg-card">
               <Table>
                 <TableHeader>
                   <TableRow>
@@ -761,7 +775,7 @@ export function AdminVersionDetailPage() {
                     <TableHead>Dari (Surplus)</TableHead>
                     <TableHead>Ke (Defisit)</TableHead>
                     <TableHead className="text-right">Alokasi</TableHead>
-                    <TableHead className="text-right">Jarak</TableHead>
+                    <TableHead className="text-right">Jarak Garis Lurus</TableHead>
                     <TableHead className="text-right">Tutup Defisit</TableHead>
                     <TableHead>Penjelasan</TableHead>
                   </TableRow>
@@ -793,62 +807,64 @@ export function AdminVersionDetailPage() {
         </TabsContent>
 
         <TabsContent className="mt-4 space-y-4" value="validation">
-          <div className="space-y-3">
+          <div className="divide-y rounded-xl border bg-card">
             {validasi.aturan.map((rule) => {
               const formatted = formatValidationDetail(rule)
               return (
-                <Card key={rule.kode}>
-                  <CardHeader className="pb-2">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <div>
-                        <CardTitle className="text-base">{rule.label}</CardTitle>
-                        <CardDescription className="font-mono text-xs">{rule.kode}</CardDescription>
-                      </div>
-                      <RuleBadge status={rule.status} />
+                <div key={rule.kode} className="space-y-2 p-5">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <p className="font-display text-sm font-semibold">{rule.label}</p>
+                      <p className="font-mono text-xs text-muted-foreground">{rule.kode}</p>
                     </div>
-                  </CardHeader>
-                  <CardContent className="space-y-2">
-                    <p className="text-sm text-muted-foreground">{formatted.summary}</p>
-                    {formatted.rows.length > 0 ? (
-                      <dl className="grid gap-1.5 rounded-md bg-muted/40 p-2.5 text-xs sm:grid-cols-2">
-                        {formatted.rows.map((item) => (
-                          <div key={item.label} className="flex justify-between gap-2">
-                            <dt className="text-muted-foreground">{item.label}</dt>
-                            <dd className={item.mono ? "font-mono" : "font-medium"}>
-                              {item.value}
-                            </dd>
-                          </div>
-                        ))}
-                      </dl>
-                    ) : null}
-                  </CardContent>
-                </Card>
+                    <RuleBadge status={rule.status} />
+                  </div>
+                  <p className="text-sm text-muted-foreground">{formatted.summary}</p>
+                  {formatted.rows.length > 0 ? (
+                    <dl className="grid gap-1.5 rounded-lg bg-muted/40 p-2.5 text-xs sm:grid-cols-2">
+                      {formatted.rows.map((item) => (
+                        <div key={item.label} className="flex justify-between gap-2">
+                          <dt className="text-muted-foreground">{item.label}</dt>
+                          <dd
+                            className={
+                              item.mono
+                                ? "font-mono tabular-nums"
+                                : "font-medium tabular-nums"
+                            }
+                          >
+                            {item.value}
+                          </dd>
+                        </div>
+                      ))}
+                    </dl>
+                  ) : null}
+                </div>
               )
             })}
           </div>
 
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-base">File Sumber Tersimpan</CardTitle>
+          <Card className="gap-0 overflow-hidden py-0 shadow-none">
+            <CardHeader className="border-b px-5 py-4">
+              <CardTitle className="font-display text-base font-semibold tracking-[-0.015em]">
+                Berkas Sumber Tersimpan
+              </CardTitle>
               <CardDescription>
-                Referensi file mentah yang digunakan saat versi ini dibuat.
+                Referensi berkas mentah yang digunakan saat versi ini dibuat.
               </CardDescription>
             </CardHeader>
-            <CardContent>
+            <CardContent className="p-0">
               {sourceList.length === 0 ? (
-                <p className="text-sm text-muted-foreground">
-                  Tidak ada metadata file mentah tercatat.
+                <p className="px-5 py-6 text-sm text-muted-foreground">
+                  Tidak ada metadata berkas mentah tercatat.
                 </p>
               ) : (
-                <ul className="divide-y rounded-lg border">
+                <ul className="divide-y">
                   {sourceList.map((sf) => (
                     <li
                       key={`${sf.key}-${sf.nama_file}`}
-                      className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 text-sm"
+                      className="flex flex-wrap items-center justify-between gap-2 px-5 py-3 text-sm"
                     >
-                      <span className="font-medium">
-                        {RAW_SOURCE_LABELS[sf.key] ?? sf.key}
-                      </span>
+                      <span className="font-medium">{RAW_SOURCE_LABELS[sf.key] ?? sf.key}</span>
                       <span className="font-mono text-xs text-muted-foreground">
                         {sf.nama_file}
                       </span>
@@ -862,17 +878,15 @@ export function AdminVersionDetailPage() {
 
         <TabsContent className="mt-4" value="history">
           {edits.length === 0 ? (
-            <Card>
-              <CardContent className="flex flex-col items-center gap-2 py-10 text-center">
-                <History aria-hidden="true" className="size-7 text-muted-foreground" />
-                <p className="font-medium">Belum ada edit manual per provinsi</p>
-                <p className="text-sm text-muted-foreground">
-                  Seluruh angka pada versi ini masih berasal dari upload awal.
-                </p>
-              </CardContent>
-            </Card>
+            <div className="flex flex-col items-center gap-2 rounded-xl border bg-card py-10 text-center">
+              <History aria-hidden="true" className="size-7 text-muted-foreground" />
+              <p className="font-medium">Belum ada suntingan manual per provinsi</p>
+              <p className="text-sm text-muted-foreground">
+                Seluruh angka pada versi ini masih berasal dari unggahan awal.
+              </p>
+            </div>
           ) : (
-            <div className="rounded-lg border">
+            <div className="overflow-x-auto rounded-xl border bg-card">
               <Table>
                 <TableHeader>
                   <TableRow>
@@ -888,17 +902,17 @@ export function AdminVersionDetailPage() {
                 <TableBody>
                   {edits.map((edit, idx) => (
                     <TableRow key={String(edit.id ?? `${edit.kode_bps}-${edit.field}-${idx}`)}>
-                      <TableCell className="text-xs text-muted-foreground">
+                      <TableCell className="whitespace-nowrap text-xs text-muted-foreground tabular-nums">
                         {formatTanggalWaktuId(edit.edited_at ?? edit.created_at)}
                       </TableCell>
                       <TableCell className="font-medium">
                         {edit.provinsi ? `${edit.provinsi} (${edit.kode_bps})` : edit.kode_bps}
                       </TableCell>
                       <TableCell className="font-mono text-xs">{edit.field}</TableCell>
-                      <TableCell className="text-right font-mono text-xs">
+                      <TableCell className="text-right font-mono text-xs tabular-nums">
                         {edit.old_value ?? "—"}
                       </TableCell>
-                      <TableCell className="text-right font-mono text-xs font-semibold">
+                      <TableCell className="text-right font-mono text-xs font-semibold tabular-nums">
                         {edit.new_value ?? "—"}
                       </TableCell>
                       <TableCell className="max-w-xs whitespace-normal text-sm">
@@ -932,8 +946,9 @@ export function AdminVersionDetailPage() {
               Edit Data {editingRow?.provinsi} ({editingRow?.kode_bps})
             </DialogTitle>
             <DialogDescription>
-              Ubah kolom input di bawah. Kolom turunan (kebutuhan, rice balance, rasio, status) dan
-              seluruh rekomendasi distribusi akan dihitung ulang otomatis oleh server.
+              Ubah kolom input di bawah. Kolom turunan (kebutuhan beras, neraca beras, rasio
+              swasembada, status) dan seluruh rekomendasi distribusi akan dihitung ulang otomatis
+              oleh server.
             </DialogDescription>
           </DialogHeader>
 
@@ -1018,26 +1033,26 @@ export function AdminVersionDetailPage() {
             </div>
 
             {editingRow ? (
-              <div className="rounded-lg border bg-muted/30 p-3">
+              <div className="rounded-xl border bg-muted/30 p-3.5">
                 <p className="mb-2 text-xs font-medium text-muted-foreground">
-                  Kolom Turunan Saat Ini (Read-Only · Dihitung Ulang oleh Server)
+                  Kolom Turunan Saat Ini (Baca-Saja · Dihitung Ulang oleh Server)
                 </p>
                 <div className="grid grid-cols-2 gap-2 text-xs">
                   <div>
                     <span className="text-muted-foreground">Kebutuhan Beras:</span>{" "}
-                    <span className="font-mono font-medium">
+                    <span className="font-medium tabular-nums">
                       {formatTon(editingRow.kebutuhan_beras_ton, 1)}
                     </span>
                   </div>
                   <div>
-                    <span className="text-muted-foreground">Rice Balance:</span>{" "}
-                    <span className="font-mono font-medium">
+                    <span className="text-muted-foreground">Neraca Beras:</span>{" "}
+                    <span className="font-medium tabular-nums">
                       {formatTon(editingRow.rice_balance_ton, 1)}
                     </span>
                   </div>
                   <div>
                     <span className="text-muted-foreground">Rasio Swasembada:</span>{" "}
-                    <span className="font-mono font-medium">
+                    <span className="font-medium tabular-nums">
                       {formatAngka(editingRow.rasio_swasembada, 3)}
                     </span>
                   </div>
@@ -1053,9 +1068,7 @@ export function AdminVersionDetailPage() {
               <Label htmlFor="edit-reason">Alasan Perubahan (Wajib)</Label>
               <Textarea
                 id="edit-reason"
-                onChange={(e) =>
-                  setEditValues((prev) => ({ ...prev, reason: e.target.value }))
-                }
+                onChange={(e) => setEditValues((prev) => ({ ...prev, reason: e.target.value }))}
                 placeholder="Contoh: Koreksi angka rilis tetap BPS provinsi"
                 required
                 rows={2}
@@ -1090,11 +1103,11 @@ export function AdminVersionDetailPage() {
       <AlertDialog onOpenChange={setConfirmPublishOpen} open={confirmPublishOpen}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Konfirmasi Publish Versi</AlertDialogTitle>
+            <AlertDialogTitle>Konfirmasi Publikasikan Versi</AlertDialogTitle>
             <AlertDialogDescription>
               {currentPublishedForYear
-                ? `Anda akan mengganti versi published Tahun ${version.tahun}: v${currentPublishedForYear.version_no} (published saat ini → diarsipkan) menjadi v${version.version_no} (draft ini → published). Perubahan langsung terlihat di halaman publik.`
-                : `Anda akan mempublikasikan Tahun ${version.tahun} v${version.version_no} sebagai versi aktif pertama untuk tahun ${version.tahun} di halaman publik.`}
+                ? `Anda akan mengganti versi Dipublikasikan Tahun ${version.tahun}: v${currentPublishedForYear.version_no} (Dipublikasikan saat ini → Diarsipkan) menjadi v${version.version_no} (Draf ini → Dipublikasikan). Perubahan langsung tampil di halaman publik.`
+                : `Anda akan mempublikasikan Tahun ${version.tahun} v${version.version_no} sebagai versi Dipublikasikan pertama untuk tahun ${version.tahun} di halaman publik.`}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
@@ -1106,7 +1119,7 @@ export function AdminVersionDetailPage() {
                 void handlePublish()
               }}
             >
-              {publishing ? "Mempublish..." : "Ya, Publish Sekarang"}
+              {publishing ? "Mempublikasikan..." : "Ya, Publikasikan Sekarang"}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
@@ -1115,11 +1128,11 @@ export function AdminVersionDetailPage() {
       <AlertDialog onOpenChange={setConfirmRollbackOpen} open={confirmRollbackOpen}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Konfirmasi Rollback Versi</AlertDialogTitle>
+            <AlertDialogTitle>Konfirmasi Pulihkan Versi</AlertDialogTitle>
             <AlertDialogDescription>
               {currentPublishedForYear
-                ? `Anda akan melakukan rollback Tahun ${version.tahun}: v${currentPublishedForYear.version_no} (published saat ini → diarsipkan) kembali ke v${version.version_no} (arsip ini → published). Tampilan publik akan berubah dalam beberapa detik.`
-                : `Anda akan mempublikasikan ulang arsip Tahun ${version.tahun} v${version.version_no} menjadi versi published aktif.`}
+                ? `Anda akan memulihkan versi Tahun ${version.tahun}: v${currentPublishedForYear.version_no} (Dipublikasikan saat ini → Diarsipkan) kembali ke v${version.version_no} (Diarsipkan ini → Dipublikasikan). Tampilan publik akan berubah dalam beberapa detik.`
+                : `Anda akan memulihkan arsip Tahun ${version.tahun} v${version.version_no} menjadi berstatus Dipublikasikan.`}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
@@ -1131,7 +1144,7 @@ export function AdminVersionDetailPage() {
                 void handleRollback()
               }}
             >
-              {rollingBack ? "Memproses Rollback..." : "Ya, Rollback ke Versi Ini"}
+              {rollingBack ? "Memulihkan..." : "Ya, Pulihkan Versi Ini"}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
@@ -1140,11 +1153,11 @@ export function AdminVersionDetailPage() {
       <AlertDialog onOpenChange={setConfirmDeleteOpen} open={confirmDeleteOpen}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Hapus Draft Versi?</AlertDialogTitle>
+            <AlertDialogTitle>Hapus Draf Versi?</AlertDialogTitle>
             <AlertDialogDescription>
-              Draft Tahun {version.tahun} v{version.version_no} beserta seluruh baris provinsi dan
-              rekomendasinya akan dihapus permanen. Tindakan ini tidak memengaruhi versi published
-              yang sedang tayang.
+              Draf Tahun {version.tahun} v{version.version_no} beserta seluruh baris provinsi dan
+              rekomendasinya akan dihapus permanen. Tindakan ini tidak memengaruhi versi
+              Dipublikasikan yang sedang tayang.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
@@ -1157,7 +1170,7 @@ export function AdminVersionDetailPage() {
                 void handleDeleteDraft()
               }}
             >
-              {deleting ? "Menghapus..." : "Hapus Draft"}
+              {deleting ? "Menghapus..." : "Hapus Draf"}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
@@ -1166,15 +1179,15 @@ export function AdminVersionDetailPage() {
       <Dialog onOpenChange={setDuplicateOpen} open={duplicateOpen}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Duplikat jadi Draft Baru</DialogTitle>
+            <DialogTitle>Duplikat jadi Draf Baru</DialogTitle>
             <DialogDescription>
-              Salin Tahun {version.tahun} v{version.version_no} menjadi draft baru agar dapat
-              diedit tanpa mengganggu data publik.
+              Salin Tahun {version.tahun} v{version.version_no} menjadi draf baru agar dapat
+              disunting tanpa mengganggu data publik.
             </DialogDescription>
           </DialogHeader>
           <form className="space-y-4" onSubmit={(e) => void handleDuplicate(e)}>
             <div className="space-y-1.5">
-              <Label htmlFor="duplicate-notes">Catatan Draft Baru (Wajib)</Label>
+              <Label htmlFor="duplicate-notes">Catatan Draf Baru (Wajib)</Label>
               <Textarea
                 id="duplicate-notes"
                 onChange={(e) => setDuplicateNotes(e.target.value)}
@@ -1199,7 +1212,7 @@ export function AdminVersionDetailPage() {
                     Menduplikat...
                   </>
                 ) : (
-                  "Buat Draft Baru"
+                  "Buat Draf Baru"
                 )}
               </Button>
             </DialogFooter>

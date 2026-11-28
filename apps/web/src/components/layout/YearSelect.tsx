@@ -1,12 +1,12 @@
 import { useQuery } from "@tanstack/react-query"
 import { CalendarDays } from "lucide-react"
 
-import { apiGet } from "@/lib/api"
 import { useTahun } from "@/hooks/useTahun"
+import { apiGet } from "@/lib/api"
 import type { MetaYears } from "@/lib/tipe-api"
 
 /**
- * Pemilih tahun global. Selama hanya ada satu tahun, tampil sebagai label statis "Data 2025".
+ * Pemilih tahun global. Selama hanya ada satu tahun, tampil sebagai pil statis "Data 2025".
  */
 export function YearSelect() {
   const { tahun, setTahun } = useTahun()
@@ -21,24 +21,24 @@ export function YearSelect() {
 
   if (daftar.length <= 1) {
     return (
-      <span className="inline-flex items-center gap-1.5 text-sm text-muted-foreground">
-        <CalendarDays aria-hidden="true" className="size-4" />
-        {aktif ? `Data ${aktif}` : "Belum ada data"}
+      <span className="inline-flex h-8 items-center gap-1.5 rounded-full border border-border/80 bg-card px-3 text-xs font-medium text-foreground tabular-nums">
+        <CalendarDays aria-hidden="true" className="size-3.5 text-primary" />
+        <span>{aktif ? `Data ${aktif}` : "Belum ada data"}</span>
       </span>
     )
   }
 
   return (
-    <label className="inline-flex items-center gap-1.5 text-sm">
-      <CalendarDays aria-hidden="true" className="size-4 text-muted-foreground" />
+    <label className="inline-flex h-8 items-center gap-1.5 rounded-full border border-input bg-card px-2.5 text-xs font-medium text-foreground transition-colors hover:bg-accent/60">
+      <CalendarDays aria-hidden="true" className="size-3.5 shrink-0 text-primary" />
       <span className="sr-only">Pilih tahun data</span>
       <select
-        className="rounded-md border bg-background px-2 py-1 text-sm"
-        value={aktif ?? ""}
+        className="cursor-pointer bg-transparent pr-1 text-xs font-medium text-foreground tabular-nums outline-none"
         onChange={(e) => setTahun(Number(e.target.value))}
+        value={aktif ?? ""}
       >
         {daftar.map((t) => (
-          <option key={t.tahun} value={t.tahun}>
+          <option className="bg-popover text-popover-foreground" key={t.tahun} value={t.tahun}>
             Data {t.tahun}
           </option>
         ))}

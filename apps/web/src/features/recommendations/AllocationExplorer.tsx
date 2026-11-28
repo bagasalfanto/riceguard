@@ -7,6 +7,7 @@ import {
   ExternalLink,
   Layers,
   Ruler,
+  Sparkles,
 } from "lucide-react"
 import { Link } from "react-router-dom"
 
@@ -40,6 +41,7 @@ import {
 } from "@/components/ui/table"
 import {
   buildLayerFromProvinces,
+  type BasemapId,
   type ProvinceGeoJSON,
   type ProvinceRecord,
 } from "@/features/map/mapData"
@@ -49,6 +51,15 @@ import type {
 } from "@/features/recommendations/recommendationsData"
 import { formatAngka, formatKm, formatPersen, formatTon } from "@/lib/format"
 import { cn } from "@/lib/utils"
+
+const BASEMAP_OPTIONS: Array<{ id: BasemapId; label: string }> = [
+  { id: "esri-light", label: "Esri Terang" },
+  { id: "auto", label: "Otomatis" },
+  { id: "satellite", label: "Satelit" },
+  { id: "esri-dark", label: "Esri Gelap" },
+  { id: "osm", label: "OpenStreetMap" },
+  { id: "minimal", label: "Minimal" },
+]
 
 function KpiCard({
   label,
@@ -62,10 +73,14 @@ function KpiCard({
   accentClass?: string
 }) {
   return (
-    <Card className="gap-1.5 py-4">
+    <Card className="gap-1.5 py-4 shadow-none">
       <CardHeader className="px-4">
-        <CardDescription className="text-xs">{label}</CardDescription>
-        <CardTitle className={cn("text-xl tabular-nums", accentClass)}>{value}</CardTitle>
+        <CardDescription className="text-xs font-medium text-muted-foreground">
+          {label}
+        </CardDescription>
+        <CardTitle className={cn("font-sans text-xl font-bold tabular-nums", accentClass)}>
+          {value}
+        </CardTitle>
       </CardHeader>
       <CardContent className="px-4 text-xs text-muted-foreground tabular-nums">{hint}</CardContent>
     </Card>
@@ -114,6 +129,7 @@ export function AllocationExplorer({
   const [selectedUrutan, setSelectedUrutan] = useState<number | null>(null)
   const [selectedProvinceCode, setSelectedProvinceCode] = useState<string | null>(null)
   const [focusTarget, setFocusTarget] = useState<MapFocusTarget | null>(null)
+  const [basemap, setBasemap] = useState<BasemapId>("esri-light")
 
   const tahunSuffix = tahunParam ? `?tahun=${tahunParam}` : ""
 
@@ -175,29 +191,29 @@ export function AllocationExplorer({
         className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4"
       >
         <KpiCard
-          accentClass="text-status-surplus"
+          accentClass="text-status-surplus-fg"
           hint={`Total ton·km: ${formatAngka(summary.total_ton_km)} ton·km`}
-          label="Total Dialokasikan"
+          label="Total Alokasi"
           value={formatTon(summary.total_dialokasikan_ton)}
         />
         <KpiCard
           accentClass={
             coveredPct !== null && coveredPct !== undefined && coveredPct >= 100
-              ? "text-status-surplus"
-              : "text-status-balanced"
+              ? "text-status-surplus-fg"
+              : "text-status-balanced-fg"
           }
           hint="Porsi kebutuhan defisit penerima yang terpenuhi"
-          label="Defisit Tertutup"
+          label="Defisit Terpenuhi"
           value={coveredPct !== null && coveredPct !== undefined ? formatPersen(coveredPct, 1) : "—"}
         />
         <KpiCard
           hint={`${islandCounts.satu} satu pulau · ${islandCounts.lintas} lintas pulau`}
-          label="Jumlah Pasangan"
+          label="Jumlah Alur Alokasi"
           value={`${formatAngka(summary.jumlah_pasangan)} alur`}
         />
         <KpiCard
           hint="Jarak garis lurus antar centroid tertimbang ton"
-          label="Rata-rata Jarak Tertimbang"
+          label="Rata-Rata Jarak Garis Lurus"
           value={
             weightedDistance !== null && weightedDistance !== undefined
               ? formatKm(weightedDistance, 1)
@@ -206,19 +222,36 @@ export function AllocationExplorer({
         />
       </section>
 
-      <Card className="gap-3 py-4">
+      <Card className="gap-3 py-4 shadow-none">
         <CardHeader className="px-4">
-          <div className="flex flex-wrap items-start justify-between gap-2">
+          <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
-              <CardTitle className="flex items-center gap-2 text-base">
+              <CardTitle className="flex items-center gap-2 font-display text-base font-semibold tracking-[-0.015em]">
                 <Layers aria-hidden="true" className="size-4 text-primary" />
                 {mapTitle}
               </CardTitle>
               <CardDescription className="mt-1">{mapDescription}</CardDescription>
             </div>
-            <Badge className="shrink-0 text-xs tabular-nums" variant="secondary">
-              {items.length} alur alokasi
-            </Badge>
+            <div className="flex flex-wrap items-center gap-2">
+              <label className="flex items-center gap-1.5 text-xs">
+                <span className="text-muted-foreground">Peta dasar:</span>
+                <select
+                  aria-label="Pilih peta dasar"
+                  className="h-7 rounded-md border bg-background px-2 text-xs text-foreground focus-visible:outline-2 focus-visible:outline-ring"
+                  onChange={(e) => setBasemap(e.target.value as BasemapId)}
+                  value={basemap}
+                >
+                  {BASEMAP_OPTIONS.map((opt) => (
+                    <option key={opt.id} value={opt.id}>
+                      {opt.label}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <Badge className="shrink-0 text-xs tabular-nums" variant="secondary">
+                {items.length} alur alokasi
+              </Badge>
+            </div>
           </div>
         </CardHeader>
 
@@ -244,8 +277,8 @@ export function AllocationExplorer({
             <>
               <BaseMap
                 ariaLabel={mapTitle}
-                basemap="satellite"
-                className="h-[420px] w-full lg:h-[460px]"
+                basemap={basemap}
+                className="h-[380px] w-full lg:h-[460px]"
                 focusTarget={focusTarget}
                 onResetView={() => {
                   setFocusTarget(null)
@@ -287,11 +320,13 @@ export function AllocationExplorer({
         </CardContent>
       </Card>
 
-      <Card className="gap-3 overflow-hidden py-4">
+      <Card className="gap-3 overflow-hidden py-4 shadow-none">
         <CardHeader className="px-4">
           <div className="flex flex-wrap items-start justify-between gap-2">
             <div>
-              <CardTitle className="text-base">{tableTitle}</CardTitle>
+              <CardTitle className="font-display text-base font-semibold tracking-[-0.015em]">
+                {tableTitle}
+              </CardTitle>
               <CardDescription className="mt-1">{tableDescription}</CardDescription>
             </div>
             <Badge className="tabular-nums" variant="outline">
@@ -310,14 +345,14 @@ export function AllocationExplorer({
             <Table className="text-xs">
               <TableHeader>
                 <TableRow>
-                  <TableHead className="w-12 pl-4">Urutan</TableHead>
+                  <TableHead className="w-14 pl-4">Urutan</TableHead>
                   <TableHead>Pemasok</TableHead>
                   <TableHead>Penerima</TableHead>
                   <TableHead className="text-right">Volume (ton)</TableHead>
                   <TableHead className="text-right">Jarak Garis Lurus</TableHead>
-                  <TableHead className="text-right">% Kebutuhan Penerima</TableHead>
-                  <TableHead>Koneksi</TableHead>
-                  <TableHead className="w-16 pr-4 text-right">Detail</TableHead>
+                  <TableHead className="text-right">% Kebutuhan</TableHead>
+                  <TableHead>Koneksi &amp; Alasan</TableHead>
+                  <TableHead className="w-12 pr-4 text-right">Detail</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -330,7 +365,7 @@ export function AllocationExplorer({
                     <TableRow
                       aria-selected={isSelected}
                       className={cn(
-                        "cursor-pointer",
+                        "cursor-pointer transition-colors",
                         isSelected && "bg-primary/10 hover:bg-primary/15",
                       )}
                       data-state={isSelected ? "selected" : undefined}
@@ -350,13 +385,15 @@ export function AllocationExplorer({
                       <TableCell>
                         <div className="font-medium text-foreground">{item.dari}</div>
                         <div className="text-[11px] text-muted-foreground">
-                          {origin ? `${origin.pulau} · ` : ""}BPS {item.dari_kode}
+                          {origin ? `${origin.pulau} · ` : ""}
+                          <span className="font-mono">{item.dari_kode}</span>
                         </div>
                       </TableCell>
                       <TableCell>
                         <div className="font-medium text-foreground">{item.ke}</div>
                         <div className="text-[11px] text-muted-foreground">
-                          {dest ? `${dest.pulau} · ` : ""}BPS {item.ke_kode}
+                          {dest ? `${dest.pulau} · ` : ""}
+                          <span className="font-mono">{item.ke_kode}</span>
                         </div>
                       </TableCell>
                       <TableCell className="text-right font-semibold tabular-nums">
@@ -371,10 +408,24 @@ export function AllocationExplorer({
                           ? formatPersen(item.persen_kebutuhan_penerima, 2)
                           : "—"}
                       </TableCell>
-                      <TableCell>
-                        <Badge variant={item.satu_pulau ? "secondary" : "outline"}>
-                          {item.satu_pulau ? "Satu pulau" : "Lintas pulau"}
-                        </Badge>
+                      <TableCell className="max-w-[260px]">
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <Badge
+                            className="text-[10px]"
+                            variant={item.satu_pulau ? "secondary" : "outline"}
+                          >
+                            {item.satu_pulau ? "Satu pulau" : "Lintas pulau"}
+                          </Badge>
+                          {item.explanation ? (
+                            <span
+                              className="inline-flex max-w-[220px] items-center gap-1 truncate rounded-full border border-border/80 bg-muted/40 px-2 py-0.5 text-[10px] text-muted-foreground"
+                              title={item.explanation}
+                            >
+                              <Sparkles aria-hidden="true" className="size-2.5 shrink-0 text-primary" />
+                              <span className="truncate">{item.explanation}</span>
+                            </span>
+                          ) : null}
+                        </div>
                       </TableCell>
                       <TableCell className="pr-4 text-right text-muted-foreground">
                         <ChevronRight aria-hidden="true" className="ml-auto size-4" />
@@ -406,7 +457,7 @@ export function AllocationExplorer({
                     {selectedItem.satu_pulau ? "Satu pulau" : "Lintas pulau"}
                   </Badge>
                 </div>
-                <SheetTitle className="mt-1 flex flex-wrap items-center gap-1.5 text-lg">
+                <SheetTitle className="mt-1 flex flex-wrap items-center gap-1.5 font-display text-lg font-semibold">
                   <span>{selectedItem.dari}</span>
                   <ArrowRight aria-hidden="true" className="size-4 shrink-0 text-primary" />
                   <span>{selectedItem.ke}</span>
@@ -418,24 +469,24 @@ export function AllocationExplorer({
 
               <div className="flex-1 space-y-4 px-4 py-2">
                 <div className="grid grid-cols-2 gap-2.5 text-xs">
-                  <div className="rounded-lg border bg-status-surplus/5 p-3">
-                    <div className="text-[11px] font-medium text-status-surplus">Pemasok</div>
+                  <div className="rounded-lg border border-status-surplus/30 bg-status-surplus/8 p-3">
+                    <div className="text-[11px] font-medium text-status-surplus-fg">Pemasok</div>
                     <div className="mt-1 text-sm font-semibold text-foreground">
                       {selectedItem.dari}
                     </div>
                     <div className="mt-0.5 text-[11px] text-muted-foreground">
-                      BPS {selectedItem.dari_kode}
+                      BPS <span className="font-mono">{selectedItem.dari_kode}</span>
                       {senderProvince ? ` · ${senderProvince.pulau}` : ""}
                     </div>
                   </div>
 
-                  <div className="rounded-lg border bg-status-defisit/5 p-3">
-                    <div className="text-[11px] font-medium text-status-defisit">Penerima</div>
+                  <div className="rounded-lg border border-status-defisit/30 bg-status-defisit/8 p-3">
+                    <div className="text-[11px] font-medium text-status-defisit-fg">Penerima</div>
                     <div className="mt-1 text-sm font-semibold text-foreground">
                       {selectedItem.ke}
                     </div>
                     <div className="mt-0.5 text-[11px] text-muted-foreground">
-                      BPS {selectedItem.ke_kode}
+                      BPS <span className="font-mono">{selectedItem.ke_kode}</span>
                       {receiverProvince ? ` · ${receiverProvince.pulau}` : ""}
                     </div>
                   </div>

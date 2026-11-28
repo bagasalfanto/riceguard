@@ -12,6 +12,7 @@ import {
   CalendarClock,
   ChevronLeft,
   ChevronRight,
+  Database,
   Layers,
   MapPin,
   Minus,
@@ -75,7 +76,7 @@ const METRIC_OPTIONS: Array<{ id: TrendMetric; label: string; description: strin
   },
   {
     id: "balance",
-    label: "Rice Balance",
+    label: "Neraca Beras",
     description: "Selisih produksi terhadap kebutuhan (ton)",
   },
   {
@@ -180,9 +181,9 @@ function DeltaPill({
       className={cn(
         "inline-flex items-center gap-0.5 text-xs font-medium tabular-nums",
         positive
-          ? "text-status-surplus"
+          ? "text-status-surplus-fg"
           : negative
-            ? "text-status-defisit"
+            ? "text-status-defisit-fg"
             : "text-muted-foreground",
       )}
     >
@@ -206,56 +207,77 @@ function EmptyState({
   jumlahTahun: number
 }) {
   return (
-    <div className="mx-auto w-full max-w-4xl space-y-6 px-4 py-10">
-      <Card className="text-center">
-        <CardHeader className="items-center space-y-2">
-          <div className="flex size-12 items-center justify-center rounded-full bg-muted text-primary">
+    <div className="mx-auto w-full max-w-4xl space-y-6 px-4 py-8 sm:px-6">
+      <header className="space-y-1.5">
+        <h1 className="font-display text-[1.75rem] leading-[1.2] font-bold tracking-[-0.02em] text-foreground">
+          Tren Historis Multi-Tahun
+        </h1>
+        <p className="max-w-[70ch] text-sm leading-relaxed text-muted-foreground">
+          Analisis deret waktu dan perbandingan antar tahun otomatis tersedia setelah terdapat
+          minimal dua tahun dataset yang dipublikasikan.
+        </p>
+      </header>
+
+      <Card className="border-dashed py-8 text-center shadow-none">
+        <CardHeader className="items-center space-y-2.5">
+          <div className="flex size-12 items-center justify-center rounded-full bg-secondary text-primary">
             <CalendarClock aria-hidden="true" className="size-6" />
           </div>
-          <CardTitle className="text-xl">Butuh minimal 2 tahun data</CardTitle>
-          <CardDescription className="max-w-lg">
-            {alasan
-              ? `Status API: ${alasan}. `
-              : ""}
-            Saat ini terdapat {jumlahTahun} tahun dataset yang terpublikasi. Halaman Historical
-            Trends otomatis aktif setelah minimal 2 tahun dataset diterbitkan.
+          <CardTitle className="font-display text-xl font-bold tracking-[-0.015em]">
+            Butuh minimal 2 tahun data yang dipublikasikan untuk menampilkan tren historis.
+          </CardTitle>
+          <CardDescription className="mx-auto max-w-[60ch] leading-relaxed">
+            Saat ini terdapat{" "}
+            <strong className="font-semibold text-foreground tabular-nums">{jumlahTahun}</strong>{" "}
+            tahun dataset berstatus Dipublikasikan.
+            {alasan ? ` Keterangan sistem: ${alasan}.` : ""} Tidak ada grafik tiruan yang
+            ditampilkan sampai tahun pembanding resmi tersedia.
           </CardDescription>
         </CardHeader>
-        <CardContent className="flex flex-wrap items-center justify-center gap-3">
+        <CardContent className="flex flex-wrap items-center justify-center gap-3 pt-2">
           <Button asChild>
-            <Link to="/dashboard">Kembali ke Dashboard</Link>
+            <Link to="/dashboard">Kembali ke Dasbor</Link>
           </Button>
           <Button asChild variant="outline">
-            <Link to="/peta">Buka Rice Map</Link>
+            <Link to="/data">
+              <Database aria-hidden="true" className="size-4" />
+              Data &amp; Metodologi
+            </Link>
+          </Button>
+          <Button asChild variant="ghost">
+            <Link to="/peta">Buka Peta Beras</Link>
           </Button>
         </CardContent>
       </Card>
 
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-base">Cara Mengaktifkan Tren Multi-Tahun</CardTitle>
-          <CardDescription>
-            Publikasikan minimal dua tahun dataset resmi agar seluruh analitik historis dapat
-            ditampilkan.
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="grid gap-3 text-sm text-muted-foreground sm:grid-cols-2">
-          <div className="rounded-lg border bg-muted/30 p-3">
-            <div className="font-medium text-foreground">1. Tren Nasional &amp; Regional</div>
-            <p className="mt-1 text-xs">
-              Grafik garis produksi, kebutuhan, rice balance, dan rasio swasembada nasional serta
-              perbandingan hingga 5 provinsi.
+      <section aria-labelledby="aktivasi-tren-heading" className="space-y-3">
+        <h2
+          className="font-display text-base font-semibold tracking-[-0.015em] text-foreground"
+          id="aktivasi-tren-heading"
+        >
+          Fitur yang Aktif Setelah 2 Tahun Dipublikasikan
+        </h2>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div className="rounded-xl border bg-card p-4">
+            <div className="text-sm font-semibold text-foreground">
+              Tren Nasional &amp; Perbandingan Regional
+            </div>
+            <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
+              Grafik garis produksi beras, kebutuhan beras, neraca beras, dan rasio swasembada
+              nasional serta perbandingan hingga 5 provinsi secara bersamaan.
             </p>
           </div>
-          <div className="rounded-lg border bg-muted/30 p-3">
-            <div className="font-medium text-foreground">2. Peta Historis &amp; Perbandingan</div>
-            <p className="mt-1 text-xs">
-              Slider tahun peta sebaran status serta perbandingan antar dua tahun beserta daftar
-              perubahan status provinsi.
+          <div className="rounded-xl border bg-card p-4">
+            <div className="text-sm font-semibold text-foreground">
+              Peta Historis &amp; Perbandingan Antar Tahun
+            </div>
+            <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
+              Penggeser linimasa peta sebaran status serta tabel perbandingan antar dua tahun
+              lengkap dengan daftar perubahan status provinsi.
             </p>
           </div>
-        </CardContent>
-      </Card>
+        </div>
+      </section>
     </div>
   )
 }
@@ -288,16 +310,16 @@ function HistoricalMapSnapshot({
   const mapError = geoQuery.error ?? provincesQuery.error ?? layerQuery.error
 
   return (
-    <Card>
+    <Card className="shadow-none">
       <CardHeader className="gap-3">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <CardTitle className="flex items-center gap-2 text-base">
+            <CardTitle className="flex items-center gap-2 font-display text-base font-semibold tracking-[-0.015em]">
               <Layers aria-hidden="true" className="size-4 text-primary" />
               Peta Historis (Snapshot Tahunan)
             </CardTitle>
             <CardDescription className="mt-1">
-              Geser slider atau pilih tahun untuk melihat sebaran status neraca beras 38 provinsi.
+              Geser linimasa atau pilih tahun untuk melihat sebaran status neraca beras 38 provinsi.
             </CardDescription>
           </div>
           <Badge className="w-fit text-xs tabular-nums" variant="secondary">
@@ -344,17 +366,25 @@ function HistoricalMapSnapshot({
           </div>
 
           <div className="flex flex-wrap items-center gap-1.5">
-            {tahunTersedia.map((yr) => (
-              <Button
-                key={yr}
-                onClick={() => onSelectYear(yr)}
-                size="xs"
-                type="button"
-                variant={yr === selectedYear ? "default" : "outline"}
-              >
-                {yr}
-              </Button>
-            ))}
+            {tahunTersedia.map((yr) => {
+              const isSelected = yr === selectedYear
+              return (
+                <button
+                  aria-pressed={isSelected}
+                  className={cn(
+                    "rounded-full border px-2.5 py-1 text-xs font-medium tabular-nums transition-colors focus-visible:outline-2 focus-visible:outline-ring",
+                    isSelected
+                      ? "border-transparent bg-accent-lime font-semibold text-accent-lime-foreground"
+                      : "border-border bg-background text-muted-foreground hover:bg-accent hover:text-accent-foreground",
+                  )}
+                  key={yr}
+                  onClick={() => onSelectYear(yr)}
+                  type="button"
+                >
+                  {yr}
+                </button>
+              )
+            })}
           </div>
         </div>
       </CardHeader>
@@ -385,8 +415,8 @@ function HistoricalMapSnapshot({
         ) : (
           <BaseMap
             ariaLabel={`Peta historis status neraca beras tahun ${selectedYear}`}
-            basemap="satellite"
-            className="h-[420px] w-full"
+            basemap="esri-light"
+            className="h-[380px] w-full lg:h-[420px]"
             overlay={<MapLegend layerData={layerQuery.data} />}
           >
             <ProvinceLayer
@@ -401,13 +431,13 @@ function HistoricalMapSnapshot({
         )}
 
         {selectedRec ? (
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border bg-card px-3.5 py-2.5 text-xs">
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border bg-muted/30 px-3.5 py-2.5 text-xs">
             <div className="flex flex-wrap items-center gap-2">
               <MapPin aria-hidden="true" className="size-3.5 text-primary" />
               <span className="font-semibold">{selectedRec.provinsi}</span>
               <StatusBadge status={selectedRec.status} />
               <span className="text-muted-foreground tabular-nums">
-                Balance {selectedYear}: {formatSignedTon(selectedRec.rice_balance_ton)}
+                Neraca Beras {selectedYear}: {formatSignedTon(selectedRec.rice_balance_ton)}
               </span>
               <span className="text-muted-foreground tabular-nums">
                 Rasio: {formatPersen(selectedRec.rasio_swasembada * 100, 1)}
@@ -706,7 +736,7 @@ export function TrenPage() {
     return (
       <>
         <LimitationBanner />
-        <div className="mx-auto w-full max-w-7xl space-y-6 px-4 py-8">
+        <div className="mx-auto w-full max-w-7xl space-y-6 px-4 py-8 sm:px-6">
           <div className="space-y-2">
             <Skeleton className="h-8 w-64" />
             <Skeleton className="h-4 w-96 max-w-full" />
@@ -803,25 +833,31 @@ export function TrenPage() {
     <>
       <LimitationBanner />
 
-      <div className="mx-auto w-full max-w-7xl space-y-6 px-4 py-8">
-        <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <h1 className="text-2xl font-semibold tracking-tight">Historical Trends</h1>
-            <p className="mt-1 text-sm text-muted-foreground">
-              Pemantauan tren historis dan perbandingan antar tahun ({tahunTersedia.join(" – ")}).
+      <div className="mx-auto w-full max-w-7xl space-y-6 px-4 py-6 sm:px-6">
+        <header className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+          <div className="space-y-1.5">
+            <h1 className="font-display text-[1.75rem] leading-[1.2] font-bold tracking-[-0.02em] text-foreground">
+              Tren Historis Multi-Tahun
+            </h1>
+            <p className="max-w-[70ch] text-sm leading-relaxed text-muted-foreground">
+              Pemantauan lintasan ketahanan beras dan perbandingan antar tahun dipublikasikan (
+              <span className="tabular-nums">
+                {tahunTersedia[0]} – {tahunTersedia[tahunTersedia.length - 1]}
+              </span>
+              ).
             </p>
           </div>
           <Badge className="w-fit text-xs tabular-nums" variant="secondary">
-            {tahunTersedia.length} tahun terpublikasi
+            {tahunTersedia.length} tahun dipublikasikan
           </Badge>
-        </div>
+        </header>
 
         {/* Blok 1: Grafik Tren Nasional */}
-        <Card>
+        <Card className="shadow-none">
           <CardHeader className="gap-3">
             <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
               <div>
-                <CardTitle className="flex items-center gap-2 text-base">
+                <CardTitle className="flex items-center gap-2 font-display text-base font-semibold tracking-[-0.015em]">
                   <TrendingUp aria-hidden="true" className="size-4 text-primary" />
                   Tren Nasional — {activeMetricInfo.label}
                 </CardTitle>
@@ -833,20 +869,27 @@ export function TrenPage() {
                 className="flex flex-wrap gap-1.5"
                 role="group"
               >
-                {METRIC_OPTIONS.map((opt) => (
-                  <Button
-                    aria-pressed={activeMetric === opt.id}
-                    key={opt.id}
-                    onClick={() =>
-                      updateParams({ metric: opt.id === "produksi" ? null : opt.id })
-                    }
-                    size="sm"
-                    type="button"
-                    variant={activeMetric === opt.id ? "default" : "outline"}
-                  >
-                    {opt.label}
-                  </Button>
-                ))}
+                {METRIC_OPTIONS.map((opt) => {
+                  const isActive = activeMetric === opt.id
+                  return (
+                    <button
+                      aria-pressed={isActive}
+                      className={cn(
+                        "rounded-full border px-3.5 py-1.5 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-ring",
+                        isActive
+                          ? "border-transparent bg-accent-lime font-semibold text-accent-lime-foreground"
+                          : "border-border bg-background text-muted-foreground hover:bg-accent hover:text-accent-foreground",
+                      )}
+                      key={opt.id}
+                      onClick={() =>
+                        updateParams({ metric: opt.id === "produksi" ? null : opt.id })
+                      }
+                      type="button"
+                    >
+                      {opt.label}
+                    </button>
+                  )
+                })}
               </div>
             </div>
 
@@ -877,13 +920,13 @@ export function TrenPage() {
         </Card>
 
         {/* Blok 2: Perbandingan Tren Regional (hingga 5 provinsi) */}
-        <Card>
+        <Card className="shadow-none">
           <CardHeader className="gap-3">
             <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
               <div>
-                <CardTitle className="flex items-center gap-2 text-base">
+                <CardTitle className="flex items-center gap-2 font-display text-base font-semibold tracking-[-0.015em]">
                   <BarChart3 aria-hidden="true" className="size-4 text-primary" />
-                  Regional Trend Comparison
+                  Perbandingan Tren Regional
                 </CardTitle>
                 <CardDescription className="mt-1">
                   Pilih hingga {MAX_COMPARE_PROVINCES} provinsi untuk membandingkan tren{" "}
@@ -903,7 +946,7 @@ export function TrenPage() {
               <div className="flex flex-wrap items-center gap-1.5">
                 {selectedCodes.map((kode, idx) => (
                   <Badge
-                    className="gap-1.5 pr-1 text-xs"
+                    className="gap-1.5 rounded-full pr-1 text-xs"
                     key={kode}
                     variant="secondary"
                   >
@@ -967,7 +1010,7 @@ export function TrenPage() {
               </div>
 
               {selectedCodes.length >= MAX_COMPARE_PROVINCES ? (
-                <p className="text-[11px] font-medium text-amber-600 dark:text-amber-400">
+                <p className="text-[11px] font-medium text-status-balanced-fg">
                   Maksimal {MAX_COMPARE_PROVINCES} provinsi tercapai. Hapus salah satu untuk memilih
                   provinsi lain.
                 </p>
@@ -1032,7 +1075,7 @@ export function TrenPage() {
                             }}
                           />
                         ) : (
-                          <span className="shrink-0 text-[10px] text-muted-foreground tabular-nums">
+                          <span className="shrink-0 font-mono text-[10px] text-muted-foreground">
                             {prov.kode_bps}
                           </span>
                         )}
@@ -1128,18 +1171,18 @@ export function TrenPage() {
           tahunTersedia={tahunTersedia}
         />
 
-        {/* Blok 4: Perbandingan Antar Tahun (Year-to-Year Comparison) */}
-        <Card>
+        {/* Blok 4: Perbandingan Antar Tahun */}
+        <Card className="shadow-none">
           <CardHeader className="gap-3">
             <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
               <div>
-                <CardTitle className="flex items-center gap-2 text-base">
+                <CardTitle className="flex items-center gap-2 font-display text-base font-semibold tracking-[-0.015em]">
                   <ArrowLeftRight aria-hidden="true" className="size-4 text-primary" />
-                  Year-to-Year Comparison
+                  Perbandingan Antar Tahun
                 </CardTitle>
                 <CardDescription className="mt-1">
                   Bandingkan ringkasan nasional, perubahan status provinsi, dan selisih angka antar
-                  dua tahun terpublikasi.
+                  dua tahun dipublikasikan.
                 </CardDescription>
               </div>
 
@@ -1148,7 +1191,7 @@ export function TrenPage() {
                   <span className="text-muted-foreground">Tahun A:</span>
                   <select
                     aria-label="Pilih Tahun A untuk perbandingan"
-                    className="h-8 rounded-md border bg-background px-2 text-xs text-foreground"
+                    className="h-8 rounded-md border bg-background px-2 text-xs text-foreground focus-visible:outline-2 focus-visible:outline-ring"
                     onChange={(e) => handleSelectTahunA(Number(e.target.value))}
                     value={activeTahunA ?? ""}
                   >
@@ -1170,7 +1213,7 @@ export function TrenPage() {
                   <span className="text-muted-foreground">Tahun B:</span>
                   <select
                     aria-label="Pilih Tahun B untuk perbandingan"
-                    className="h-8 rounded-md border bg-background px-2 text-xs text-foreground"
+                    className="h-8 rounded-md border bg-background px-2 text-xs text-foreground focus-visible:outline-2 focus-visible:outline-ring"
                     onChange={(e) => handleSelectTahunB(Number(e.target.value))}
                     value={activeTahunB ?? ""}
                   >
@@ -1210,7 +1253,7 @@ export function TrenPage() {
                     >
                       Coba lagi
                     </Button>
-                    {(urlTahunA !== undefined || urlTahunB !== undefined) ? (
+                    {urlTahunA !== undefined || urlTahunB !== undefined ? (
                       <Button
                         onClick={() => updateParams({ tahun_a: null, tahun_b: null })}
                         size="sm"
@@ -1243,91 +1286,85 @@ export function TrenPage() {
               </Alert>
             ) : (
               <>
-                {/* 4 Kartu Delta Ringkasan Nasional */}
-                <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                  <Card className="gap-1.5 py-4">
-                    <CardHeader className="px-4">
-                      <CardDescription>Produksi Nasional ({displayTahunB})</CardDescription>
-                      <CardTitle className="text-lg tabular-nums">
-                        {formatTon(compareData.nasional.produksi_b)}
-                      </CardTitle>
-                    </CardHeader>
-                    <CardContent className="space-y-1 px-4">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <DeltaPill
-                          text={formatSignedTon(compareData.nasional.delta_produksi)}
-                          value={compareData.nasional.delta_produksi}
-                        />
-                        {compareData.nasional.delta_produksi_persen !== null ? (
-                          <Badge className="text-[11px] tabular-nums" variant="secondary">
-                            {formatSignedPercent(compareData.nasional.delta_produksi_persen)}
-                          </Badge>
-                        ) : null}
-                      </div>
-                      <p className="text-xs text-muted-foreground tabular-nums">
-                        {displayTahunA}: {formatTon(compareData.nasional.produksi_a)}
-                      </p>
-                    </CardContent>
-                  </Card>
-
-                  <Card className="gap-1.5 py-4">
-                    <CardHeader className="px-4">
-                      <CardDescription>Kebutuhan Nasional ({displayTahunB})</CardDescription>
-                      <CardTitle className="text-lg tabular-nums">
-                        {formatTon(compareData.nasional.kebutuhan_b)}
-                      </CardTitle>
-                    </CardHeader>
-                    <CardContent className="space-y-1 px-4">
+                {/* 4 Ringkasan Delta Nasional (Flat tiles, tanpa nested Card) */}
+                <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                  <div className="space-y-1.5 rounded-lg border bg-muted/25 p-4">
+                    <div className="text-xs text-muted-foreground">
+                      Produksi Nasional ({displayTahunB})
+                    </div>
+                    <div className="text-lg font-bold text-foreground tabular-nums">
+                      {formatTon(compareData.nasional.produksi_b)}
+                    </div>
+                    <div className="flex flex-wrap items-center gap-2">
                       <DeltaPill
-                        text={formatSignedTon(compareData.nasional.delta_kebutuhan)}
-                        value={compareData.nasional.delta_kebutuhan}
+                        text={formatSignedTon(compareData.nasional.delta_produksi)}
+                        value={compareData.nasional.delta_produksi}
                       />
-                      <p className="text-xs text-muted-foreground tabular-nums">
-                        {displayTahunA}: {formatTon(compareData.nasional.kebutuhan_a)}
-                      </p>
-                    </CardContent>
-                  </Card>
+                      {compareData.nasional.delta_produksi_persen !== null ? (
+                        <Badge className="text-[11px] tabular-nums" variant="secondary">
+                          {formatSignedPercent(compareData.nasional.delta_produksi_persen)}
+                        </Badge>
+                      ) : null}
+                    </div>
+                    <p className="text-xs text-muted-foreground tabular-nums">
+                      {displayTahunA}: {formatTon(compareData.nasional.produksi_a)}
+                    </p>
+                  </div>
 
-                  <Card className="gap-1.5 py-4">
-                    <CardHeader className="px-4">
-                      <CardDescription>Rice Balance ({displayTahunB})</CardDescription>
-                      <CardTitle className="text-lg tabular-nums">
-                        {formatSignedTon(compareData.nasional.balance_b)}
-                      </CardTitle>
-                    </CardHeader>
-                    <CardContent className="space-y-1 px-4">
-                      <DeltaPill
-                        text={formatSignedTon(compareData.nasional.delta_balance)}
-                        value={compareData.nasional.delta_balance}
-                      />
-                      <p className="text-xs text-muted-foreground tabular-nums">
-                        {displayTahunA}: {formatSignedTon(compareData.nasional.balance_a)}
-                      </p>
-                    </CardContent>
-                  </Card>
+                  <div className="space-y-1.5 rounded-lg border bg-muted/25 p-4">
+                    <div className="text-xs text-muted-foreground">
+                      Kebutuhan Nasional ({displayTahunB})
+                    </div>
+                    <div className="text-lg font-bold text-foreground tabular-nums">
+                      {formatTon(compareData.nasional.kebutuhan_b)}
+                    </div>
+                    <DeltaPill
+                      text={formatSignedTon(compareData.nasional.delta_kebutuhan)}
+                      value={compareData.nasional.delta_kebutuhan}
+                    />
+                    <p className="text-xs text-muted-foreground tabular-nums">
+                      {displayTahunA}: {formatTon(compareData.nasional.kebutuhan_a)}
+                    </p>
+                  </div>
 
-                  <Card className="gap-1.5 py-4">
-                    <CardHeader className="px-4">
-                      <CardDescription>Status Provinsi ({displayTahunB})</CardDescription>
-                      <CardTitle className="text-lg tabular-nums">
-                        {compareData.nasional.surplus_count_b} /{" "}
-                        {compareData.nasional.balanced_count_b} /{" "}
-                        {compareData.nasional.defisit_count_b}
-                      </CardTitle>
-                    </CardHeader>
-                    <CardContent className="space-y-1 px-4 text-xs text-muted-foreground">
-                      <div>Surplus / Balanced / Defisit</div>
-                      <div className="tabular-nums">
-                        {displayTahunA}: {compareData.nasional.surplus_count_a} /{" "}
-                        {compareData.nasional.balanced_count_a} /{" "}
-                        {compareData.nasional.defisit_count_a}
-                      </div>
-                    </CardContent>
-                  </Card>
+                  <div className="space-y-1.5 rounded-lg border bg-muted/25 p-4">
+                    <div className="text-xs text-muted-foreground">
+                      Neraca Beras ({displayTahunB})
+                    </div>
+                    <div className="text-lg font-bold text-foreground tabular-nums">
+                      {formatSignedTon(compareData.nasional.balance_b)}
+                    </div>
+                    <DeltaPill
+                      text={formatSignedTon(compareData.nasional.delta_balance)}
+                      value={compareData.nasional.delta_balance}
+                    />
+                    <p className="text-xs text-muted-foreground tabular-nums">
+                      {displayTahunA}: {formatSignedTon(compareData.nasional.balance_a)}
+                    </p>
+                  </div>
+
+                  <div className="space-y-1.5 rounded-lg border bg-muted/25 p-4">
+                    <div className="text-xs text-muted-foreground">
+                      Status Provinsi ({displayTahunB})
+                    </div>
+                    <div className="text-lg font-bold text-foreground tabular-nums">
+                      {compareData.nasional.surplus_count_b} /{" "}
+                      {compareData.nasional.balanced_count_b} /{" "}
+                      {compareData.nasional.defisit_count_b}
+                    </div>
+                    <div className="text-xs text-muted-foreground">
+                      Surplus / Seimbang / Defisit
+                    </div>
+                    <div className="text-xs text-muted-foreground tabular-nums">
+                      {displayTahunA}: {compareData.nasional.surplus_count_a} /{" "}
+                      {compareData.nasional.balanced_count_a} /{" "}
+                      {compareData.nasional.defisit_count_a}
+                    </div>
+                  </div>
                 </div>
 
                 {/* Daftar Perubahan Status */}
-                <div className="space-y-3 rounded-xl border bg-muted/20 p-4">
+                <div className="space-y-3 rounded-lg border bg-muted/20 p-4">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div>
                       <h3 className="text-sm font-semibold">
@@ -1351,7 +1388,7 @@ export function TrenPage() {
                     <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
                       {compareData.status_berubah.map((chg) => (
                         <div
-                          className="flex flex-col gap-2 rounded-lg border bg-card p-3"
+                          className="flex flex-col gap-2 rounded-lg border bg-background p-3"
                           key={chg.kode_bps}
                         >
                           <div className="flex items-start justify-between gap-2">
@@ -1361,7 +1398,7 @@ export function TrenPage() {
                             >
                               {chg.nama}
                             </Link>
-                            <span className="text-[11px] text-muted-foreground tabular-nums">
+                            <span className="font-mono text-[11px] text-muted-foreground">
                               {chg.kode_bps}
                             </span>
                           </div>
@@ -1375,7 +1412,7 @@ export function TrenPage() {
                           </div>
                           <div className="flex flex-wrap justify-between gap-2 border-t pt-2 text-[11px] text-muted-foreground tabular-nums">
                             <span>Δ Prod: {formatSignedTon(chg.delta_produksi)}</span>
-                            <span>Δ Bal: {formatSignedTon(chg.delta_balance)}</span>
+                            <span>Δ Neraca: {formatSignedTon(chg.delta_balance)}</span>
                           </div>
                         </div>
                       ))}
@@ -1493,7 +1530,7 @@ export function TrenPage() {
                                 activeDir={compareDir}
                                 activeSort={compareSort}
                                 alignRight
-                                label={`Bal ${displayTahunB}`}
+                                label={`Neraca ${displayTahunB}`}
                                 onToggle={handleSortToggle}
                                 sortKey="balance_b"
                               />
@@ -1503,7 +1540,7 @@ export function TrenPage() {
                                 activeDir={compareDir}
                                 activeSort={compareSort}
                                 alignRight
-                                label="Δ Balance"
+                                label="Δ Neraca"
                                 onToggle={handleSortToggle}
                                 sortKey="delta_balance"
                               />
@@ -1542,7 +1579,8 @@ export function TrenPage() {
                                     {item.nama}
                                   </span>
                                   <span className="text-[11px] text-muted-foreground">
-                                    {item.pulau} &middot; BPS {item.kode_bps}
+                                    {item.pulau} &middot; BPS{" "}
+                                    <span className="font-mono">{item.kode_bps}</span>
                                   </span>
                                 </Link>
                               </TableCell>

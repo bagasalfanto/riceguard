@@ -1,4 +1,4 @@
-﻿import { useCallback, useMemo } from "react"
+import { useCallback, useMemo, useState } from "react"
 import { AlertCircle } from "lucide-react"
 import { useSearchParams } from "react-router-dom"
 
@@ -6,8 +6,8 @@ import { LimitationBanner } from "@/components/layout/LimitationBanner"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Skeleton } from "@/components/ui/skeleton"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { ConnectivityPanel } from "@/features/distribution/ConnectivityPanel"
 import { DeficitTable } from "@/features/distribution/DeficitTable"
 import { DistanceMatrix } from "@/features/distribution/DistanceMatrix"
@@ -21,8 +21,9 @@ import { SupplyDemandMap } from "@/features/distribution/SupplyDemandMap"
 import { SurplusTable } from "@/features/distribution/SurplusTable"
 import { useTahun } from "@/hooks/useTahun"
 import { formatAngka, formatPersen, formatTon } from "@/lib/format"
+import { cn } from "@/lib/utils"
 
-function KpiCard({
+function KpiItem({
   label,
   value,
   hint,
@@ -34,19 +35,20 @@ function KpiCard({
   accentClass?: string
 }) {
   return (
-    <Card className="gap-1.5 py-4">
-      <CardHeader className="px-4">
-        <CardDescription className="text-xs">{label}</CardDescription>
-        <CardTitle className={`text-xl tabular-nums ${accentClass ?? ""}`}>{value}</CardTitle>
-      </CardHeader>
-      <CardContent className="px-4 text-xs text-muted-foreground tabular-nums">{hint}</CardContent>
-    </Card>
+    <div className="rounded-xl border bg-background/60 px-3.5 py-2.5">
+      <div className="text-[11px] font-medium text-muted-foreground">{label}</div>
+      <div className={cn("mt-0.5 text-base font-bold tracking-tight tabular-nums sm:text-lg", accentClass)}>
+        {value}
+      </div>
+      <div className="mt-0.5 truncate text-[11px] text-muted-foreground tabular-nums">{hint}</div>
+    </div>
   )
 }
 
 export function DistribusiPage() {
   const { tahun } = useTahun()
   const [searchParams, setSearchParams] = useSearchParams()
+  const [deckTab, setDeckTab] = useState<"surplus" | "defisit" | "matriks">("surplus")
 
   const overviewQuery = useDistributionOverview(tahun)
   const activeYear = overviewQuery.data?.tahun ?? tahun ?? 2025
@@ -88,6 +90,17 @@ export function DistribusiPage() {
     [setSearchParams],
   )
 
+  const handleInspectSuppliers = useCallback(
+    (kodeBps: string) => {
+      handleSelectDeficit(kodeBps)
+      setDeckTab("matriks")
+      window.setTimeout(() => {
+        document.getElementById("dek-analitik")?.scrollIntoView({ behavior: "smooth" })
+      }, 60)
+    },
+    [handleSelectDeficit],
+  )
+
   const connectivityCounts = useMemo(() => {
     let satu = 0
     let lintas = 0
@@ -100,7 +113,7 @@ export function DistribusiPage() {
 
   if (overviewQuery.error) {
     return (
-      <>
+      <div className="flex flex-1 flex-col">
         <LimitationBanner />
         <div className="mx-auto w-full max-w-4xl px-4 py-8">
           <Alert variant="destructive">
@@ -123,34 +136,28 @@ export function DistribusiPage() {
             </AlertDescription>
           </Alert>
         </div>
-      </>
+      </div>
     )
   }
 
   if (overviewQuery.isLoading || !overview) {
     return (
-      <>
+      <div className="flex flex-1 flex-col">
         <LimitationBanner />
-        <div className="mx-auto w-full max-w-7xl space-y-6 px-4 py-6">
+        <div className="space-y-5 p-4 sm:p-6">
           <div className="space-y-2">
             <Skeleton className="h-8 w-72" />
             <Skeleton className="h-4 w-full max-w-xl" />
           </div>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
             {[0, 1, 2, 3, 4].map((idx) => (
-              <Skeleton className="h-24 w-full rounded-xl" key={idx} />
+              <Skeleton className="h-20 w-full rounded-xl" key={idx} />
             ))}
           </div>
-          <div className="grid gap-4 lg:grid-cols-12">
-            <Skeleton className="h-[520px] w-full rounded-xl lg:col-span-8" />
-            <Skeleton className="h-[520px] w-full rounded-xl lg:col-span-4" />
-          </div>
-          <div className="grid gap-4 xl:grid-cols-2">
-            <Skeleton className="h-96 w-full rounded-xl" />
-            <Skeleton className="h-96 w-full rounded-xl" />
-          </div>
+          <Skeleton className="h-[520px] w-full rounded-2xl" />
+          <Skeleton className="h-96 w-full rounded-xl" />
         </div>
-      </>
+      </div>
     )
   }
 
@@ -169,143 +176,190 @@ export function DistribusiPage() {
     geoQuery.isLoading || mapProvincesQuery.isLoading || recommendationsQuery.isLoading
 
   return (
-    <>
+    <div className="flex flex-1 flex-col">
       <LimitationBanner />
 
-      <div className="mx-auto w-full max-w-7xl space-y-6 px-4 py-6">
-        {/* Header */}
-        <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <h1 className="text-2xl font-semibold tracking-tight">
-              Supply &amp; Distribution Analysis
-            </h1>
-            <p className="mt-1 text-sm text-muted-foreground">
-              Pemetaan alokasi potensial dari {surplus.length} provinsi surplus ke{" "}
-              {defisit.length} provinsi defisit tahun {activeYear} berdasarkan jarak garis lurus.
-            </p>
+      {/* Header & Ringkasan KPI 5 Kolom */}
+      <section aria-label="Ringkasan analisis pasokan dan distribusi" className="border-b bg-card px-4 py-4 sm:px-6">
+        <div className="mx-auto w-full max-w-7xl space-y-4">
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+              <h1 className="font-display text-2xl font-bold tracking-[-0.02em] sm:text-[1.75rem]">
+                Analisis Pasokan &amp; Distribusi
+              </h1>
+              <p className="mt-1 text-sm text-muted-foreground">
+                Pemetaan alur alokasi potensial dari {surplus.length} provinsi surplus ke{" "}
+                {defisit.length} provinsi defisit tahun {activeYear} berdasarkan jarak garis lurus
+                (provinsi berstatus Seimbang dikecualikan).
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-1.5">
+              <Badge className="rounded-full text-xs tabular-nums" variant="secondary">
+                Tahun {activeYear} &middot; v{version.version_no}
+              </Badge>
+              <Badge className="rounded-full text-xs tabular-nums" variant="outline">
+                {surplus.length} surplus &middot; {defisit.length} defisit
+              </Badge>
+            </div>
           </div>
-          <div className="flex flex-wrap items-center gap-1.5">
-            <Badge className="text-xs tabular-nums" variant="secondary">
-              Tahun {activeYear} &middot; v{version.version_no}
-            </Badge>
-            <Badge className="text-xs tabular-nums" variant="outline">
-              {surplus.length} surplus &middot; {defisit.length} defisit
-            </Badge>
+
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+            <KpiItem
+              accentClass="text-status-surplus-fg"
+              hint={`Dari ${surplus.length} provinsi surplus`}
+              label="Total Surplus"
+              value={formatTon(ringkasan.total_surplus_ton)}
+            />
+            <KpiItem
+              hint={`${formatPersen(surplusUsedPct, 1)} dari total surplus`}
+              label="Dialokasikan"
+              value={formatTon(ringkasan.total_terpakai_ton)}
+            />
+            <KpiItem
+              hint={`${formatPersen(surplusRemainingPct, 1)} cadangan surplus`}
+              label="Sisa Surplus"
+              value={formatTon(ringkasan.total_sisa_ton)}
+            />
+            <KpiItem
+              accentClass={
+                ringkasan.persen_defisit_tertutup >= 100
+                  ? "text-status-surplus-fg"
+                  : "text-status-balanced-fg"
+              }
+              hint={`${formatTon(ringkasan.total_terpenuhi_ton)} / ${formatTon(ringkasan.total_defisit_ton)}`}
+              label="Defisit Tertutup"
+              value={formatPersen(ringkasan.persen_defisit_tertutup, 1)}
+            />
+            <KpiItem
+              hint={
+                recommendations.length > 0
+                  ? `${connectivityCounts.satu} satu pulau · ${connectivityCounts.lintas} lintas pulau`
+                  : `${defisit.length} provinsi penerima`
+              }
+              label="Pasangan Alur"
+              value={`${formatAngka(ringkasan.jumlah_pasangan)} alur`}
+            />
           </div>
         </div>
+      </section>
 
-        {/* Strip KPI Ringkasan */}
-        <section
-          aria-label="Ringkasan alokasi distribusi beras"
-          className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5"
-        >
-          <KpiCard
-            accentClass="text-status-surplus"
-            hint={`Dari ${surplus.length} provinsi surplus`}
-            label="Total Surplus"
-            value={formatTon(ringkasan.total_surplus_ton)}
-          />
-          <KpiCard
-            hint={`${formatPersen(surplusUsedPct, 1)} dari total surplus`}
-            label="Dialokasikan"
-            value={formatTon(ringkasan.total_terpakai_ton)}
-          />
-          <KpiCard
-            hint={`${formatPersen(surplusRemainingPct, 1)} cadangan surplus`}
-            label="Sisa Surplus"
-            value={formatTon(ringkasan.total_sisa_ton)}
-          />
-          <KpiCard
-            accentClass={
-              ringkasan.persen_defisit_tertutup >= 100
-                ? "text-status-surplus"
-                : "text-status-balanced"
-            }
-            hint={`${formatTon(ringkasan.total_terpenuhi_ton)} / ${formatTon(ringkasan.total_defisit_ton)}`}
-            label="Defisit Tertutup"
-            value={formatPersen(ringkasan.persen_defisit_tertutup, 1)}
-          />
-          <KpiCard
-            hint={
-              recommendations.length > 0
-                ? `${connectivityCounts.satu} satu pulau · ${connectivityCounts.lintas} lintas pulau`
-                : `${defisit.length} provinsi penerima`
-            }
-            label="Pasangan Alur"
-            value={`${formatAngka(ringkasan.jumlah_pasangan)} alur`}
-          />
-        </section>
-
-        {/* Peta Alur + Panel Konektivitas Pulau */}
-        <section
-          aria-label="Peta alur alokasi dan konektivitas pulau"
-          className="grid gap-4 lg:grid-cols-12"
-        >
-          <div className="lg:col-span-8">
-            <SupplyDemandMap
-              deficitCodes={deficitCodes}
-              error={mapError}
-              flows={recommendations}
-              geoData={geoQuery.data}
-              isLoading={mapLoading}
-              onRetry={() => {
-                void geoQuery.refetch()
-                void mapProvincesQuery.refetch()
-                void recommendationsQuery.refetch()
-              }}
-              onSelectDeficitProvince={handleSelectDeficit}
-              provinces={mapProvincesQuery.data ?? []}
-              provincesByCode={mapProvincesQuery.byCode}
-              selectedDeficitCode={selectedDeficitCode || null}
-              tahun={activeYear}
-              tahunParam={tahun}
-            />
-          </div>
-
-          <div className="lg:col-span-4">
-            <ConnectivityPanel
-              error={recommendationsQuery.error}
-              isLoading={recommendationsQuery.isLoading}
-              items={recommendations}
-              onRetry={() => void recommendationsQuery.refetch()}
-              summary={recSummary}
-            />
-          </div>
-        </section>
-
-        {/* Tabel Surplus & Defisit */}
-        <section
-          aria-label="Daftar provinsi surplus dan defisit"
-          className="grid gap-4 xl:grid-cols-2"
-        >
-          <SurplusTable
-            items={surplus}
-            tahunParam={tahun}
-            totalSisaTon={ringkasan.total_sisa_ton}
-            totalSurplusTon={ringkasan.total_surplus_ton}
-            totalTerpakaiTon={ringkasan.total_terpakai_ton}
-          />
-          <DeficitTable
-            items={defisit}
-            onSelectDeficit={handleSelectDeficit}
-            persenDefisitTertutup={ringkasan.persen_defisit_tertutup}
-            selectedDeficitCode={selectedDeficitCode}
-            tahunParam={tahun}
-            totalDefisitTon={ringkasan.total_defisit_ton}
-            totalTerpenuhiTon={ringkasan.total_terpenuhi_ton}
-          />
-        </section>
-
-        {/* Matriks Jarak & Peringkat Pemasok */}
-        <DistanceMatrix
-          defisitList={defisit}
-          onSelectDeficit={handleSelectDeficit}
-          recommendations={recommendations}
-          selectedDeficitCode={selectedDeficitCode}
-          surplusList={surplus}
-          tahun={tahun}
+      {/* Kanvas Peta Alur Alokasi Penuh + Overlay Frosted HUD Konektivitas (lg+) */}
+      <section aria-label="Peta alur alokasi dan konektivitas pulau">
+        <SupplyDemandMap
+          deficitCodes={deficitCodes}
+          error={mapError}
+          flows={recommendations}
+          geoData={geoQuery.data}
+          isLoading={mapLoading}
+          onInspectSuppliers={handleInspectSuppliers}
+          onRetry={() => {
+            void geoQuery.refetch()
+            void mapProvincesQuery.refetch()
+            void recommendationsQuery.refetch()
+          }}
+          onSelectDeficitProvince={handleSelectDeficit}
+          provinces={mapProvincesQuery.data ?? []}
+          provincesByCode={mapProvincesQuery.byCode}
+          rightHudOverlay={
+            <aside
+              aria-label="Ringkasan konektivitas pulau"
+              className="pointer-events-auto absolute top-14 right-3 z-[460] hidden max-h-[calc(100%-6rem)] w-[348px] overflow-y-auto rounded-2xl lg:block"
+            >
+              <ConnectivityPanel
+                error={recommendationsQuery.error}
+                floating
+                isLoading={recommendationsQuery.isLoading}
+                items={recommendations}
+                onRetry={() => void recommendationsQuery.refetch()}
+                summary={recSummary}
+              />
+            </aside>
+          }
+          selectedDeficitCode={selectedDeficitCode || null}
+          tahun={activeYear}
+          tahunParam={tahun}
         />
-      </div>
-    </>
+
+        {/* Konektivitas Pulau untuk Tablet & Mobile (< lg) */}
+        <div className="mx-auto w-full max-w-7xl px-4 pt-5 sm:px-6 lg:hidden">
+          <ConnectivityPanel
+            error={recommendationsQuery.error}
+            isLoading={recommendationsQuery.isLoading}
+            items={recommendations}
+            onRetry={() => void recommendationsQuery.refetch()}
+            summary={recSummary}
+          />
+        </div>
+      </section>
+
+      {/* Dek Analitik Bertab: Provinsi Surplus | Provinsi Defisit | Matriks Jarak Garis Lurus */}
+      <section
+        aria-label="Dek analitik tabel pasokan dan matriks jarak"
+        className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6"
+        id="dek-analitik"
+      >
+        <Tabs
+          onValueChange={(val) => setDeckTab(val as "surplus" | "defisit" | "matriks")}
+          value={deckTab}
+        >
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <TabsList className="w-fit flex-wrap rounded-full bg-secondary p-1">
+              <TabsTrigger
+                className="rounded-full px-4 text-xs font-medium data-[state=active]:bg-accent-lime data-[state=active]:font-semibold data-[state=active]:text-accent-lime-foreground data-[state=active]:shadow-none"
+                value="surplus"
+              >
+                Provinsi Surplus ({surplus.length})
+              </TabsTrigger>
+              <TabsTrigger
+                className="rounded-full px-4 text-xs font-medium data-[state=active]:bg-accent-lime data-[state=active]:font-semibold data-[state=active]:text-accent-lime-foreground data-[state=active]:shadow-none"
+                value="defisit"
+              >
+                Provinsi Defisit ({defisit.length})
+              </TabsTrigger>
+              <TabsTrigger
+                className="rounded-full px-4 text-xs font-medium data-[state=active]:bg-accent-lime data-[state=active]:font-semibold data-[state=active]:text-accent-lime-foreground data-[state=active]:shadow-none"
+                value="matriks"
+              >
+                Matriks Jarak Garis Lurus
+              </TabsTrigger>
+            </TabsList>
+          </div>
+
+          <TabsContent className="mt-4" value="surplus">
+            <SurplusTable
+              items={surplus}
+              tahunParam={tahun}
+              totalSisaTon={ringkasan.total_sisa_ton}
+              totalSurplusTon={ringkasan.total_surplus_ton}
+              totalTerpakaiTon={ringkasan.total_terpakai_ton}
+            />
+          </TabsContent>
+
+          <TabsContent className="mt-4" value="defisit">
+            <DeficitTable
+              items={defisit}
+              onInspectSuppliers={handleInspectSuppliers}
+              onSelectDeficit={handleSelectDeficit}
+              persenDefisitTertutup={ringkasan.persen_defisit_tertutup}
+              selectedDeficitCode={selectedDeficitCode}
+              tahunParam={tahun}
+              totalDefisitTon={ringkasan.total_defisit_ton}
+              totalTerpenuhiTon={ringkasan.total_terpenuhi_ton}
+            />
+          </TabsContent>
+
+          <TabsContent className="mt-4" value="matriks">
+            <DistanceMatrix
+              defisitList={defisit}
+              onSelectDeficit={handleSelectDeficit}
+              recommendations={recommendations}
+              selectedDeficitCode={selectedDeficitCode}
+              surplusList={surplus}
+              tahun={tahun}
+            />
+          </TabsContent>
+        </Tabs>
+      </section>
+    </div>
   )
 }

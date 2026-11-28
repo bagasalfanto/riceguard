@@ -1,5 +1,5 @@
-import { useMemo, useState } from "react"
-import { AlertCircle, ArrowRight, Compass, ExternalLink, Layers, Ruler } from "lucide-react"
+import { useMemo, useState, type ReactNode } from "react"
+import { AlertCircle, ArrowRight, Compass, ExternalLink, Ruler } from "lucide-react"
 import { Link } from "react-router-dom"
 
 import {
@@ -12,7 +12,6 @@ import {
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import {
   Sheet,
   SheetContent,
@@ -43,6 +42,8 @@ export interface SupplyDemandMapProps {
   error?: unknown
   onRetry: () => void
   onSelectDeficitProvince: (kodeBps: string) => void
+  onInspectSuppliers?: (kodeBps: string) => void
+  rightHudOverlay?: ReactNode
 }
 
 export function SupplyDemandMap({
@@ -58,6 +59,8 @@ export function SupplyDemandMap({
   error,
   onRetry,
   onSelectDeficitProvince,
+  onInspectSuppliers,
+  rightHudOverlay,
 }: SupplyDemandMapProps) {
   const [selectedUrutan, setSelectedUrutan] = useState<number | null>(null)
   const [focusTarget, setFocusTarget] = useState<MapFocusTarget | null>(null)
@@ -89,27 +92,9 @@ export function SupplyDemandMap({
 
   return (
     <>
-      <Card className="flex flex-col gap-3 py-4">
-        <CardHeader className="px-4">
-          <div className="flex flex-wrap items-start justify-between gap-2">
-            <div>
-              <CardTitle className="flex items-center gap-2 text-base">
-                <Layers aria-hidden="true" className="size-4 text-primary" />
-                Peta Alur Alokasi Surplus ke Defisit
-              </CardTitle>
-              <CardDescription className="mt-1">
-                Garis menghubungkan titik pusat provinsi pemasok dan penerima (tebal garis &prop;
-                &radic;ton). Klik garis alur untuk detail alokasi.
-              </CardDescription>
-            </div>
-            <Badge className="shrink-0 text-xs tabular-nums" variant="secondary">
-              {flows.length} pasangan alur
-            </Badge>
-          </div>
-        </CardHeader>
-
-        <CardContent className="flex-1 space-y-2.5 px-4">
-          {error ? (
+      <div className="relative w-full border-b bg-muted/30">
+        {error ? (
+          <div className="mx-auto max-w-4xl px-4 py-8">
             <Alert variant="destructive">
               <AlertCircle aria-hidden="true" />
               <AlertTitle>Gagal memuat peta alur distribusi</AlertTitle>
@@ -124,60 +109,89 @@ export function SupplyDemandMap({
                 </Button>
               </AlertDescription>
             </Alert>
-          ) : isLoading || !geoData ? (
-            <Skeleton className="h-[460px] w-full rounded-xl" />
-          ) : (
-            <>
-              <BaseMap
-                ariaLabel="Peta alur alokasi surplus ke defisit antar provinsi Indonesia"
-                basemap="satellite"
-                className="h-[440px] w-full lg:h-[490px]"
-                focusTarget={focusTarget}
-                onResetView={() => setFocusTarget(null)}
-                overlay={<MapLegend layerData={statusLayerData} />}
-              >
-                <ProvinceLayer
-                  geoData={geoData}
-                  layerData={statusLayerData}
-                  matchingCodes={matchingCodes}
-                  onSelectProvince={(kode) => {
-                    if (deficitCodes.has(kode)) {
-                      onSelectDeficitProvince(kode)
-                    }
-                  }}
-                  provincesByCode={provincesByCode}
-                  selectedCode={selectedDeficitCode}
-                />
-                {flows.length > 0 ? (
-                  <FlowLines
-                    flows={flows}
-                    onSelectFlow={(flow) => setSelectedUrutan(flow.urutan)}
-                    provincesByCode={provincesByCode}
-                    selectedIndex={selectedFlowIndex}
-                  />
-                ) : null}
-              </BaseMap>
+          </div>
+        ) : isLoading || !geoData ? (
+          <div className="p-4">
+            <Skeleton className="h-[460px] w-full rounded-2xl lg:h-[560px]" />
+          </div>
+        ) : (
+          <>
+            <BaseMap
+              ariaLabel="Peta alur alokasi surplus ke defisit antar provinsi Indonesia"
+              basemap="esri-light"
+              className="h-[460px] w-full lg:h-[580px]"
+              focusTarget={focusTarget}
+              hideDefaultBorder
+              onResetView={() => setFocusTarget(null)}
+              overlay={
+                <>
+                  {/* Frosted HUD Kiri-Atas: Ringkasan Peta Alur */}
+                  <div className="pointer-events-auto absolute top-3 left-3 z-[460] max-w-[310px] rounded-2xl border border-(--hud-border) bg-(--hud-bg) px-3.5 py-2.5 shadow-(--hud-shadow) backdrop-blur-md">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-display text-xs font-bold tracking-tight text-foreground">
+                        Peta Alur Alokasi Surplus ke Defisit
+                      </span>
+                      <Badge
+                        className="shrink-0 rounded-full px-2 py-0 text-[10px] tabular-nums"
+                        variant="secondary"
+                      >
+                        {flows.length} alur
+                      </Badge>
+                    </div>
+                    <p className="mt-1 text-[11px] leading-snug text-muted-foreground">
+                      Kurva menghubungkan pusat provinsi pemasok &rarr; penerima (tebal &prop;
+                      &radic;ton). Klik garis alur untuk rincian alokasi.
+                    </p>
+                  </div>
 
+                  <MapLegend layerData={statusLayerData} />
+
+                  {rightHudOverlay}
+                </>
+              }
+            >
+              <ProvinceLayer
+                geoData={geoData}
+                layerData={statusLayerData}
+                matchingCodes={matchingCodes}
+                onSelectProvince={(kode) => {
+                  if (deficitCodes.has(kode)) {
+                    onSelectDeficitProvince(kode)
+                  }
+                }}
+                provincesByCode={provincesByCode}
+                selectedCode={selectedDeficitCode}
+              />
+              {flows.length > 0 ? (
+                <FlowLines
+                  flows={flows}
+                  onSelectFlow={(flow) => setSelectedUrutan(flow.urutan)}
+                  provincesByCode={provincesByCode}
+                  selectedIndex={selectedFlowIndex}
+                />
+              ) : null}
+            </BaseMap>
+
+            <div className="flex flex-wrap items-center justify-between gap-2 border-t bg-card px-4 py-2 text-xs text-muted-foreground sm:px-6">
               {flows.length === 0 ? (
-                <div className="rounded-lg border bg-muted/40 px-3 py-2 text-xs text-muted-foreground">
-                  Belum ada pasangan alur alokasi yang tersedia untuk tahun {tahun}.
-                </div>
+                <span>Belum ada pasangan alur alokasi yang tersedia untuk tahun {tahun}.</span>
               ) : (
-                <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
+                <>
                   <span>
                     Arah panah menunjukkan alokasi potensial dari pemasok surplus menuju penerima
                     defisit.
                   </span>
-                  <span className="tabular-nums">
-                    Jarak memakai garis lurus antar centroid provinsi (bukan jarak jalan/laut).
+                  <span>
+                    Jarak memakai garis lurus antar pusat provinsi (bukan jarak jalan atau laut).
                   </span>
-                </div>
+                </>
               )}
-            </>
-          )}
-        </CardContent>
-      </Card>
+            </div>
+          </>
+        )}
+      </div>
 
+      {/* Sheet Detail Alur Terpilih */}
       <Sheet
         onOpenChange={(open) => {
           if (!open) setSelectedUrutan(null)
@@ -189,14 +203,14 @@ export function SupplyDemandMap({
             <>
               <SheetHeader className="border-b pb-4">
                 <div className="flex flex-wrap items-center gap-2 pr-6">
-                  <Badge className="tabular-nums" variant="secondary">
+                  <Badge className="rounded-full tabular-nums" variant="secondary">
                     Alur #{selectedFlow.urutan}
                   </Badge>
                   <Badge variant={selectedFlow.satu_pulau ? "secondary" : "outline"}>
                     {selectedFlow.satu_pulau ? "Satu pulau" : "Lintas pulau"}
                   </Badge>
                 </div>
-                <SheetTitle className="mt-1 flex flex-wrap items-center gap-1.5 text-lg">
+                <SheetTitle className="mt-1 flex flex-wrap items-center gap-1.5 font-display text-lg font-bold">
                   <span>{selectedFlow.dari}</span>
                   <ArrowRight aria-hidden="true" className="size-4 shrink-0 text-primary" />
                   <span>{selectedFlow.ke}</span>
@@ -207,68 +221,68 @@ export function SupplyDemandMap({
                 </SheetDescription>
               </SheetHeader>
 
-              <div className="flex-1 space-y-4 px-4 py-2">
+              <div className="flex-1 space-y-4 px-4 py-3">
                 {/* Pengirim -> Penerima */}
-                <div className="grid grid-cols-2 gap-2.5 text-xs">
-                  <div className="rounded-lg border bg-status-surplus/5 p-3">
-                    <div className="text-[11px] font-medium text-status-surplus">
+                <div className="grid grid-cols-2 gap-3 text-xs">
+                  <div className="rounded-xl bg-status-surplus/10 p-3">
+                    <div className="text-[11px] font-semibold text-status-surplus-fg">
                       Pemasok (Surplus)
                     </div>
-                    <div className="mt-1 text-sm font-semibold text-foreground">
+                    <div className="mt-1 text-sm font-bold text-foreground">
                       {selectedFlow.dari}
                     </div>
                     <div className="mt-0.5 text-[11px] text-muted-foreground">
-                      BPS {selectedFlow.dari_kode}
+                      <span className="font-mono">BPS {selectedFlow.dari_kode}</span>
                       {senderProvince ? ` · ${senderProvince.pulau}` : ""}
                     </div>
                   </div>
 
-                  <div className="rounded-lg border bg-status-defisit/5 p-3">
-                    <div className="text-[11px] font-medium text-status-defisit">
+                  <div className="rounded-xl bg-status-defisit/10 p-3">
+                    <div className="text-[11px] font-semibold text-status-defisit-fg">
                       Penerima (Defisit)
                     </div>
-                    <div className="mt-1 text-sm font-semibold text-foreground">
+                    <div className="mt-1 text-sm font-bold text-foreground">
                       {selectedFlow.ke}
                     </div>
                     <div className="mt-0.5 text-[11px] text-muted-foreground">
-                      BPS {selectedFlow.ke_kode}
+                      <span className="font-mono">BPS {selectedFlow.ke_kode}</span>
                       {receiverProvince ? ` · ${receiverProvince.pulau}` : ""}
                     </div>
                   </div>
                 </div>
 
                 {/* Metrik Utama Alur */}
-                <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-                  <div className="rounded-lg border bg-muted/35 p-3">
-                    <div className="text-xs text-muted-foreground">Volume Alokasi</div>
-                    <div className="mt-1 text-lg font-semibold text-foreground tabular-nums">
+                <div className="grid grid-cols-2 gap-3 border-t pt-3.5 text-xs">
+                  <div>
+                    <div className="text-muted-foreground">Volume Alokasi</div>
+                    <div className="mt-0.5 text-base font-bold text-foreground tabular-nums">
                       {formatTon(selectedFlow.ton, 2)}
                     </div>
                   </div>
 
-                  <div className="rounded-lg border bg-muted/35 p-3">
-                    <div className="flex items-center gap-1 text-xs text-muted-foreground">
+                  <div>
+                    <div className="flex items-center gap-1 text-muted-foreground">
                       <Ruler aria-hidden="true" className="size-3.5 text-primary" />
-                      Jarak Garis Lurus
+                      <span>Jarak Garis Lurus</span>
                     </div>
-                    <div className="mt-1 text-lg font-semibold text-foreground tabular-nums">
+                    <div className="mt-0.5 text-base font-bold text-foreground tabular-nums">
                       {formatKm(selectedFlow.jarak_km, 1)}
                     </div>
                   </div>
 
-                  <div className="rounded-lg border bg-muted/35 p-3 sm:col-span-2">
-                    <div className="flex items-center justify-between gap-2 text-xs">
+                  <div className="col-span-2 space-y-1.5 border-t pt-3">
+                    <div className="flex items-center justify-between gap-2">
                       <span className="text-muted-foreground">Kontribusi Kebutuhan Penerima</span>
                       <span className="font-semibold text-foreground tabular-nums">
                         {formatPersen(selectedFlow.persen_kebutuhan_penerima, 2)}
                       </span>
                     </div>
-                    <div className="mt-1.5 flex items-center justify-between gap-2 text-xs">
+                    <div className="flex items-center justify-between gap-2">
                       <span className="text-muted-foreground">Klasifikasi Koneksi</span>
                       <span className="inline-flex items-center gap-1 font-medium text-foreground">
                         <Compass aria-hidden="true" className="size-3.5 text-primary" />
                         {selectedFlow.satu_pulau
-                          ? "Satu pulau (klaster pulau sama)"
+                          ? "Satu pulau (klaster sama)"
                           : "Lintas pulau (antar-pulau)"}
                       </span>
                     </div>
@@ -276,7 +290,7 @@ export function SupplyDemandMap({
                 </div>
 
                 {/* Penjelasan */}
-                <div className="space-y-1.5 rounded-lg border bg-muted/25 p-3.5">
+                <div className="space-y-1 rounded-xl bg-muted/45 p-3.5">
                   <div className="text-xs font-semibold text-foreground">Penjelasan Alokasi</div>
                   <p className="text-xs leading-relaxed text-muted-foreground">
                     {selectedFlow.explanation}
@@ -289,6 +303,7 @@ export function SupplyDemandMap({
                     className="w-full"
                     onClick={() => {
                       onSelectDeficitProvince(selectedFlow.ke_kode)
+                      onInspectSuppliers?.(selectedFlow.ke_kode)
                       if (receiverProvince) {
                         setFocusTarget({
                           lat: receiverProvince.lat,

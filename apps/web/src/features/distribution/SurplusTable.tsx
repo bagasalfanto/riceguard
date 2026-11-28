@@ -34,20 +34,21 @@ export function SurplusTable({
   const tahunSuffix = tahunParam ? `?tahun=${tahunParam}` : ""
 
   return (
-    <Card className="gap-3 overflow-hidden py-4">
-      <CardHeader className="px-4">
+    <Card className="gap-3 overflow-hidden py-4 shadow-none">
+      <CardHeader className="px-4 sm:px-5">
         <div className="flex flex-wrap items-start justify-between gap-2">
           <div>
-            <CardTitle className="flex items-center gap-2 text-base">
-              <ArrowUpRight aria-hidden="true" className="size-4 text-status-surplus" />
+            <CardTitle className="flex items-center gap-2 font-display text-base font-bold">
+              <ArrowUpRight aria-hidden="true" className="size-4 text-status-surplus-fg" />
               Provinsi Pemasok (Surplus)
             </CardTitle>
             <CardDescription className="mt-1">
-              Urut surplus terbesar. Menunjukkan porsi surplus yang terpakai vs sisa cadangan.
+              Urut neraca beras surplus terbesar. Menunjukkan porsi surplus terpakai dibanding sisa
+              cadangan.
             </CardDescription>
           </div>
           <Badge
-            className="border-status-surplus/40 bg-status-surplus/10 text-status-surplus tabular-nums"
+            className="rounded-full border-status-surplus/35 bg-status-surplus/12 text-status-surplus-fg tabular-nums"
             variant="outline"
           >
             {items.length} provinsi
@@ -57,108 +58,111 @@ export function SurplusTable({
 
       <CardContent className="px-0">
         {items.length === 0 ? (
-          <div className="mx-4 rounded-lg border bg-muted/35 p-4 text-xs text-muted-foreground">
+          <div className="mx-4 rounded-xl bg-muted/45 p-4 text-xs text-muted-foreground sm:mx-5">
             Tidak ada provinsi berstatus surplus pada versi dataset ini.
           </div>
         ) : (
-          <Table className="text-xs">
-            <TableHeader>
-              <TableRow>
-                <TableHead className="w-8 pl-4">#</TableHead>
-                <TableHead>Provinsi</TableHead>
-                <TableHead className="text-right">Surplus</TableHead>
-                <TableHead className="text-right">Terpakai</TableHead>
-                <TableHead className="text-right">Sisa</TableHead>
-                <TableHead className="w-28 pr-4 text-right">Utilisasi</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {items.map((row, idx) => {
-                const utilPct =
-                  row.rice_balance_ton > 0
-                    ? Math.min(100, Math.max(0, (row.terpakai_ton / row.rice_balance_ton) * 100))
-                    : 0
-                const fullyUsed = row.sisa_ton <= 0.01
+          <div className="overflow-x-auto">
+            <Table className="text-xs">
+              <TableHeader className="bg-muted/45">
+                <TableRow>
+                  <TableHead className="w-10 pl-4 sm:pl-5">#</TableHead>
+                  <TableHead>Provinsi</TableHead>
+                  <TableHead className="text-right">Neraca Beras (Surplus)</TableHead>
+                  <TableHead className="text-right">Terpakai</TableHead>
+                  <TableHead className="text-right">Sisa</TableHead>
+                  <TableHead className="w-28 pr-4 text-right sm:pr-5">Utilisasi</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {items.map((row, idx) => {
+                  const utilPct =
+                    row.rice_balance_ton > 0
+                      ? Math.min(100, Math.max(0, (row.terpakai_ton / row.rice_balance_ton) * 100))
+                      : 0
+                  const fullyUsed = row.sisa_ton <= 0.01
 
-                return (
-                  <TableRow key={row.kode_bps}>
-                    <TableCell className="pl-4 text-muted-foreground tabular-nums">
-                      {idx + 1}
-                    </TableCell>
-                    <TableCell>
-                      <Link
-                        className="group inline-flex flex-col hover:underline"
-                        to={`/analisis/${row.kode_bps}${tahunSuffix}`}
+                  return (
+                    <TableRow className="transition-colors hover:bg-accent/45" key={row.kode_bps}>
+                      <TableCell className="pl-4 text-muted-foreground tabular-nums sm:pl-5">
+                        {idx + 1}
+                      </TableCell>
+                      <TableCell>
+                        <Link
+                          className="group inline-flex flex-col hover:underline"
+                          to={`/analisis/${row.kode_bps}${tahunSuffix}`}
+                        >
+                          <span className="font-semibold text-foreground group-hover:text-primary">
+                            {row.provinsi}
+                          </span>
+                          <span className="text-[11px] text-muted-foreground">
+                            {row.pulau} &middot;{" "}
+                            <span className="font-mono">BPS {row.kode_bps}</span>
+                          </span>
+                        </Link>
+                      </TableCell>
+                      <TableCell className="text-right font-semibold text-status-surplus-fg tabular-nums">
+                        +{formatTon(row.rice_balance_ton)}
+                      </TableCell>
+                      <TableCell className="text-right tabular-nums">
+                        {formatTon(row.terpakai_ton)}
+                      </TableCell>
+                      <TableCell
+                        className={cn(
+                          "text-right tabular-nums",
+                          fullyUsed ? "text-muted-foreground" : "font-medium text-foreground",
+                        )}
                       >
-                        <span className="font-medium text-foreground group-hover:text-primary">
-                          {row.provinsi}
-                        </span>
-                        <span className="text-[11px] text-muted-foreground">
-                          {row.pulau} &middot; BPS {row.kode_bps}
-                        </span>
-                      </Link>
-                    </TableCell>
-                    <TableCell className="text-right font-semibold text-status-surplus tabular-nums">
-                      {formatTon(row.rice_balance_ton)}
-                    </TableCell>
-                    <TableCell className="text-right tabular-nums">
-                      {formatTon(row.terpakai_ton)}
-                    </TableCell>
-                    <TableCell
-                      className={cn(
-                        "text-right tabular-nums",
-                        fullyUsed ? "text-muted-foreground" : "font-medium text-foreground",
-                      )}
-                    >
-                      {formatTon(row.sisa_ton)}
-                    </TableCell>
-                    <TableCell className="pr-4">
-                      <div className="flex flex-col items-end gap-1">
-                        <span className="text-[11px] font-medium tabular-nums">
-                          {formatPersen(utilPct, 1)}
-                        </span>
-                        <div className="h-1.5 w-20 overflow-hidden rounded-full bg-muted">
-                          <div
-                            className={cn(
-                              "h-full rounded-full transition-all",
-                              utilPct >= 99.5
-                                ? "bg-status-surplus"
-                                : utilPct > 0
-                                  ? "bg-primary"
-                                  : "bg-muted-foreground/30",
-                            )}
-                            style={{ width: `${utilPct}%` }}
-                          />
+                        {formatTon(row.sisa_ton)}
+                      </TableCell>
+                      <TableCell className="pr-4 sm:pr-5">
+                        <div className="flex flex-col items-end gap-1">
+                          <span className="text-[11px] font-medium tabular-nums">
+                            {formatPersen(utilPct, 1)}
+                          </span>
+                          <div className="h-1.5 w-20 overflow-hidden rounded-full bg-muted">
+                            <div
+                              className={cn(
+                                "h-full rounded-full transition-all",
+                                utilPct >= 99.5
+                                  ? "bg-status-surplus"
+                                  : utilPct > 0
+                                    ? "bg-primary"
+                                    : "bg-muted-foreground/30",
+                              )}
+                              style={{ width: `${utilPct}%` }}
+                            />
+                          </div>
                         </div>
-                      </div>
-                    </TableCell>
-                  </TableRow>
-                )
-              })}
-            </TableBody>
-            <TableFooter>
-              <TableRow>
-                <TableCell className="pl-4" colSpan={2}>
-                  Total {items.length} Provinsi Surplus
-                </TableCell>
-                <TableCell className="text-right text-status-surplus tabular-nums">
-                  {formatTon(totalSurplusTon)}
-                </TableCell>
-                <TableCell className="text-right tabular-nums">
-                  {formatTon(totalTerpakaiTon)}
-                </TableCell>
-                <TableCell className="text-right tabular-nums">
-                  {formatTon(totalSisaTon)}
-                </TableCell>
-                <TableCell className="pr-4 text-right tabular-nums">
-                  {formatPersen(
-                    totalSurplusTon > 0 ? (totalTerpakaiTon / totalSurplusTon) * 100 : 0,
-                    1,
-                  )}
-                </TableCell>
-              </TableRow>
-            </TableFooter>
-          </Table>
+                      </TableCell>
+                    </TableRow>
+                  )
+                })}
+              </TableBody>
+              <TableFooter>
+                <TableRow>
+                  <TableCell className="pl-4 font-semibold sm:pl-5" colSpan={2}>
+                    Total {items.length} Provinsi Surplus
+                  </TableCell>
+                  <TableCell className="text-right font-semibold text-status-surplus-fg tabular-nums">
+                    +{formatTon(totalSurplusTon)}
+                  </TableCell>
+                  <TableCell className="text-right font-semibold tabular-nums">
+                    {formatTon(totalTerpakaiTon)}
+                  </TableCell>
+                  <TableCell className="text-right font-semibold tabular-nums">
+                    {formatTon(totalSisaTon)}
+                  </TableCell>
+                  <TableCell className="pr-4 text-right font-semibold tabular-nums sm:pr-5">
+                    {formatPersen(
+                      totalSurplusTon > 0 ? (totalTerpakaiTon / totalSurplusTon) * 100 : 0,
+                      1,
+                    )}
+                  </TableCell>
+                </TableRow>
+              </TableFooter>
+            </Table>
+          </div>
         )}
       </CardContent>
     </Card>

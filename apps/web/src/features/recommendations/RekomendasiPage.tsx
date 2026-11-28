@@ -29,19 +29,20 @@ export function RekomendasiPage() {
     <>
       <LimitationBanner />
 
-      <div className="mx-auto w-full max-w-7xl space-y-6 px-4 py-6">
-        <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <h1 className="text-2xl font-semibold tracking-tight">
+      <div className="mx-auto w-full max-w-7xl space-y-6 px-4 py-6 sm:px-6">
+        <header className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+          <div className="space-y-1.5">
+            <h1 className="font-display text-[1.75rem] leading-[1.2] font-bold tracking-[-0.02em] text-foreground">
               Rekomendasi Distribusi &amp; Simulasi
             </h1>
-            <p className="mt-1 max-w-3xl text-sm text-muted-foreground">
-              Pasangan alokasi potensial dari provinsi surplus ke defisit serta pengujian skenario
-              perubahan ambang, jarak maksimum, produksi, dan konsumsi.
+            <p className="max-w-[70ch] text-sm leading-relaxed text-muted-foreground">
+              Pasangan alur alokasi potensial dari provinsi surplus ke defisit serta pengujian
+              skenario perubahan ambang swasembada, jarak garis lurus maksimum, produksi, dan
+              konsumsi.
             </p>
           </div>
-          <div className="flex flex-wrap items-center gap-1.5">
-            <Badge className="text-xs tabular-nums" variant="secondary">
+          <div className="flex flex-wrap items-center gap-2">
+            <Badge className="text-xs font-medium tabular-nums" variant="secondary">
               Tahun {activeYear}
               {versionNo !== undefined ? ` · v${versionNo}` : ""}
             </Badge>
@@ -49,12 +50,22 @@ export function RekomendasiPage() {
               Bukan rencana logistik
             </Badge>
           </div>
-        </div>
+        </header>
 
-        <Tabs className="space-y-5" onValueChange={handleTabChange} value={activeTab}>
-          <TabsList>
-            <TabsTrigger value="resmi">Rekomendasi resmi</TabsTrigger>
-            <TabsTrigger value="simulasi">Simulasi skenario</TabsTrigger>
+        <Tabs className="space-y-6" onValueChange={handleTabChange} value={activeTab}>
+          <TabsList className="h-auto rounded-full border bg-muted/60 p-1">
+            <TabsTrigger
+              className="rounded-full px-4 py-1.5 text-sm font-medium text-muted-foreground transition-colors data-[state=active]:border-transparent data-[state=active]:bg-accent-lime data-[state=active]:font-semibold data-[state=active]:text-accent-lime-foreground data-[state=active]:shadow-none dark:data-[state=active]:border-transparent dark:data-[state=active]:bg-accent-lime dark:data-[state=active]:text-accent-lime-foreground"
+              value="resmi"
+            >
+              Rekomendasi Resmi
+            </TabsTrigger>
+            <TabsTrigger
+              className="rounded-full px-4 py-1.5 text-sm font-medium text-muted-foreground transition-colors data-[state=active]:border-transparent data-[state=active]:bg-accent-lime data-[state=active]:font-semibold data-[state=active]:text-accent-lime-foreground data-[state=active]:shadow-none dark:data-[state=active]:border-transparent dark:data-[state=active]:bg-accent-lime dark:data-[state=active]:text-accent-lime-foreground"
+              value="simulasi"
+            >
+              Simulasi Skenario
+            </TabsTrigger>
           </TabsList>
 
           <TabsContent value="resmi">

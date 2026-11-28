@@ -46,9 +46,6 @@ import { tampilanStatus } from "@/lib/status"
 import type { ProvinceItem, TahunPublished } from "@/lib/tipe-api"
 import { cn } from "@/lib/utils"
 
-// ---------------------------------------------------------------------------
-// Pemilih Tahun Global (sinkron dengan useTahun & /meta/years)
-// ---------------------------------------------------------------------------
 interface TahunSelectorProps {
   activeYear: number | undefined
   setTahun: (tahun: number | undefined) => void
@@ -58,9 +55,9 @@ interface TahunSelectorProps {
 
 function TahunSelector({ activeYear, setTahun, years, isLoading }: TahunSelectorProps) {
   return (
-    <div className="flex flex-wrap items-center gap-2 rounded-lg border bg-card px-3 py-2 text-xs">
+    <div className="flex flex-wrap items-center gap-2 rounded-lg border bg-card px-3 py-1.5 text-xs">
       <CalendarDays aria-hidden="true" className="size-4 text-muted-foreground" />
-      <span className="font-medium text-muted-foreground">Tahun aktif:</span>
+      <span className="font-medium text-muted-foreground">Tahun:</span>
       {isLoading ? (
         <Skeleton className="h-6 w-28 rounded" />
       ) : years.length > 1 ? (
@@ -88,9 +85,6 @@ function TahunSelector({ activeYear, setTahun, years, isLoading }: TahunSelector
   )
 }
 
-// ---------------------------------------------------------------------------
-// Kartu Pilihan Jenis Laporan (matriks PRD §5.9)
-// ---------------------------------------------------------------------------
 interface KartuPilihLaporanProps {
   config: KonfigurasiLaporan
   dipilih: boolean
@@ -98,9 +92,9 @@ interface KartuPilihLaporanProps {
 }
 
 const FORMAT_BADGE_CLASS: Record<FormatLaporan, string> = {
-  pdf: "border-red-500/40 bg-red-500/10 text-red-700 dark:text-red-300",
-  csv: "border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300",
-  excel: "border-blue-500/40 bg-blue-500/10 text-blue-700 dark:text-blue-300",
+  pdf: "border-primary/35 bg-primary/10 text-primary",
+  csv: "border-status-surplus/35 bg-status-surplus/12 text-status-surplus-fg",
+  excel: "border-border bg-secondary text-secondary-foreground",
 }
 
 const FORMAT_LABEL: Record<FormatLaporan, string> = {
@@ -114,22 +108,38 @@ function KartuPilihLaporan({ config, dipilih, onPilih }: KartuPilihLaporanProps)
     <button
       aria-pressed={dipilih}
       className={cn(
-        "flex h-full w-full flex-col justify-between rounded-xl border p-4 text-left transition-all focus-visible:outline-2 focus-visible:outline-ring",
+        "flex h-full w-full flex-col justify-between rounded-xl border p-4 text-left transition-colors focus-visible:outline-2 focus-visible:outline-ring",
         dipilih
-          ? "border-primary bg-primary/5 shadow-sm"
-          : "border-border bg-card hover:border-primary/50 hover:bg-accent/50",
+          ? "border-primary bg-primary/5"
+          : "border-border bg-card hover:border-primary/50 hover:bg-accent/40",
       )}
       onClick={onPilih}
       type="button"
     >
-      <div className="flex items-start justify-between gap-2">
-        <div className="space-y-1">
-          <p className="text-sm font-semibold leading-snug">{config.judul}</p>
-          <p className="text-xs leading-relaxed text-muted-foreground">{config.deskripsi}</p>
+      <div className="space-y-2.5">
+        <div className="flex items-start justify-between gap-2">
+          <div className="space-y-1">
+            <p className="font-display text-sm font-semibold leading-snug text-foreground">
+              {config.judul}
+            </p>
+            <p className="text-xs leading-relaxed text-muted-foreground">{config.deskripsi}</p>
+          </div>
+          {dipilih ? (
+            <CheckCircle2 aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-primary" />
+          ) : null}
         </div>
-        {dipilih ? (
-          <CheckCircle2 aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-primary" />
-        ) : null}
+
+        <ul className="space-y-1 border-t pt-2.5 text-[11px] text-muted-foreground">
+          {config.seksi.slice(0, 3).map((item) => (
+            <li className="flex items-start gap-1.5" key={item}>
+              <CheckCircle2
+                aria-hidden="true"
+                className="mt-0.5 size-3 shrink-0 text-status-surplus-fg"
+              />
+              <span className="leading-snug">{item}</span>
+            </li>
+          ))}
+        </ul>
       </div>
 
       <div className="mt-3 flex flex-wrap gap-1.5">
@@ -145,7 +155,7 @@ function KartuPilihLaporan({ config, dipilih, onPilih }: KartuPilihLaporanProps)
           </span>
         ))}
         {config.butuhProvinsi ? (
-          <span className="inline-flex items-center rounded-full border border-amber-500/40 bg-amber-500/10 px-2 py-0.5 text-[10px] font-medium text-amber-700 dark:text-amber-300">
+          <span className="inline-flex items-center rounded-full border border-status-balanced/40 bg-status-balanced/15 px-2 py-0.5 text-[10px] font-medium text-status-balanced-fg">
             Wajib pilih provinsi
           </span>
         ) : null}
@@ -154,9 +164,6 @@ function KartuPilihLaporan({ config, dipilih, onPilih }: KartuPilihLaporanProps)
   )
 }
 
-// ---------------------------------------------------------------------------
-// Dropdown Pencari Provinsi (aksesibel, keyboard + klik luar)
-// ---------------------------------------------------------------------------
 interface PencariProvinsiProps {
   provinces: ProvinceItem[]
   nilai: string
@@ -211,7 +218,7 @@ function PencariProvinsi({ provinces, nilai, onChange, disabled }: PencariProvin
   return (
     <div className="relative w-full max-w-md" ref={containerRef}>
       <label className="mb-1.5 block text-xs font-medium text-foreground" htmlFor="provinsi-trigger">
-        Provinsi untuk Laporan Wilayah{" "}
+        Provinsi untuk Laporan Analisis Wilayah{" "}
         <span aria-hidden="true" className="text-destructive">
           *
         </span>
@@ -233,7 +240,14 @@ function PencariProvinsi({ provinces, nilai, onChange, disabled }: PencariProvin
         type="button"
       >
         <span className="truncate">
-          {terpilih ? `${terpilih.provinsi} (${terpilih.kode_bps})` : "Pilih provinsi..."}
+          {terpilih ? (
+            <>
+              {terpilih.provinsi}{" "}
+              <span className="font-mono text-xs text-muted-foreground">({terpilih.kode_bps})</span>
+            </>
+          ) : (
+            "Pilih provinsi..."
+          )}
         </span>
         <ChevronDown
           aria-hidden="true"
@@ -245,7 +259,7 @@ function PencariProvinsi({ provinces, nilai, onChange, disabled }: PencariProvin
       </button>
 
       {terbuka && !disabled ? (
-        <div className="absolute z-50 mt-1 w-full rounded-md border bg-popover shadow-md">
+        <div className="absolute z-50 mt-1 w-full rounded-lg border bg-popover shadow-(--hud-shadow)">
           <div className="flex items-center gap-2 border-b px-2.5 py-2">
             <Search aria-hidden="true" className="size-3.5 shrink-0 text-muted-foreground" />
             <input
@@ -281,7 +295,7 @@ function PencariProvinsi({ provinces, nilai, onChange, disabled }: PencariProvin
                     >
                       <span className="truncate">
                         {p.provinsi}{" "}
-                        <span className="text-xs text-muted-foreground tabular-nums">
+                        <span className="font-mono text-xs text-muted-foreground">
                           ({p.kode_bps})
                         </span>
                       </span>
@@ -300,9 +314,6 @@ function PencariProvinsi({ provinces, nilai, onChange, disabled }: PencariProvin
   )
 }
 
-// ---------------------------------------------------------------------------
-// Banner Konfirmasi Versi Dataset sebelum Unduh
-// ---------------------------------------------------------------------------
 interface BannerVersiDatasetProps {
   isLoading: boolean
   isError: boolean
@@ -360,11 +371,14 @@ function BannerVersiDataset({
   return (
     <div className="rounded-xl border bg-card px-4 py-3.5">
       <div className="flex flex-wrap items-center gap-2">
-        <ShieldCheck
-          aria-hidden="true"
-          className="size-4 shrink-0 text-emerald-600 dark:text-emerald-400"
-        />
+        <ShieldCheck aria-hidden="true" className="size-4 shrink-0 text-status-surplus-fg" />
         <span className="text-sm font-semibold">Konfirmasi Versi Dataset pada Laporan</span>
+        <Badge
+          className="border-status-surplus/35 bg-status-surplus/12 text-status-surplus-fg"
+          variant="outline"
+        >
+          Dipublikasikan
+        </Badge>
         <Badge className="tabular-nums" variant="secondary">
           v{versionNo}
         </Badge>
@@ -377,7 +391,7 @@ function BannerVersiDataset({
       <dl className="mt-2.5 grid grid-cols-1 gap-x-6 gap-y-1.5 text-xs text-muted-foreground sm:grid-cols-2">
         <div>
           <dt className="inline font-medium text-foreground">Dipublikasikan:</dt>{" "}
-          <dd className="inline">{formatTanggalWaktuId(publishedAt)}</dd>
+          <dd className="inline tabular-nums">{formatTanggalWaktuId(publishedAt)}</dd>
         </div>
         {publishedByNama ? (
           <div>
@@ -396,16 +410,13 @@ function BannerVersiDataset({
   )
 }
 
-// ---------------------------------------------------------------------------
-// Tombol Unduh & Panel Aksi Per-Format
-// ---------------------------------------------------------------------------
 interface TombolUnduhProps {
   label: string
   icon: ReactNode
   disabled: boolean
   sedangUnduh: boolean
   onClick: () => void
-  variant?: "default" | "outline"
+  primaryLime?: boolean
 }
 
 function TombolUnduh({
@@ -414,19 +425,23 @@ function TombolUnduh({
   disabled,
   sedangUnduh,
   onClick,
-  variant = "outline",
+  primaryLime = false,
 }: TombolUnduhProps) {
   return (
     <Button
-      className="gap-2"
+      className={cn(
+        "gap-2",
+        primaryLime &&
+          "bg-accent-lime font-semibold text-accent-lime-foreground hover:bg-accent-lime hover:brightness-95",
+      )}
       disabled={disabled || sedangUnduh}
       onClick={onClick}
       size="sm"
       type="button"
-      variant={variant}
+      variant={primaryLime ? "default" : "outline"}
     >
       {sedangUnduh ? <Loader2 className="size-4 animate-spin" /> : icon}
-      {sedangUnduh ? `Mengunduh ${label}...` : label}
+      {sedangUnduh ? `Memproses ${label}...` : label}
     </Button>
   )
 }
@@ -471,7 +486,7 @@ function PanelUnduhan({
         if (config.butuhProvinsi) query.kode_bps = kodeBps
         const nama = `riceguard-laporan-${config.jenis}-${tahun ?? "latest"}${versionSuffix}.pdf`
         bukaLaporanCetak(config.jenis, query)
-        toast.success(`Membuka pratinjau cetak ${nama} — pilih Save as PDF`)
+        toast.success(`Membuka pratinjau cetak ${nama} — pilih Simpan sebagai PDF`)
         return
       }
 
@@ -499,11 +514,11 @@ function PanelUnduhan({
   return (
     <div className="space-y-3">
       {butuhProvinsiBelumDipilih ? (
-        <Alert>
-          <Info className="size-4" />
+        <Alert className="shadow-none">
+          <Info className="size-4 text-primary" />
           <AlertTitle>Pemilihan provinsi diperlukan</AlertTitle>
           <AlertDescription>
-            Pilih provinsi pada dropdown di atas sebelum mencetak Regional Analysis Report.
+            Pilih provinsi pada kotak pencarian di atas sebelum mencetak Laporan Analisis Wilayah.
           </AlertDescription>
         </Alert>
       ) : null}
@@ -520,15 +535,15 @@ function PanelUnduhan({
         </Alert>
       ) : null}
 
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap gap-2.5">
         {config.formatTersedia.includes("pdf") ? (
           <TombolUnduh
             disabled={baseDisabled}
             icon={<FileText className="size-4" />}
             label="Cetak / Simpan PDF"
             onClick={() => void handleUnduh("pdf")}
+            primaryLime
             sedangUnduh={Boolean(pendingFormats.pdf)}
-            variant="default"
           />
         ) : null}
         {config.formatTersedia.includes("csv") ? (
@@ -552,18 +567,16 @@ function PanelUnduhan({
       </div>
 
       {config.formatTersedia.includes("pdf") ? (
-        <p className="text-xs text-muted-foreground">
-          Cetak membuka laporan di tab baru, lalu pilih <strong>Save as PDF</strong> pada
-          dialog cetak browser.
+        <p className="text-xs leading-relaxed text-muted-foreground">
+          Tombol cetak membuka laporan HTML siap-cetak di tab baru, lalu pilih{" "}
+          <strong className="font-medium text-foreground">Simpan sebagai PDF (Save as PDF)</strong>{" "}
+          pada dialog cetak browser.
         </p>
       ) : null}
     </div>
   )
 }
 
-// ---------------------------------------------------------------------------
-// Kartu Pratinjau Seksi & Metadata Footer Laporan
-// ---------------------------------------------------------------------------
 interface KartuPreviewLaporanProps {
   config: KonfigurasiLaporan
   activeYear: number | undefined
@@ -584,11 +597,13 @@ function KartuPreviewLaporan({
   const tanggalCetak = useMemo(() => formatTanggalId(new Date().toISOString()), [])
 
   return (
-    <Card>
+    <Card className="shadow-none lg:sticky lg:top-20">
       <CardHeader>
         <div className="flex items-center gap-2">
-          <ClipboardList aria-hidden="true" className="size-4 text-muted-foreground" />
-          <CardTitle className="text-sm">Pratinjau Isi &amp; Footer Laporan</CardTitle>
+          <ClipboardList aria-hidden="true" className="size-4 text-primary" />
+          <CardTitle className="font-display text-sm font-semibold">
+            Pratinjau Isi &amp; Footer Laporan
+          </CardTitle>
         </div>
         <CardDescription>
           {config.judul}
@@ -605,7 +620,7 @@ function KartuPreviewLaporan({
               <li className="flex items-start gap-2" key={s}>
                 <CheckCircle2
                   aria-hidden="true"
-                  className="mt-0.5 size-3.5 shrink-0 text-emerald-600 dark:text-emerald-400"
+                  className="mt-0.5 size-3.5 shrink-0 text-status-surplus-fg"
                 />
                 <span className="text-muted-foreground">{s}</span>
               </li>
@@ -617,7 +632,7 @@ function KartuPreviewLaporan({
 
         <div className="space-y-2">
           <p className="text-xs font-medium text-foreground">Metadata Footer Laporan:</p>
-          <dl className="space-y-1.5 rounded-lg border bg-muted/40 p-3 text-xs text-muted-foreground">
+          <dl className="space-y-1.5 rounded-lg border bg-muted/35 p-3 text-xs text-muted-foreground">
             <div className="flex justify-between gap-3">
               <dt className="font-medium text-foreground">Versi Dataset</dt>
               <dd className="text-right tabular-nums">
@@ -630,7 +645,7 @@ function KartuPreviewLaporan({
             </div>
             <div className="flex justify-between gap-3">
               <dt className="font-medium text-foreground">Tanggal Cetak</dt>
-              <dd className="text-right">{tanggalCetak}</dd>
+              <dd className="text-right tabular-nums">{tanggalCetak}</dd>
             </div>
             <div>
               <dt className="font-medium text-foreground">Sumber Data</dt>
@@ -646,12 +661,12 @@ function KartuPreviewLaporan({
         <div className="flex items-start gap-2 rounded-lg border border-dashed px-3 py-2.5 text-xs text-muted-foreground">
           <Printer aria-hidden="true" className="mt-0.5 size-3.5 shrink-0 text-foreground" />
           <p className="leading-relaxed">
-            Output laporan dibuka di tab baru sebagai halaman A4 portrait; simpan sebagai PDF
-            lewat dialog cetak browser. Halaman memakai{" "}
+            Output laporan dibuka di tab baru sebagai halaman A4 potret; simpan sebagai PDF lewat
+            dialog cetak browser. Halaman memakai{" "}
             <strong className="font-medium text-foreground">
-              pola garis, label status, serta kontras hitam-putih
+              pola arsiran, simbol status [+]/[=]/[-], serta kontras hitam-putih
             </strong>{" "}
-            agar tetap terbaca saat dicetak grayscale.
+            agar tetap terbaca saat dicetak monokrom.
           </p>
         </div>
       </CardContent>
@@ -659,9 +674,6 @@ function KartuPreviewLaporan({
   )
 }
 
-// ---------------------------------------------------------------------------
-// Halaman Utama: LaporanPage (`/laporan`)
-// ---------------------------------------------------------------------------
 export function LaporanPage() {
   const { tahun, setTahun } = useTahun()
   const [jenisAktif, setJenisAktif] = useState<JenisLaporan>("nasional")
@@ -720,35 +732,24 @@ export function LaporanPage() {
   }
 
   return (
-    <div className="mx-auto w-full max-w-7xl space-y-8 px-4 py-8">
-      <header className="space-y-4">
-        <div className="flex flex-wrap items-start justify-between gap-4">
-          <div className="max-w-2xl space-y-2">
-            <div className="flex flex-wrap items-center gap-2">
-              <Badge className="gap-1.5" variant="outline">
-                <FileText aria-hidden="true" className="size-3.5 text-primary" />
-                Laporan &amp; Ekspor
-              </Badge>
-              {activeYear ? (
-                <Badge className="tabular-nums" variant="secondary">
-                  Tahun {activeYear}
-                </Badge>
-              ) : null}
-              {versionNo !== null ? (
-                <Badge className="tabular-nums" variant="secondary">
-                  v{versionNo}
-                </Badge>
-              ) : null}
-            </div>
-            <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">
-              Report &amp; Export
-            </h1>
-            <p className="text-sm leading-relaxed text-muted-foreground">
-              Pilih jenis laporan, tahun dataset, dan wilayah (khusus laporan analisis regional)
-              untuk mengunduh berkas resmi PDF, CSV, atau Excel.
-            </p>
-          </div>
+    <div className="mx-auto w-full max-w-7xl space-y-6 px-4 py-6 sm:px-6">
+      <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div className="space-y-1.5">
+          <h1 className="font-display text-[1.75rem] leading-[1.2] font-bold tracking-[-0.02em] text-foreground">
+            Pusat Laporan &amp; Ekspor Data
+          </h1>
+          <p className="max-w-[70ch] text-sm leading-relaxed text-muted-foreground">
+            Pilih jenis laporan, tahun dataset, dan wilayah (khusus Laporan Analisis Wilayah) untuk
+            mencetak dokumen A4 siap-simpan PDF atau mengunduh berkas CSV dan Excel resmi.
+          </p>
+        </div>
 
+        <div className="flex flex-wrap items-center gap-2">
+          {versionNo !== null ? (
+            <Badge className="text-xs font-medium tabular-nums" variant="secondary">
+              v{versionNo}
+            </Badge>
+          ) : null}
           <TahunSelector
             activeYear={activeYear}
             isLoading={metaYearsQuery.isLoading}
@@ -763,8 +764,11 @@ export function LaporanPage() {
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-[1fr_380px]">
         <div className="space-y-6">
           <section aria-labelledby="pilih-jenis-heading">
-            <h2 className="mb-3 text-sm font-semibold tracking-tight" id="pilih-jenis-heading">
-              1. Pilih Jenis Laporan
+            <h2
+              className="mb-3 font-display text-base font-semibold tracking-[-0.015em]"
+              id="pilih-jenis-heading"
+            >
+              Pilih Jenis Laporan
             </h2>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               {KONFIGURASI_LAPORAN.map((cfg) => (
@@ -781,10 +785,10 @@ export function LaporanPage() {
           {jenisAktif === "provinsi" ? (
             <section aria-labelledby="pilih-provinsi-heading">
               <h2
-                className="mb-3 text-sm font-semibold tracking-tight"
+                className="mb-3 font-display text-base font-semibold tracking-[-0.015em]"
                 id="pilih-provinsi-heading"
               >
-                2. Pilih Provinsi
+                Pilih Provinsi
               </h2>
               {provincesQuery.isLoading ? (
                 <Skeleton className="h-9 w-full max-w-md rounded-md" />
@@ -818,8 +822,11 @@ export function LaporanPage() {
           ) : null}
 
           <section aria-labelledby="versi-heading">
-            <h2 className="mb-3 text-sm font-semibold tracking-tight" id="versi-heading">
-              {jenisAktif === "provinsi" ? "3." : "2."} Konfirmasi Versi Dataset
+            <h2
+              className="mb-3 font-display text-base font-semibold tracking-[-0.015em]"
+              id="versi-heading"
+            >
+              Konfirmasi Versi Dataset
             </h2>
             <BannerVersiDataset
               isError={validasiQuery.isError}
@@ -834,8 +841,11 @@ export function LaporanPage() {
           </section>
 
           <section aria-labelledby="unduh-heading">
-            <h2 className="mb-3 text-sm font-semibold tracking-tight" id="unduh-heading">
-              {jenisAktif === "provinsi" ? "4." : "3."} Unduh Laporan
+            <h2
+              className="mb-3 font-display text-base font-semibold tracking-[-0.015em]"
+              id="unduh-heading"
+            >
+              Cetak &amp; Unduh Berkas
             </h2>
             <PanelUnduhan
               config={configAktif}

@@ -67,7 +67,10 @@ export function ProvinceSearch({
     }
   }
 
-  const activeOption = open && filtered[activeIndex] ? `${listboxId}-opt-${filtered[activeIndex].kode_bps}` : undefined
+  const activeOption =
+    open && filtered[activeIndex]
+      ? `${listboxId}-opt-${filtered[activeIndex].kode_bps}`
+      : undefined
 
   return (
     <div className={cn("relative", className)}>
@@ -82,7 +85,7 @@ export function ProvinceSearch({
           aria-controls={listboxId}
           aria-expanded={open}
           aria-label="Cari provinsi"
-          className="pr-8 pl-8"
+          className="rounded-xl border-(--hud-border) bg-(--hud-bg) pr-8 pl-8 shadow-(--hud-shadow) backdrop-blur-md"
           onBlur={() => {
             window.setTimeout(() => setOpen(false), 150)
           }}
@@ -102,7 +105,7 @@ export function ProvinceSearch({
         {query ? (
           <Button
             aria-label="Hapus pencarian provinsi"
-            className="absolute top-1/2 right-1 size-7 -translate-y-1/2"
+            className="absolute top-1/2 right-1 size-7 -translate-y-1/2 rounded-full"
             onClick={() => {
               setQuery("")
               setActiveIndex(0)
@@ -121,7 +124,7 @@ export function ProvinceSearch({
       {open ? (
         <ul
           aria-label="Daftar provinsi"
-          className="absolute z-50 mt-1 max-h-64 w-full overflow-y-auto rounded-lg border bg-popover p-1 text-popover-foreground shadow-lg"
+          className="absolute z-50 mt-1.5 max-h-64 w-full overflow-y-auto rounded-xl border bg-popover p-1 text-popover-foreground shadow-(--hud-shadow)"
           id={listboxId}
           role="listbox"
         >
@@ -139,7 +142,7 @@ export function ProvinceSearch({
                 <li
                   aria-selected={isSelected}
                   className={cn(
-                    "flex cursor-pointer items-center justify-between gap-2 rounded-md px-2.5 py-1.5 text-xs transition-colors",
+                    "flex cursor-pointer items-center justify-between gap-2 rounded-lg px-2.5 py-1.5 text-xs transition-colors",
                     isActive ? "bg-accent text-accent-foreground" : "hover:bg-accent/60",
                     isSelected && "font-semibold",
                   )}
@@ -155,7 +158,8 @@ export function ProvinceSearch({
                   <div className="min-w-0">
                     <div className="truncate">{province.provinsi}</div>
                     <div className="text-[11px] text-muted-foreground">
-                      {province.pulau} &middot; BPS {province.kode_bps}
+                      <span>{province.pulau}</span> &middot;{" "}
+                      <span className="font-mono tabular-nums">BPS {province.kode_bps}</span>
                     </div>
                   </div>
                   <Badge className={cn("shrink-0 text-[10px]", statusInfo.kelas)} variant="outline">

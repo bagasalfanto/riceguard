@@ -56,18 +56,18 @@ function AdminNavLinks({ onNavigate }: { onNavigate?: () => void }) {
 
         return (
           <NavLink
-            key={item.to}
-            end={item.end}
-            onClick={onNavigate}
-            to={item.to}
             className={({ isActive }) =>
               cn(
-                "flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
+                "flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium transition-colors duration-150",
                 isActive || isVersionDetail
-                  ? "bg-primary/10 text-primary"
+                  ? "bg-primary/12 font-semibold text-primary"
                   : "text-muted-foreground hover:bg-accent hover:text-accent-foreground",
               )
             }
+            end={item.end}
+            key={item.to}
+            onClick={onNavigate}
+            to={item.to}
           >
             <Icon aria-hidden="true" className="size-4 shrink-0" />
             <span>{item.label}</span>
@@ -84,11 +84,17 @@ function ToggleTemaButton() {
   return (
     <Button
       aria-label={gelap ? "Aktifkan tema terang" : "Aktifkan tema gelap"}
+      className="rounded-full"
       onClick={toggle}
       size="icon-sm"
+      type="button"
       variant="ghost"
     >
-      {gelap ? <Sun aria-hidden="true" className="size-4" /> : <Moon aria-hidden="true" className="size-4" />}
+      {gelap ? (
+        <Sun aria-hidden="true" className="size-4" />
+      ) : (
+        <Moon aria-hidden="true" className="size-4" />
+      )}
     </Button>
   )
 }
@@ -115,9 +121,9 @@ export function AdminLayout() {
   if (status === "unauthenticated" || status === "unconfigured") {
     return (
       <Navigate
-        to="/admin/login"
         replace
         state={{ from: location.pathname, reason: authError }}
+        to="/admin/login"
       />
     )
   }
@@ -176,13 +182,18 @@ export function AdminLayout() {
   }
 
   return (
-    <div className="flex min-h-svh bg-background">
-      <aside className="hidden w-64 shrink-0 flex-col border-r bg-card/40 lg:flex">
+    <div className="flex min-h-svh bg-background text-foreground">
+      <aside className="sticky top-0 hidden h-svh w-64 shrink-0 flex-col border-r bg-sidebar text-sidebar-foreground lg:flex">
         <div className="flex h-14 items-center justify-between border-b px-4">
-          <Link className="flex items-center gap-2 font-semibold" to="/admin">
-            <Sprout aria-hidden="true" className="size-5 text-primary" />
+          <Link
+            className="flex items-center gap-2 font-display text-base font-bold tracking-tight"
+            to="/admin"
+          >
+            <span className="flex size-7 items-center justify-center rounded-lg bg-primary text-primary-foreground">
+              <Sprout aria-hidden="true" className="size-4" />
+            </span>
             <span>RiceGuard</span>
-            <Badge className="ml-1" variant="secondary">
+            <Badge className="ml-0.5 border-transparent bg-accent-lime font-semibold text-accent-lime-foreground">
               Admin
             </Badge>
           </Link>
@@ -194,10 +205,12 @@ export function AdminLayout() {
         </div>
 
         <div className="space-y-3 border-t p-4">
-          <div className="flex items-start gap-2.5 rounded-lg border bg-background p-2.5">
+          <div className="flex items-start gap-2.5 rounded-xl border bg-card p-2.5">
             <UserCheck aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-primary" />
             <div className="min-w-0 flex-1">
-              <p className="truncate text-sm font-medium">{admin?.nama ?? "Admin"}</p>
+              <p className="truncate text-sm font-medium text-card-foreground">
+                {admin?.nama ?? "Admin"}
+              </p>
               <p className="truncate text-xs text-muted-foreground">{admin?.email ?? ""}</p>
             </div>
           </div>
@@ -223,7 +236,7 @@ export function AdminLayout() {
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b bg-background/95 px-4 backdrop-blur lg:hidden">
+        <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b bg-background/90 px-4 backdrop-blur-md lg:hidden">
           <div className="flex items-center gap-2">
             <Sheet onOpenChange={setMobileOpen} open={mobileOpen}>
               <SheetTrigger asChild>
@@ -231,18 +244,28 @@ export function AdminLayout() {
                   <Menu aria-hidden="true" className="size-5" />
                 </Button>
               </SheetTrigger>
-              <SheetContent className="flex flex-col p-0" side="left">
+              <SheetContent
+                className="flex flex-col bg-sidebar p-0 text-sidebar-foreground"
+                side="left"
+              >
                 <div className="flex h-14 items-center gap-2 border-b px-4">
-                  <Sprout aria-hidden="true" className="size-5 text-primary" />
-                  <SheetTitle>RiceGuard Admin</SheetTitle>
+                  <span className="flex size-7 items-center justify-center rounded-lg bg-primary text-primary-foreground">
+                    <Sprout aria-hidden="true" className="size-4" />
+                  </span>
+                  <SheetTitle className="font-display font-bold">RiceGuard</SheetTitle>
+                  <Badge className="border-transparent bg-accent-lime font-semibold text-accent-lime-foreground">
+                    Admin
+                  </Badge>
                 </div>
                 <div className="flex-1 overflow-y-auto px-3 py-4">
                   <AdminNavLinks onNavigate={() => setMobileOpen(false)} />
                 </div>
                 <Separator />
                 <div className="space-y-3 p-4">
-                  <div className="rounded-lg border bg-card p-2.5">
-                    <p className="truncate text-sm font-medium">{admin?.nama ?? "Admin"}</p>
+                  <div className="rounded-xl border bg-card p-2.5">
+                    <p className="truncate text-sm font-medium text-card-foreground">
+                      {admin?.nama ?? "Admin"}
+                    </p>
                     <p className="truncate text-xs text-muted-foreground">{admin?.email ?? ""}</p>
                   </div>
                   <div className="flex flex-col gap-1.5">
@@ -268,9 +291,15 @@ export function AdminLayout() {
                 </div>
               </SheetContent>
             </Sheet>
-            <Link className="flex items-center gap-2 font-semibold" to="/admin">
+            <Link
+              className="flex items-center gap-2 font-display font-bold tracking-tight"
+              to="/admin"
+            >
               <Sprout aria-hidden="true" className="size-5 text-primary" />
-              <span>Admin</span>
+              <span>RiceGuard</span>
+              <Badge className="border-transparent bg-accent-lime font-semibold text-accent-lime-foreground">
+                Admin
+              </Badge>
             </Link>
           </div>
 

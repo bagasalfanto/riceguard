@@ -2,10 +2,12 @@ import {
   AlertCircle,
   ArrowRight,
   CheckCircle2,
+  Eye,
   FileText,
   History,
   Layers,
   Upload,
+  XCircle,
 } from "lucide-react"
 import { Link } from "react-router-dom"
 
@@ -26,11 +28,39 @@ import {
   AUDIT_ACTION_META,
   useAdminAuditLog,
   useAdminVersions,
+  VALIDATION_STYLE,
   VERSION_STATUS_META,
 } from "@/features/admin/adminData"
 import { formatTanggalWaktuId } from "@/features/data/dataTransparencyData"
 import { useAdminSession } from "@/hooks/useAdminSession"
 import { formatAngka } from "@/lib/format"
+
+const QUICK_ACTIONS = [
+  {
+    to: "/admin/versi/baru",
+    label: "Unggah Versi Baru",
+    detail: "Validasi berkas BPS & Bapanas jadi draf",
+    icon: Upload,
+  },
+  {
+    to: "/admin/versi",
+    label: "Kelola Versi Dataset",
+    detail: "Tinjau, publikasikan, atau pulihkan versi",
+    icon: Layers,
+  },
+  {
+    to: "/admin/konten",
+    label: "Sunting Konten & Sumber",
+    detail: "Perbarui teks beranda dan rujukan instansi",
+    icon: FileText,
+  },
+  {
+    to: "/admin/log",
+    label: "Lihat Log Aktivitas",
+    detail: "Telusuri riwayat audit sistem admin",
+    icon: History,
+  },
+] as const
 
 export function AdminDashboardPage() {
   const { admin } = useAdminSession()
@@ -38,27 +68,30 @@ export function AdminDashboardPage() {
   const auditQuery = useAdminAuditLog({ page: 1, limit: 5 })
 
   const versions = versionsQuery.data?.items ?? []
-  const publishedYears = new Set(
-    versions.filter((v) => v.status === "published").map((v) => v.tahun),
-  ).size
+  const publishedVersions = versions.filter((v) => v.status === "published")
+  const publishedYears = new Set(publishedVersions.map((v) => v.tahun)).size
   const draftVersions = versions.filter((v) => v.status === "draft")
   const totalVersions = versions.length
+  const recentVersions = versions.slice(0, 5)
   const recentLogs = auditQuery.data?.items ?? []
+  const totalLogs = auditQuery.data?.total ?? recentLogs.length
 
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Ringkasan Panel Admin</h1>
+          <h1 className="font-display text-[1.625rem] font-bold leading-tight tracking-[-0.02em] sm:text-[1.75rem]">
+            Ringkasan Pengelolaan Data
+          </h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            Selamat datang, {admin?.nama ?? "Admin"}. Kelola versi dataset, konten narasi, dan
-            pantau jejak audit RiceGuard.
+            Selamat datang, {admin?.nama ?? "Admin"}. Pantau versi dataset, tinjau draf, dan
+            kelola konten publik RiceGuard.
           </p>
         </div>
-        <Button asChild>
+        <Button asChild className="transition-colors duration-150">
           <Link to="/admin/versi/baru">
             <Upload aria-hidden="true" className="size-4" />
-            Upload Versi Baru
+            Unggah Versi Baru
           </Link>
         </Button>
       </div>
@@ -80,25 +113,29 @@ export function AdminDashboardPage() {
         </Alert>
       ) : null}
 
-      <div className="grid gap-4 sm:grid-cols-3">
-        <Card>
-          <CardHeader className="pb-2">
-            <CardDescription>Tahun Published</CardDescription>
-            <CardTitle className="text-3xl tabular-nums">
-              {versionsQuery.isLoading ? <Skeleton className="h-9 w-16" /> : formatAngka(publishedYears)}
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <Card className="gap-3 py-4 shadow-none">
+          <CardHeader className="gap-1 px-4 pb-0">
+            <CardDescription className="text-xs font-medium">Versi Dipublikasikan</CardDescription>
+            <CardTitle className="font-sans text-3xl font-bold tabular-nums">
+              {versionsQuery.isLoading ? (
+                <Skeleton className="h-9 w-16" />
+              ) : (
+                formatAngka(publishedVersions.length)
+              )}
             </CardTitle>
           </CardHeader>
-          <CardContent>
-            <p className="text-xs text-muted-foreground">
-              Tahun data yang aktif tampil di halaman publik.
+          <CardContent className="px-4">
+            <p className="text-xs text-muted-foreground tabular-nums">
+              Mencakup {formatAngka(publishedYears)} tahun data di situs publik.
             </p>
           </CardContent>
         </Card>
 
-        <Card>
-          <CardHeader className="pb-2">
-            <CardDescription>Draft Aktif</CardDescription>
-            <CardTitle className="text-3xl tabular-nums">
+        <Card className="gap-3 py-4 shadow-none">
+          <CardHeader className="gap-1 px-4 pb-0">
+            <CardDescription className="text-xs font-medium">Total Versi Draf</CardDescription>
+            <CardTitle className="font-sans text-3xl font-bold tabular-nums">
               {versionsQuery.isLoading ? (
                 <Skeleton className="h-9 w-16" />
               ) : (
@@ -106,211 +143,255 @@ export function AdminDashboardPage() {
               )}
             </CardTitle>
           </CardHeader>
-          <CardContent>
+          <CardContent className="px-4">
             <p className="text-xs text-muted-foreground">
-              Versi yang masih dapat diedit sebelum dipublish.
+              Menunggu peninjauan atau siap dipublikasikan.
             </p>
           </CardContent>
         </Card>
 
-        <Card>
-          <CardHeader className="pb-2">
-            <CardDescription>Total Versi Dataset</CardDescription>
-            <CardTitle className="text-3xl tabular-nums">
-              {versionsQuery.isLoading ? <Skeleton className="h-9 w-16" /> : formatAngka(totalVersions)}
+        <Card className="gap-3 py-4 shadow-none">
+          <CardHeader className="gap-1 px-4 pb-0">
+            <CardDescription className="text-xs font-medium">Total Versi Tersimpan</CardDescription>
+            <CardTitle className="font-sans text-3xl font-bold tabular-nums">
+              {versionsQuery.isLoading ? (
+                <Skeleton className="h-9 w-16" />
+              ) : (
+                formatAngka(totalVersions)
+              )}
             </CardTitle>
           </CardHeader>
-          <CardContent>
+          <CardContent className="px-4">
             <p className="text-xs text-muted-foreground">
-              Mencakup versi draft, published, dan archived.
+              Termasuk Draf, Dipublikasikan, dan Diarsipkan.
+            </p>
+          </CardContent>
+        </Card>
+
+        <Card className="gap-3 py-4 shadow-none">
+          <CardHeader className="gap-1 px-4 pb-0">
+            <CardDescription className="text-xs font-medium">Aktivitas Terbaru</CardDescription>
+            <CardTitle className="font-sans text-3xl font-bold tabular-nums">
+              {auditQuery.isLoading ? (
+                <Skeleton className="h-9 w-16" />
+              ) : (
+                formatAngka(totalLogs)
+              )}
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="px-4">
+            <p className="text-xs text-muted-foreground">
+              Total entri audit tercatat di sistem admin.
             </p>
           </CardContent>
         </Card>
       </div>
 
-      <div className="grid gap-4 md:grid-cols-3">
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-base">
-              <Upload aria-hidden="true" className="size-4 text-primary" />
-              Upload Versi Baru
-            </CardTitle>
-            <CardDescription>
-              Unggah data produksi, penduduk, dan konsumsi lewat wizard validasi 4 langkah.
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <Button asChild size="sm" variant="outline">
-              <Link to="/admin/versi/baru">
-                Mulai Wizard
-                <ArrowRight aria-hidden="true" className="size-4" />
-              </Link>
-            </Button>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-base">
-              <FileText aria-hidden="true" className="size-4 text-primary" />
-              Kelola Konten &amp; Sumber
-            </CardTitle>
-            <CardDescription>
-              Perbarui teks Markdown halaman publik dan metadata sumber resmi BPS/Bapanas.
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <Button asChild size="sm" variant="outline">
-              <Link to="/admin/konten">
-                Buka Editor Konten
-                <ArrowRight aria-hidden="true" className="size-4" />
-              </Link>
-            </Button>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-base">
-              <History aria-hidden="true" className="size-4 text-primary" />
-              Log Aktivitas
-            </CardTitle>
-            <CardDescription>
-              Telusuri riwayat upload, edit provinsi, publish, rollback, dan perubahan konten.
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <Button asChild size="sm" variant="outline">
-              <Link to="/admin/log">
-                Lihat Audit Log
-                <ArrowRight aria-hidden="true" className="size-4" />
-              </Link>
-            </Button>
-          </CardContent>
-        </Card>
-      </div>
-
-      {draftVersions.length > 0 ? (
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between gap-2">
-            <div>
-              <CardTitle className="flex items-center gap-2 text-base">
-                <Layers aria-hidden="true" className="size-4 text-primary" />
-                Draft Menunggu Review
-              </CardTitle>
-              <CardDescription>
-                Versi draft berikut belum dipublikasikan ke halaman publik.
-              </CardDescription>
-            </div>
-            <Button asChild size="sm" variant="ghost">
-              <Link to="/admin/versi">Semua Versi</Link>
-            </Button>
-          </CardHeader>
-          <CardContent>
-            <div className="divide-y rounded-lg border">
-              {draftVersions.slice(0, 5).map((v) => (
-                <div
-                  key={v.id}
-                  className="flex flex-wrap items-center justify-between gap-3 px-4 py-3"
-                >
-                  <div className="min-w-0 space-y-1">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="font-medium">
-                        Tahun {v.tahun} · v{v.version_no}
-                      </span>
-                      <Badge className={VERSION_STATUS_META[v.status].badgeClass} variant="outline">
-                        {VERSION_STATUS_META[v.status].label}
-                      </Badge>
-                      {v.lulus_validasi ? (
-                        <Badge
-                          className="border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300"
-                          variant="outline"
-                        >
-                          <CheckCircle2 aria-hidden="true" className="size-3" />
-                          Valid
-                        </Badge>
-                      ) : (
-                        <Badge variant="destructive">Perlu Cek Validasi</Badge>
-                      )}
-                    </div>
-                    <p className="truncate text-xs text-muted-foreground">
-                      {v.notes || "Tanpa catatan"} · Dibuat {formatTanggalWaktuId(v.created_at)}
-                    </p>
+      <section aria-label="Pintasan operasional">
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          {QUICK_ACTIONS.map((item) => {
+            const Icon = item.icon
+            return (
+              <Link
+                key={item.to}
+                className="group flex items-start justify-between gap-3 rounded-xl border bg-card px-4 py-3.5 transition-colors duration-150 hover:border-primary/40 hover:bg-accent/50"
+                to={item.to}
+              >
+                <div className="min-w-0 space-y-1">
+                  <div className="flex items-center gap-2 text-sm font-semibold text-card-foreground">
+                    <Icon aria-hidden="true" className="size-4 shrink-0 text-primary" />
+                    <span className="truncate">{item.label}</span>
                   </div>
-                  <Button asChild size="sm" variant="outline">
-                    <Link to={`/admin/versi/${v.id}`}>Buka Detail</Link>
-                  </Button>
+                  <p className="text-xs text-muted-foreground">{item.detail}</p>
                 </div>
-              ))}
-            </div>
-          </CardContent>
-        </Card>
-      ) : null}
+                <ArrowRight
+                  aria-hidden="true"
+                  className="mt-0.5 size-4 shrink-0 text-muted-foreground transition-transform duration-150 group-hover:translate-x-0.5 group-hover:text-primary"
+                />
+              </Link>
+            )
+          })}
+        </div>
+      </section>
 
-      <Card>
-        <CardHeader className="flex flex-row items-center justify-between gap-2">
-          <div>
-            <CardTitle className="text-base">5 Aktivitas Terbaru</CardTitle>
+      <Card className="gap-0 overflow-hidden py-0 shadow-none">
+        <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2 border-b px-5 py-4">
+          <div className="space-y-0.5">
+            <div className="flex flex-wrap items-center gap-2">
+              <CardTitle className="font-display text-base font-semibold tracking-[-0.015em]">
+                Versi Dataset Terbaru
+              </CardTitle>
+              {draftVersions.length > 0 ? (
+                <Badge className={VERSION_STATUS_META.draft.badgeClass} variant="outline">
+                  {formatAngka(draftVersions.length)} Draf menunggu tinjauan
+                </Badge>
+              ) : null}
+            </div>
+            <CardDescription>
+              Ringkasan 5 versi dataset terkini beserta status validasinya.
+            </CardDescription>
+          </div>
+          <Button asChild size="sm" variant="outline">
+            <Link to="/admin/versi">Semua Versi</Link>
+          </Button>
+        </CardHeader>
+        <CardContent className="p-0">
+          {versionsQuery.isLoading ? (
+            <div className="space-y-2 p-5">
+              <Skeleton className="h-10 w-full" />
+              <Skeleton className="h-10 w-full" />
+              <Skeleton className="h-10 w-full" />
+            </div>
+          ) : recentVersions.length === 0 ? (
+            <div className="flex flex-col items-center gap-2 px-5 py-10 text-center">
+              <Layers aria-hidden="true" className="size-7 text-muted-foreground" />
+              <p className="text-sm font-medium">Belum ada versi dataset tersimpan.</p>
+              <p className="text-xs text-muted-foreground">
+                Mulai unggah berkas mentah BPS dan Bapanas untuk membuat versi Draf pertama.
+              </p>
+            </div>
+          ) : (
+            <div className="overflow-x-auto">
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead className="pl-5">Tahun</TableHead>
+                    <TableHead>Versi</TableHead>
+                    <TableHead>Status</TableHead>
+                    <TableHead>Validasi</TableHead>
+                    <TableHead>Catatan</TableHead>
+                    <TableHead>Dibuat</TableHead>
+                    <TableHead className="pr-5 text-right">Aksi</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {recentVersions.map((v) => {
+                    const statusMeta = VERSION_STATUS_META[v.status]
+                    return (
+                      <TableRow key={v.id}>
+                        <TableCell className="pl-5 font-semibold tabular-nums">{v.tahun}</TableCell>
+                        <TableCell className="font-mono text-xs text-muted-foreground">
+                          v{v.version_no}
+                        </TableCell>
+                        <TableCell>
+                          <Badge className={statusMeta.badgeClass} variant="outline">
+                            {statusMeta.label}
+                          </Badge>
+                        </TableCell>
+                        <TableCell>
+                          {v.lulus_validasi ? (
+                            <Badge className={VALIDATION_STYLE.lulus.badgeClass} variant="outline">
+                              <CheckCircle2 aria-hidden="true" className="size-3" />
+                              {VALIDATION_STYLE.lulus.label}
+                            </Badge>
+                          ) : (
+                            <Badge className={VALIDATION_STYLE.gagal.badgeClass} variant="outline">
+                              <XCircle aria-hidden="true" className="size-3" />
+                              {VALIDATION_STYLE.gagal.label}
+                            </Badge>
+                          )}
+                        </TableCell>
+                        <TableCell className="max-w-xs truncate text-sm text-muted-foreground">
+                          {v.notes || "—"}
+                        </TableCell>
+                        <TableCell className="whitespace-nowrap text-xs text-muted-foreground tabular-nums">
+                          {formatTanggalWaktuId(v.created_at)}
+                        </TableCell>
+                        <TableCell className="pr-5 text-right">
+                          <Button asChild size="xs" variant="outline">
+                            <Link to={`/admin/versi/${v.id}`}>
+                              <Eye aria-hidden="true" className="size-3.5" />
+                              Detail
+                            </Link>
+                          </Button>
+                        </TableCell>
+                      </TableRow>
+                    )
+                  })}
+                </TableBody>
+              </Table>
+            </div>
+          )}
+        </CardContent>
+      </Card>
+
+      <Card className="gap-0 overflow-hidden py-0 shadow-none">
+        <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2 border-b px-5 py-4">
+          <div className="space-y-0.5">
+            <CardTitle className="font-display text-base font-semibold tracking-[-0.015em]">
+              5 Aktivitas Terbaru
+            </CardTitle>
             <CardDescription>Catatan audit terbaru di sistem admin.</CardDescription>
           </div>
           <Button asChild size="sm" variant="outline">
             <Link to="/admin/log">Lihat Semua</Link>
           </Button>
         </CardHeader>
-        <CardContent>
+        <CardContent className="p-0">
           {auditQuery.isLoading ? (
-            <div className="space-y-2">
+            <div className="space-y-2 p-5">
               <Skeleton className="h-10 w-full" />
               <Skeleton className="h-10 w-full" />
               <Skeleton className="h-10 w-full" />
             </div>
           ) : auditQuery.error ? (
-            <Alert variant="destructive">
-              <AlertCircle aria-hidden="true" />
-              <AlertTitle>Gagal memuat log aktivitas</AlertTitle>
-              <AlertDescription>
-                {auditQuery.error instanceof Error ? auditQuery.error.message : "Terjadi kesalahan."}
-              </AlertDescription>
-            </Alert>
+            <div className="p-5">
+              <Alert variant="destructive">
+                <AlertCircle aria-hidden="true" />
+                <AlertTitle>Gagal memuat log aktivitas</AlertTitle>
+                <AlertDescription className="flex flex-wrap items-center justify-between gap-2">
+                  <span>
+                    {auditQuery.error instanceof Error
+                      ? auditQuery.error.message
+                      : "Terjadi kesalahan saat mengambil log aktivitas."}
+                  </span>
+                  <Button onClick={() => void auditQuery.refetch()} size="sm" variant="outline">
+                    Coba Lagi
+                  </Button>
+                </AlertDescription>
+              </Alert>
+            </div>
           ) : recentLogs.length === 0 ? (
-            <p className="py-6 text-center text-sm text-muted-foreground">
+            <p className="px-5 py-10 text-center text-sm text-muted-foreground">
               Belum ada aktivitas yang tercatat.
             </p>
           ) : (
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Waktu</TableHead>
-                  <TableHead>Admin</TableHead>
-                  <TableHead>Aksi</TableHead>
-                  <TableHead>Entitas</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {recentLogs.map((log) => {
-                  const meta = AUDIT_ACTION_META[log.action]
-                  return (
-                    <TableRow key={String(log.id)}>
-                      <TableCell className="text-xs text-muted-foreground">
-                        {formatTanggalWaktuId(log.created_at)}
-                      </TableCell>
-                      <TableCell className="text-sm">
-                        {log.actor_nama || log.actor || "Sistem"}
-                      </TableCell>
-                      <TableCell>
-                        <Badge className={meta?.badgeClass} variant="outline">
-                          {meta?.label ?? log.action}
-                        </Badge>
-                      </TableCell>
-                      <TableCell className="font-mono text-xs text-muted-foreground">
-                        {log.entity}
-                        {log.entity_id ? ` · ${log.entity_id}` : ""}
-                      </TableCell>
-                    </TableRow>
-                  )
-                })}
-              </TableBody>
-            </Table>
+            <div className="overflow-x-auto">
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead className="pl-5">Waktu</TableHead>
+                    <TableHead>Admin</TableHead>
+                    <TableHead>Aksi</TableHead>
+                    <TableHead className="pr-5">Entitas</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {recentLogs.map((log) => {
+                    const meta = AUDIT_ACTION_META[log.action]
+                    return (
+                      <TableRow key={String(log.id)}>
+                        <TableCell className="pl-5 whitespace-nowrap text-xs text-muted-foreground tabular-nums">
+                          {formatTanggalWaktuId(log.created_at)}
+                        </TableCell>
+                        <TableCell className="text-sm font-medium">
+                          {log.actor_nama || log.actor || "Sistem"}
+                        </TableCell>
+                        <TableCell>
+                          <Badge className={meta?.badgeClass} variant="outline">
+                            {meta?.label ?? log.action}
+                          </Badge>
+                        </TableCell>
+                        <TableCell className="pr-5 font-mono text-xs text-muted-foreground">
+                          <span>{log.entity}</span>
+                          {log.entity_id ? ` · ${log.entity_id}` : ""}
+                        </TableCell>
+                      </TableRow>
+                    )
+                  })}
+                </TableBody>
+              </Table>
+            </div>
           )}
         </CardContent>
       </Card>

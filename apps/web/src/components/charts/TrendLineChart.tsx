@@ -15,11 +15,11 @@ import type { TrendMetric } from "@/features/trends/trendsData"
 import { formatAngka, formatPersen, formatTon } from "@/lib/format"
 
 export const TREND_LINE_COLORS = [
-  "#0f766e",
-  "#2563eb",
-  "#d97706",
-  "#9333ea",
-  "#e11d48",
+  "var(--primary)",
+  "oklch(0.62 0.16 248)",
+  "var(--status-balanced)",
+  "oklch(0.64 0.16 305)",
+  "var(--status-defisit)",
 ] as const
 
 export interface TrendLineSeries {
@@ -91,14 +91,21 @@ export function TrendLineChart({
           data={data}
           margin={{ top: 12, right: 16, bottom: 8, left: 10 }}
         >
-          <CartesianGrid strokeDasharray="3 3" vertical={false} />
+          <CartesianGrid stroke="var(--border)" strokeDasharray="3 3" vertical={false} />
           <XAxis
             allowDecimals={false}
+            axisLine={{ stroke: "var(--border)" }}
             dataKey="tahun"
             padding={{ left: 16, right: 16 }}
-            tick={{ fontSize: 12 }}
+            tick={{
+              fill: "var(--muted-foreground)",
+              fontSize: 11,
+              fontFamily: "var(--font-sans)",
+            }}
+            tickLine={false}
           />
           <YAxis
+            axisLine={false}
             label={{
               angle: -90,
               fill: "var(--muted-foreground)",
@@ -106,17 +113,24 @@ export function TrendLineChart({
               position: "insideLeft",
               value: axisUnit,
             }}
-            tick={{ fontSize: 11 }}
+            tick={{
+              fill: "var(--muted-foreground)",
+              fontSize: 11,
+              fontFamily: "var(--font-sans)",
+            }}
             tickFormatter={(val) => formatAxisTick(Number(val), metric)}
-            width={74}
+            tickLine={false}
+            width={76}
           />
           <Tooltip
             contentStyle={{
               backgroundColor: "var(--popover)",
-              borderColor: "var(--border)",
+              border: "1px solid var(--border)",
               borderRadius: "var(--radius-md)",
+              boxShadow: "var(--hud-shadow)",
               color: "var(--popover-foreground)",
               fontSize: "12px",
+              fontVariantNumeric: "tabular-nums",
             }}
             formatter={(nilai, nama) => {
               if (nilai === null || nilai === undefined || Number.isNaN(Number(nilai))) {
@@ -125,8 +139,21 @@ export function TrendLineChart({
               return [formatTrendMetricValue(Number(nilai), metric), String(nama ?? "")]
             }}
             labelFormatter={(label) => `Tahun ${String(label ?? "")}`}
+            labelStyle={{
+              color: "var(--foreground)",
+              fontWeight: 600,
+              marginBottom: "4px",
+              fontVariantNumeric: "tabular-nums",
+            }}
           />
-          {showLegend ? <Legend /> : null}
+          {showLegend ? (
+            <Legend
+              wrapperStyle={{
+                fontSize: "12px",
+                paddingTop: "8px",
+              }}
+            />
+          ) : null}
           {metric === "balance" ? (
             <ReferenceLine
               stroke="var(--muted-foreground)"
@@ -143,10 +170,10 @@ export function TrendLineChart({
           ) : null}
           {series.map((s) => (
             <Line
-              activeDot={{ r: 6 }}
+              activeDot={{ r: 6, strokeWidth: 2, stroke: "var(--card)" }}
               connectNulls={false}
               dataKey={s.key}
-              dot={{ r: 4, strokeWidth: 2 }}
+              dot={{ r: 4, strokeWidth: 2, fill: "var(--card)" }}
               key={s.key}
               name={s.label}
               stroke={s.color}

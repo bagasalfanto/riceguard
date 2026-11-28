@@ -3,72 +3,108 @@
 @custom-variant dark (&:is(.dark *));
 
 :root {
-  --radius: 0.625rem;
+  --radius: 0.75rem;
 
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.45 0.12 150);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.45 0.12 150);
+  /* Permukaan editorial mineral hangat */
+  --background: oklch(0.968 0.008 95);
+  --foreground: oklch(0.195 0.022 150);
+  --card: oklch(0.992 0.004 95);
+  --card-foreground: oklch(0.195 0.022 150);
+  --popover: oklch(0.995 0.003 95);
+  --popover-foreground: oklch(0.195 0.022 150);
 
-  /* Status provinsi. Selalu dipakai bersama label/pola, tidak pernah warna saja. */
-  --status-surplus: oklch(0.55 0.14 150);
-  --status-balanced: oklch(0.72 0.15 85);
-  --status-defisit: oklch(0.58 0.2 25);
+  /* Primer agraris & aksen limau terkontrol */
+  --primary: oklch(0.405 0.115 152);
+  --primary-foreground: oklch(0.985 0.004 95);
+  --accent-lime: oklch(0.865 0.172 124);
+  --accent-lime-foreground: oklch(0.205 0.048 148);
 
-  /* Skala sekuensial 5 kelas untuk layer produksi/kebutuhan/kepadatan. */
-  --seq-1: oklch(0.95 0.03 150);
-  --seq-2: oklch(0.88 0.06 150);
-  --seq-3: oklch(0.78 0.09 150);
-  --seq-4: oklch(0.65 0.11 150);
-  --seq-5: oklch(0.5 0.12 150);
+  /* Permukaan sekunder, sidebar & garis batas */
+  --secondary: oklch(0.938 0.011 95);
+  --secondary-foreground: oklch(0.235 0.024 150);
+  --muted: oklch(0.935 0.010 95);
+  --muted-foreground: oklch(0.465 0.018 145);
+  --accent: oklch(0.928 0.018 138);
+  --accent-foreground: oklch(0.215 0.032 150);
+  --sidebar: oklch(0.952 0.009 98);
+  --sidebar-foreground: oklch(0.215 0.024 150);
+  --destructive: oklch(0.545 0.215 26);
+  --border: oklch(0.882 0.012 95);
+  --input: oklch(0.875 0.012 95);
+  --ring: oklch(0.405 0.115 152);
+
+  /* Status provinsi: selaras peta, badge, dan grafik divergen */
+  --status-surplus: oklch(0.505 0.138 152);
+  --status-surplus-fg: oklch(0.345 0.105 152);
+  --status-balanced: oklch(0.695 0.145 82);
+  --status-balanced-fg: oklch(0.405 0.105 74);
+  --status-defisit: oklch(0.565 0.198 25);
+  --status-defisit-fg: oklch(0.445 0.168 25);
+
+  /* Skala sekuensial 5 kelas (produksi, kebutuhan, grafik pulau) */
+  --seq-1: oklch(0.945 0.028 150);
+  --seq-2: oklch(0.865 0.058 150);
+  --seq-3: oklch(0.755 0.092 150);
+  --seq-4: oklch(0.615 0.115 150);
+  --seq-5: oklch(0.455 0.122 152);
+
+  /* Overlay frosted-light untuk HUD peta /peta & /distribusi */
+  --hud-bg: oklch(0.992 0.004 95 / 0.88);
+  --hud-border: oklch(0.845 0.014 95 / 0.85);
+  --hud-shadow: 0 10px 28px -6px oklch(0.20 0.02 150 / 0.12);
+  --hud-backdrop: blur(12px);
 }
 
 .dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.72 0.14 150);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
+  --background: oklch(0.155 0.014 150);
+  --foreground: oklch(0.955 0.008 95);
+  --card: oklch(0.202 0.016 150);
+  --card-foreground: oklch(0.955 0.008 95);
+  --popover: oklch(0.215 0.016 150);
+  --popover-foreground: oklch(0.955 0.008 95);
+
+  --primary: oklch(0.735 0.135 152);
+  --primary-foreground: oklch(0.165 0.024 150);
+  --accent-lime: oklch(0.845 0.165 124);
+  --accent-lime-foreground: oklch(0.185 0.045 148);
+
+  --secondary: oklch(0.255 0.016 150);
+  --secondary-foreground: oklch(0.945 0.008 95);
+  --muted: oklch(0.245 0.015 150);
+  --muted-foreground: oklch(0.725 0.014 125);
+  --accent: oklch(0.275 0.024 148);
+  --accent-foreground: oklch(0.955 0.008 95);
+  --sidebar: oklch(0.178 0.015 150);
+  --sidebar-foreground: oklch(0.945 0.008 95);
+  --destructive: oklch(0.695 0.192 24);
   --border: oklch(1 0 0 / 12%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.72 0.14 150);
+  --input: oklch(1 0 0 / 16%);
+  --ring: oklch(0.735 0.135 152);
 
-  --status-surplus: oklch(0.72 0.15 150);
-  --status-balanced: oklch(0.82 0.14 85);
-  --status-defisit: oklch(0.68 0.19 25);
+  --status-surplus: oklch(0.715 0.148 152);
+  --status-surplus-fg: oklch(0.815 0.135 152);
+  --status-balanced: oklch(0.805 0.138 82);
+  --status-balanced-fg: oklch(0.865 0.125 82);
+  --status-defisit: oklch(0.685 0.188 25);
+  --status-defisit-fg: oklch(0.785 0.165 25);
 
-  --seq-1: oklch(0.28 0.04 150);
-  --seq-2: oklch(0.38 0.06 150);
-  --seq-3: oklch(0.5 0.09 150);
-  --seq-4: oklch(0.62 0.11 150);
-  --seq-5: oklch(0.76 0.13 150);
+  --seq-1: oklch(0.285 0.042 150);
+  --seq-2: oklch(0.385 0.065 150);
+  --seq-3: oklch(0.505 0.092 150);
+  --seq-4: oklch(0.625 0.115 150);
+  --seq-5: oklch(0.755 0.132 152);
+
+  --hud-bg: oklch(0.202 0.016 150 / 0.88);
+  --hud-border: oklch(1 0 0 / 14%);
+  --hud-shadow: 0 12px 32px -6px oklch(0.05 0.01 150 / 0.55);
+  --hud-backdrop: blur(12px);
 }
 
 @theme inline {
+  --font-display: "Manrope", "Public Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Public Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -77,20 +113,27 @@
   --color-popover-foreground: var(--popover-foreground);
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
+  --color-accent-lime: var(--accent-lime);
+  --color-accent-lime-foreground: var(--accent-lime-foreground);
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
   --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
   --color-destructive: var(--destructive);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
 
   --color-status-surplus: var(--status-surplus);
+  --color-status-surplus-fg: var(--status-surplus-fg);
   --color-status-balanced: var(--status-balanced);
+  --color-status-balanced-fg: var(--status-balanced-fg);
   --color-status-defisit: var(--status-defisit);
+  --color-status-defisit-fg: var(--status-defisit-fg);
   --color-seq-1: var(--seq-1);
   --color-seq-2: var(--seq-2);
   --color-seq-3: var(--seq-3);
@@ -111,8 +154,26 @@
   body {
     background-color: var(--background);
     color: var(--foreground);
+    font-family: var(--font-sans);
     font-synthesis-weight: none;
     text-rendering: optimizeLegibility;
+  }
+
+  h1,
+  h2,
+  .font-display {
+    font-family: var(--font-display);
+  }
+
+  ::selection {
+    background: color-mix(in oklch, var(--accent-lime) 42%, transparent);
+    color: var(--foreground);
+  }
+
+  input,
+  textarea,
+  select {
+    caret-color: var(--primary);
   }
 
   :focus-visible {
@@ -121,9 +182,43 @@
   }
 }
 
-/* Penyesuaian Leaflet terhadap token tema terang/gelap RiceGuard */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Pola redundansi non-warna untuk legenda & swatch status */
+.riceguard-pattern-solid {
+  background-image: none;
+}
+
+.riceguard-pattern-garis {
+  background-image: repeating-linear-gradient(
+    45deg,
+    transparent,
+    transparent 2px,
+    oklch(1 0 0 / 0.45) 2px,
+    oklch(1 0 0 / 0.45) 4px
+  );
+}
+
+.riceguard-pattern-titik {
+  background-image: radial-gradient(oklch(1 0 0 / 0.55) 1px, transparent 1px);
+  background-size: 4px 4px;
+}
+
+/* Penyesuaian Leaflet terhadap token editorial & HUD frosted-light RiceGuard */
 .leaflet-container {
-  font-family: inherit;
+  font-family: var(--font-sans);
   background-color: var(--muted);
 }
 
@@ -137,7 +232,7 @@
   background-color: var(--popover);
   color: var(--popover-foreground);
   border: 1px solid var(--border);
-  box-shadow: 0 10px 25px -5px rgb(0 0 0 / 0.18);
+  box-shadow: var(--hud-shadow);
 }
 
 .leaflet-popup-content-wrapper {
@@ -146,17 +241,19 @@
 
 .leaflet-popup-content {
   margin: 10px 12px;
-  line-height: 1.4;
+  line-height: 1.45;
+  font-variant-numeric: tabular-nums;
 }
 
 .leaflet-tooltip {
   background-color: var(--popover);
   color: var(--popover-foreground);
   border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  box-shadow: 0 4px 12px rgb(0 0 0 / 0.14);
-  padding: 4px 8px;
+  border-radius: var(--radius-md);
+  box-shadow: var(--hud-shadow);
+  padding: 5px 9px;
   font-size: 12px;
+  font-variant-numeric: tabular-nums;
 }
 
 .leaflet-tooltip-top::before {
@@ -168,9 +265,11 @@
 }
 
 .leaflet-control-attribution {
-  background: color-mix(in oklch, var(--background) 85%, transparent) !important;
+  background: var(--hud-bg) !important;
+  backdrop-filter: var(--hud-backdrop);
   color: var(--muted-foreground) !important;
   font-size: 10px !important;
+  border-top-left-radius: var(--radius-sm);
 }
 
 .leaflet-control-attribution a {
@@ -178,14 +277,19 @@
 }
 
 .leaflet-bar {
-  border: 1px solid var(--border) !important;
-  box-shadow: 0 2px 8px rgb(0 0 0 / 0.12) !important;
+  border: 1px solid var(--hud-border) !important;
+  border-radius: var(--radius-md) !important;
+  box-shadow: var(--hud-shadow) !important;
+  background: var(--hud-bg) !important;
+  backdrop-filter: var(--hud-backdrop);
+  overflow: hidden;
 }
 
 .leaflet-bar a {
-  background-color: var(--card) !important;
+  background-color: transparent !important;
   color: var(--foreground) !important;
-  border-bottom-color: var(--border) !important;
+  border-bottom-color: var(--hud-border) !important;
+  transition: background-color 150ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .leaflet-bar a:hover {
@@ -194,16 +298,17 @@
 }
 
 .riceguard-centroid-label {
-  background: color-mix(in oklch, var(--background) 90%, transparent);
+  background: color-mix(in oklch, var(--card) 95%, transparent);
   color: var(--foreground);
-  border: 1px solid var(--border);
+  border: 1px solid var(--hud-border);
   border-radius: 9999px;
   padding: 1px 6px;
   font-size: 10px;
   font-weight: 600;
+  font-variant-numeric: tabular-nums;
   line-height: 1.3;
   white-space: nowrap;
-  box-shadow: 0 1px 4px rgb(0 0 0 / 0.15);
+  box-shadow: 0 2px 6px oklch(0.20 0.02 150 / 0.14);
   pointer-events: none;
 }
 

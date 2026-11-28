@@ -1,4 +1,4 @@
-import { useState, type ChangeEvent } from "react"
+import { useState, type ChangeEvent, type DragEvent } from "react"
 import { useQueryClient } from "@tanstack/react-query"
 import {
   AlertCircle,
@@ -7,13 +7,17 @@ import {
   ArrowRight,
   Check,
   CheckCircle2,
+  ExternalLink,
   FileSpreadsheet,
   Loader2,
+  RotateCcw,
   Save,
   ShieldCheck,
+  UploadCloud,
+  X,
   XCircle,
 } from "lucide-react"
-import { Link, useNavigate } from "react-router-dom"
+import { Link } from "react-router-dom"
 import { toast } from "sonner"
 
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
@@ -34,8 +38,10 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Textarea } from "@/components/ui/textarea"
 import {
   invalidateDatasetQueries,
+  VALIDATION_STYLE,
   type AdminCreateVersionResponse,
   type AdminValidateResponse,
+  type AdminVersionItem,
 } from "@/features/admin/adminData"
 import {
   formatValidationDetail,
@@ -50,7 +56,7 @@ import { cn } from "@/lib/utils"
 const MAX_UPLOAD_BYTES = 2 * 1024 * 1024
 const ACCEPTED_EXTENSIONS = [".csv", ".txt"]
 
-type WizardStep = 1 | 2 | 3 | 4
+type WizardStep = 1 | 2 | 3
 
 type FileSlotKey = "produksi" | "penduduk" | "konsumsi" | "referensi"
 
@@ -64,33 +70,32 @@ const FILE_SLOTS: Array<{
     key: "produksi",
     label: "Data Produksi Padi & Beras (BPS)",
     required: true,
-    hint: "File .txt atau .csv berisi produksi padi (GKG) / beras per provinsi beserta baris total Indonesia.",
+    hint: "Berkas .csv atau .txt berisi produksi padi (GKG) / beras per provinsi beserta baris total Indonesia.",
   },
   {
     key: "penduduk",
     label: "Data Penduduk (BPS SUPAS)",
     required: true,
-    hint: "File .txt atau .csv berisi jumlah penduduk per provinsi beserta baris total Indonesia.",
+    hint: "Berkas .csv atau .txt berisi jumlah penduduk per provinsi beserta baris total Indonesia.",
   },
   {
     key: "konsumsi",
     label: "Data Konsumsi Beras per Kapita (Bapanas)",
     required: true,
-    hint: "File .csv atau .txt berisi konsumsi beras kg/kapita/tahun per provinsi.",
+    hint: "Berkas .csv atau .txt berisi konsumsi beras kg/kapita/tahun per provinsi.",
   },
   {
     key: "referensi",
-    label: "Referensi Provinsi & Titik Pusat (Opsional)",
+    label: "Referensi Provinsi & Titik Pusat",
     required: false,
-    hint: "Kosongkan untuk memakai tabel referensi 38 provinsi yang sudah tersimpan di sistem.",
+    hint: "Opsional. Kosongkan untuk memakai tabel referensi 38 provinsi yang tersimpan di sistem.",
   },
 ]
 
 const STEP_LABELS: Array<{ step: WizardStep; title: string }> = [
-  { step: 1, title: "Tahun & Catatan" },
-  { step: 2, title: "Upload File" },
-  { step: 3, title: "Validasi" },
-  { step: 4, title: "Pratinjau & Simpan" },
+  { step: 1, title: "Pilih Berkas & Tahun" },
+  { step: 2, title: "Hasil Validasi" },
+  { step: 3, title: "Simpan Draf & Pratinjau" },
 ]
 
 function formatFileSize(bytes: number): string {
@@ -125,38 +130,32 @@ function extractValidationRulesFromDetails(details: unknown): ValidationRuleItem
 }
 
 function RuleStatusBadge({ status }: { status: ValidationRuleStatus }) {
+  const style = VALIDATION_STYLE[status]
   if (status === "lulus") {
     return (
-      <Badge
-        className="border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300"
-        variant="outline"
-      >
+      <Badge className={style.badgeClass} variant="outline">
         <CheckCircle2 aria-hidden="true" className="size-3" />
-        Lulus
+        {style.label}
       </Badge>
     )
   }
   if (status === "peringatan") {
     return (
-      <Badge
-        className="border-amber-500/40 bg-amber-500/10 text-amber-700 dark:text-amber-300"
-        variant="outline"
-      >
+      <Badge className={style.badgeClass} variant="outline">
         <AlertTriangle aria-hidden="true" className="size-3" />
-        Peringatan
+        {style.label}
       </Badge>
     )
   }
   return (
-    <Badge variant="destructive">
+    <Badge className={style.badgeClass} variant="outline">
       <XCircle aria-hidden="true" className="size-3" />
-      Gagal
+      {style.label}
     </Badge>
   )
 }
 
 export function AdminUploadWizardPage() {
-  const navigate = useNavigate()
   const queryClient = useQueryClient()
 
   const [step, setStep] = useState<WizardStep>(1)
@@ -169,6 +168,7 @@ export function AdminUploadWizardPage() {
     referensi: null,
   })
   const [fileErrors, setFileErrors] = useState<Partial<Record<FileSlotKey, string>>>({})
+  const [dragOverSlot, setDragOverSlot] = useState<FileSlotKey | null>(null)
 
   const [validating, setValidating] = useState(false)
   const [validateError, setValidateError] = useState<{
@@ -181,21 +181,20 @@ export function AdminUploadWizardPage() {
 
   const [saving, setSaving] = useState(false)
   const [saveError, setSaveError] = useState<string | null>(null)
+  const [createdVersion, setCreatedVersion] = useState<AdminVersionItem | null>(null)
 
   const parsedTahun = Number(tahunInput)
   const isTahunValid =
     Number.isInteger(parsedTahun) && parsedTahun >= 2000 && parsedTahun <= 2100
-  const isStep1Valid = isTahunValid && notes.trim().length > 0
-
   const hasRequiredFiles = Boolean(files.produksi && files.penduduk && files.konsumsi)
   const hasFileErrors = Object.values(fileErrors).some(Boolean)
-  const isStep2Valid = hasRequiredFiles && !hasFileErrors
+  const isStep1Valid = isTahunValid && notes.trim().length > 0 && hasRequiredFiles && !hasFileErrors
 
-  function handleFileChange(key: FileSlotKey, event: ChangeEvent<HTMLInputElement>) {
-    const selected = event.target.files?.[0] ?? null
+  function applySelectedFile(key: FileSlotKey, selected: File | null) {
     setValidateResult(null)
     setValidateError(null)
     setSaveError(null)
+    setCreatedVersion(null)
 
     if (!selected) {
       setFiles((prev) => ({ ...prev, [key]: null }))
@@ -207,7 +206,7 @@ export function AdminUploadWizardPage() {
       setFiles((prev) => ({ ...prev, [key]: null }))
       setFileErrors((prev) => ({
         ...prev,
-        [key]: `Format "${selected.name}" tidak didukung. Gunakan file .csv atau .txt.`,
+        [key]: `Format "${selected.name}" tidak didukung. Gunakan berkas .csv atau .txt.`,
       }))
       return
     }
@@ -216,13 +215,27 @@ export function AdminUploadWizardPage() {
       setFiles((prev) => ({ ...prev, [key]: null }))
       setFileErrors((prev) => ({
         ...prev,
-        [key]: `Ukuran file ${formatFileSize(selected.size)} melebihi batas maksimal 2 MB.`,
+        [key]: `Ukuran berkas ${formatFileSize(selected.size)} melebihi batas maksimal 2 MB.`,
       }))
       return
     }
 
     setFiles((prev) => ({ ...prev, [key]: selected }))
     setFileErrors((prev) => ({ ...prev, [key]: undefined }))
+  }
+
+  function handleFileChange(key: FileSlotKey, event: ChangeEvent<HTMLInputElement>) {
+    applySelectedFile(key, event.target.files?.[0] ?? null)
+    event.target.value = ""
+  }
+
+  function handleDrop(key: FileSlotKey, event: DragEvent<HTMLDivElement>) {
+    event.preventDefault()
+    setDragOverSlot(null)
+    const dropped = event.dataTransfer.files?.[0] ?? null
+    if (dropped) {
+      applySelectedFile(key, dropped)
+    }
   }
 
   function buildFormData(includeNotes: boolean): FormData {
@@ -239,10 +252,11 @@ export function AdminUploadWizardPage() {
   }
 
   async function runValidation() {
-    if (!isStep1Valid || !isStep2Valid) return
+    if (!isStep1Valid) return
     setValidating(true)
     setValidateError(null)
     setValidateResult(null)
+    setSaveError(null)
 
     try {
       const res = await apiPostForm<AdminValidateResponse>(
@@ -261,7 +275,7 @@ export function AdminUploadWizardPage() {
         })
       } else {
         setValidateError({
-          message: err instanceof Error ? err.message : "Gagal memvalidasi file.",
+          message: err instanceof Error ? err.message : "Gagal memvalidasi berkas.",
           failedRules: [],
         })
       }
@@ -281,13 +295,13 @@ export function AdminUploadWizardPage() {
         buildFormData(true),
       )
       await invalidateDatasetQueries(queryClient, parsedTahun)
+      setCreatedVersion(res.version)
       toast.success(
-        `Draft Tahun ${res.version.tahun} v${res.version.version_no} berhasil disimpan.`,
+        `Draf Tahun ${res.version.tahun} v${res.version.version_no} berhasil disimpan.`,
       )
-      navigate(`/admin/versi/${res.version.id}`)
     } catch (err) {
       const msg =
-        err instanceof Error ? err.message : "Gagal menyimpan versi draft ke server."
+        err instanceof Error ? err.message : "Gagal menyimpan versi draf ke server."
       setSaveError(msg)
       toast.error(msg)
     } finally {
@@ -295,45 +309,59 @@ export function AdminUploadWizardPage() {
     }
   }
 
+  function handleResetWizard() {
+    setStep(1)
+    setNotes("")
+    setFiles({ produksi: null, penduduk: null, konsumsi: null, referensi: null })
+    setFileErrors({})
+    setValidateResult(null)
+    setValidateError(null)
+    setSaveError(null)
+    setCreatedVersion(null)
+  }
+
   const ringkasan = validateResult?.ringkasan
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-start justify-between gap-4">
+      <div className="space-y-2">
+        <Button asChild className="-ml-2" size="sm" variant="ghost">
+          <Link to="/admin/versi">
+            <ArrowLeft aria-hidden="true" className="size-4" />
+            Kembali ke Daftar Versi
+          </Link>
+        </Button>
         <div>
-          <Button asChild className="-ml-2 mb-2" size="sm" variant="ghost">
-            <Link to="/admin/versi">
-              <ArrowLeft aria-hidden="true" className="size-4" />
-              Kembali ke Daftar Versi
-            </Link>
-          </Button>
-          <h1 className="text-2xl font-semibold tracking-tight">Upload Versi Dataset Baru</h1>
+          <h1 className="font-display text-[1.625rem] font-bold leading-tight tracking-[-0.02em] sm:text-[1.75rem]">
+            Unggah &amp; Validasi Versi Baru
+          </h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            Ikuti 4 langkah untuk memvalidasi file mentah BPS &amp; Bapanas sebelum menyimpannya
-            sebagai draft.
+            Validasi berkas mentah BPS dan Bapanas (.csv atau .txt, maks. 2 MB per berkas) sebelum
+            menyimpannya sebagai versi Draf.
           </p>
         </div>
       </div>
 
-      <ol aria-label="Tahapan upload" className="grid gap-2 sm:grid-cols-4">
+      <ol aria-label="Tahapan unggah dataset" className="grid gap-2.5 sm:grid-cols-3">
         {STEP_LABELS.map((item) => {
           const isCurrent = step === item.step
-          const isDone = step > item.step
+          const isDone = step > item.step || (item.step === 3 && Boolean(createdVersion))
           return (
             <li
               key={item.step}
+              aria-current={isCurrent ? "step" : undefined}
               className={cn(
-                "flex items-center gap-2.5 rounded-lg border px-3 py-2.5 text-sm",
-                isCurrent && "border-primary bg-primary/5 font-medium text-foreground",
-                isDone && "border-emerald-500/40 bg-emerald-500/5 text-foreground",
-                !isCurrent && !isDone && "text-muted-foreground",
+                "flex items-center gap-3 rounded-xl border px-4 py-3 text-sm transition-colors duration-150",
+                isCurrent && "border-primary bg-primary/8 font-semibold text-foreground",
+                isDone && "border-status-surplus/40 bg-status-surplus/8 text-foreground",
+                !isCurrent && !isDone && "bg-card text-muted-foreground",
               )}
             >
               <span
                 className={cn(
-                  "flex size-6 shrink-0 items-center justify-center rounded-full text-xs font-semibold",
+                  "flex size-6 shrink-0 items-center justify-center rounded-full text-xs font-bold tabular-nums",
                   isCurrent && "bg-primary text-primary-foreground",
-                  isDone && "bg-emerald-600 text-white",
+                  isDone && "bg-status-surplus text-primary-foreground",
                   !isCurrent && !isDone && "bg-muted text-muted-foreground",
                 )}
               >
@@ -346,122 +374,156 @@ export function AdminUploadWizardPage() {
       </ol>
 
       {step === 1 ? (
-        <Card>
+        <Card className="shadow-none">
           <CardHeader>
-            <CardTitle>Langkah 1: Pilih Tahun &amp; Catatan Perubahan</CardTitle>
+            <CardTitle className="font-display text-base font-semibold tracking-[-0.015em]">
+              1. Pilih Berkas &amp; Tahun Dataset
+            </CardTitle>
             <CardDescription>
-              Tahun menentukan kelompok versi dataset; catatan wajib diisi untuk jejak audit.
+              Lengkapi tahun, catatan perubahan, serta 3 berkas wajib (produksi, penduduk, konsumsi)
+              dan 1 berkas referensi opsional. Format yang diterima: .csv atau .txt, maksimal 2 MB
+              per berkas.
             </CardDescription>
           </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="max-w-xs space-y-1.5">
-              <Label htmlFor="wizard-tahun">Tahun Dataset</Label>
-              <Input
-                id="wizard-tahun"
-                max={2100}
-                min={2000}
-                onChange={(e) => {
-                  setTahunInput(e.target.value)
-                  setValidateResult(null)
-                  setValidateError(null)
-                }}
-                required
-                type="number"
-                value={tahunInput}
-              />
-              {!isTahunValid ? (
-                <p className="text-xs text-destructive">Masukkan tahun antara 2000 hingga 2100.</p>
-              ) : null}
+          <CardContent className="space-y-6">
+            <div className="grid gap-4 sm:grid-cols-[180px_1fr]">
+              <div className="space-y-1.5">
+                <Label htmlFor="wizard-tahun">Tahun Dataset</Label>
+                <Input
+                  id="wizard-tahun"
+                  max={2100}
+                  min={2000}
+                  onChange={(e) => {
+                    setTahunInput(e.target.value)
+                    setValidateResult(null)
+                    setValidateError(null)
+                  }}
+                  required
+                  type="number"
+                  value={tahunInput}
+                />
+                {!isTahunValid ? (
+                  <p className="text-xs text-destructive">
+                    Masukkan tahun antara 2000 hingga 2100.
+                  </p>
+                ) : null}
+              </div>
+
+              <div className="space-y-1.5">
+                <Label htmlFor="wizard-notes">Catatan Perubahan (Wajib)</Label>
+                <Textarea
+                  id="wizard-notes"
+                  onChange={(e) => setNotes(e.target.value)}
+                  placeholder="Contoh: Pemutakhiran angka produksi padi BPS 2025 dan konsumsi Bapanas"
+                  required
+                  rows={2}
+                  value={notes}
+                />
+                {notes.trim().length === 0 ? (
+                  <p className="text-xs text-muted-foreground">
+                    Catatan perubahan wajib diisi untuk jejak audit sebelum validasi.
+                  </p>
+                ) : null}
+              </div>
             </div>
 
-            <div className="space-y-1.5">
-              <Label htmlFor="wizard-notes">Catatan Perubahan (Wajib)</Label>
-              <Textarea
-                id="wizard-notes"
-                onChange={(e) => setNotes(e.target.value)}
-                placeholder="Contoh: Pemutakhiran angka produksi BPS 2025 dan konsumsi Bapanas"
-                required
-                rows={3}
-                value={notes}
-              />
-              {notes.trim().length === 0 ? (
-                <p className="text-xs text-muted-foreground">
-                  Catatan perubahan wajib diisi sebelum melanjutkan.
-                </p>
-              ) : null}
-            </div>
-
-            <div className="flex justify-end pt-2">
-              <Button disabled={!isStep1Valid} onClick={() => setStep(2)} type="button">
-                Lanjut ke Upload File
-                <ArrowRight aria-hidden="true" className="size-4" />
-              </Button>
-            </div>
-          </CardContent>
-        </Card>
-      ) : null}
-
-      {step === 2 ? (
-        <Card>
-          <CardHeader>
-            <CardTitle>Langkah 2: Upload File Mentah</CardTitle>
-            <CardDescription>
-              Unggah 3 file wajib (produksi, penduduk, konsumsi) dan 1 file referensi opsional.
-              Maksimal 2 MB per file (.csv atau .txt).
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-5">
             <div className="grid gap-4 md:grid-cols-2">
               {FILE_SLOTS.map((slot) => {
                 const selected = files[slot.key]
                 const err = fileErrors[slot.key]
+                const isDragActive = dragOverSlot === slot.key
+
                 return (
-                  <div key={slot.key} className="space-y-2 rounded-lg border p-4">
-                    <div className="flex items-start justify-between gap-2">
-                      <Label className="text-sm font-medium" htmlFor={`file-${slot.key}`}>
-                        {slot.label}
-                      </Label>
-                      <Badge variant={slot.required ? "default" : "secondary"}>
-                        {slot.required ? "Wajib" : "Opsional"}
-                      </Badge>
+                  <div
+                    key={slot.key}
+                    className={cn(
+                      "flex flex-col justify-between gap-3 rounded-xl border border-dashed p-4 transition-colors duration-150",
+                      isDragActive && "border-primary bg-primary/5",
+                      err && "border-destructive bg-destructive/5",
+                      !isDragActive && !err && selected && "border-status-surplus/50 bg-status-surplus/5",
+                      !isDragActive && !err && !selected && "border-border bg-muted/20",
+                    )}
+                    onDragLeave={() => setDragOverSlot(null)}
+                    onDragOver={(e) => {
+                      e.preventDefault()
+                      setDragOverSlot(slot.key)
+                    }}
+                    onDrop={(e) => handleDrop(slot.key, e)}
+                  >
+                    <div className="space-y-1.5">
+                      <div className="flex items-start justify-between gap-2">
+                        <Label className="text-sm font-semibold" htmlFor={`file-${slot.key}`}>
+                          {slot.label}
+                        </Label>
+                        <Badge variant={slot.required ? "default" : "secondary"}>
+                          {slot.required ? "Wajib" : "Opsional"}
+                        </Badge>
+                      </div>
+                      <p className="text-xs text-muted-foreground">{slot.hint}</p>
                     </div>
-                    <p className="text-xs text-muted-foreground">{slot.hint}</p>
-                    <Input
-                      accept=".csv,.txt"
-                      aria-invalid={Boolean(err)}
-                      id={`file-${slot.key}`}
-                      onChange={(e) => handleFileChange(slot.key, e)}
-                      type="file"
-                    />
-                    {selected ? (
-                      <p className="flex items-center gap-1.5 text-xs text-emerald-700 dark:text-emerald-300">
-                        <FileSpreadsheet aria-hidden="true" className="size-3.5 shrink-0" />
-                        <span className="truncate">{selected.name}</span>
-                        <span className="shrink-0 text-muted-foreground">
-                          ({formatFileSize(selected.size)})
-                        </span>
-                      </p>
-                    ) : null}
-                    {err ? <p className="text-xs text-destructive">{err}</p> : null}
+
+                    <div className="space-y-2">
+                      {selected ? (
+                        <div className="flex items-center justify-between gap-2 rounded-lg border bg-card px-3 py-2 text-xs">
+                          <div className="flex min-w-0 items-center gap-2 text-status-surplus-fg">
+                            <FileSpreadsheet aria-hidden="true" className="size-4 shrink-0" />
+                            <span className="truncate font-medium">{selected.name}</span>
+                            <span className="shrink-0 text-muted-foreground tabular-nums">
+                              ({formatFileSize(selected.size)})
+                            </span>
+                          </div>
+                          <Button
+                            aria-label={`Hapus berkas ${slot.label}`}
+                            onClick={() => applySelectedFile(slot.key, null)}
+                            size="icon-xs"
+                            type="button"
+                            variant="ghost"
+                          >
+                            <X aria-hidden="true" className="size-3.5" />
+                          </Button>
+                        </div>
+                      ) : (
+                        <label
+                          className="flex cursor-pointer flex-col items-center justify-center gap-1.5 rounded-lg border bg-card px-3 py-4 text-center text-xs text-muted-foreground transition-colors duration-150 hover:border-primary/50 hover:text-foreground"
+                          htmlFor={`file-${slot.key}`}
+                        >
+                          <UploadCloud aria-hidden="true" className="size-5 text-primary" />
+                          <span className="font-medium text-foreground">
+                            Seret berkas ke sini atau klik untuk memilih
+                          </span>
+                          <span>Format .csv / .txt · Maksimal 2 MB</span>
+                        </label>
+                      )}
+
+                      <input
+                        accept=".csv,.txt"
+                        aria-invalid={Boolean(err)}
+                        className="sr-only"
+                        id={`file-${slot.key}`}
+                        onChange={(e) => handleFileChange(slot.key, e)}
+                        type="file"
+                      />
+
+                      {err ? <p className="text-xs font-medium text-destructive">{err}</p> : null}
+                    </div>
                   </div>
                 )
               })}
             </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-2 pt-2">
-              <Button onClick={() => setStep(1)} type="button" variant="outline">
-                <ArrowLeft aria-hidden="true" className="size-4" />
-                Kembali
-              </Button>
+            <div className="flex flex-wrap items-center justify-between gap-3 border-t pt-4">
+              <p className="text-xs text-muted-foreground">
+                Validasi berjalan secara dry-run tanpa mengubah data publik maupun database.
+              </p>
               <Button
-                disabled={!isStep2Valid}
+                disabled={!isStep1Valid}
                 onClick={() => {
-                  setStep(3)
+                  setStep(2)
                   void runValidation()
                 }}
                 type="button"
               >
-                Validasi Data
+                Validasi Berkas
                 <ShieldCheck aria-hidden="true" className="size-4" />
               </Button>
             </div>
@@ -469,18 +531,20 @@ export function AdminUploadWizardPage() {
         </Card>
       ) : null}
 
-      {step === 3 ? (
-        <Card>
+      {step === 2 ? (
+        <Card className="shadow-none">
           <CardHeader>
-            <CardTitle>Langkah 3: Hasil Validasi Data (Dry-Run)</CardTitle>
+            <CardTitle className="font-display text-base font-semibold tracking-[-0.015em]">
+              2. Hasil Validasi Data (Dry-Run)
+            </CardTitle>
             <CardDescription>
-              Server mem-parse file, menghitung 38 provinsi dan rekomendasi distribusi, serta
+              Server mem-parse berkas, menghitung 38 provinsi dan rekomendasi alokasi, serta
               menjalankan 5 aturan validasi tanpa menyimpan ke database.
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
             {validating ? (
-              <div className="flex items-center gap-3 rounded-lg border p-6">
+              <div className="flex items-center gap-3 rounded-xl border bg-muted/20 p-6">
                 <Loader2 aria-hidden="true" className="size-5 animate-spin text-primary" />
                 <div>
                   <p className="font-medium">Memvalidasi dan menghitung pratinjau...</p>
@@ -499,13 +563,13 @@ export function AdminUploadWizardPage() {
                     {validateError.code === "VALIDATION_FAILED"
                       ? "Validasi Data Gagal (422)"
                       : validateError.code === "FILE_TOO_LARGE"
-                        ? "Ukuran File Melebihi Batas (413)"
+                        ? "Ukuran Berkas Melebihi Batas (413)"
                         : "Validasi Gagal"}
                   </AlertTitle>
                   <AlertDescription className="space-y-2">
                     <p>{validateError.message}</p>
                     {validateError.failedRules.length === 0 && validateError.rawDetails ? (
-                      <pre className="mt-2 max-h-48 overflow-auto rounded bg-background/80 p-2 font-mono text-xs text-foreground">
+                      <pre className="mt-2 max-h-48 overflow-auto rounded-md border bg-background p-2.5 font-mono text-xs text-foreground">
                         {typeof validateError.rawDetails === "string"
                           ? validateError.rawDetails
                           : JSON.stringify(validateError.rawDetails, null, 2)}
@@ -515,31 +579,33 @@ export function AdminUploadWizardPage() {
                 </Alert>
 
                 {validateError.failedRules.length > 0 ? (
-                  <div className="space-y-3">
+                  <div className="divide-y rounded-xl border">
                     {validateError.failedRules.map((rule) => {
                       const formatted = formatValidationDetail(rule)
                       return (
-                        <div
-                          key={rule.kode}
-                          className={cn(
-                            "rounded-lg border p-4",
-                            rule.status === "gagal" ? "border-red-500/35" : "border-border",
-                          )}
-                        >
+                        <div key={rule.kode} className="space-y-2 p-4">
                           <div className="flex flex-wrap items-center justify-between gap-2">
                             <div>
                               <p className="font-medium">{rule.label}</p>
-                              <p className="font-mono text-xs text-muted-foreground">{rule.kode}</p>
+                              <p className="font-mono text-xs text-muted-foreground">
+                                {rule.kode}
+                              </p>
                             </div>
                             <RuleStatusBadge status={rule.status} />
                           </div>
-                          <p className="mt-2 text-sm text-muted-foreground">{formatted.summary}</p>
+                          <p className="text-sm text-muted-foreground">{formatted.summary}</p>
                           {formatted.rows.length > 0 ? (
-                            <dl className="mt-2 grid gap-1.5 rounded-md bg-muted/40 p-2.5 text-xs sm:grid-cols-2">
+                            <dl className="grid gap-1.5 rounded-lg bg-muted/40 p-2.5 text-xs sm:grid-cols-2">
                               {formatted.rows.map((row) => (
                                 <div key={row.label} className="flex justify-between gap-2">
                                   <dt className="text-muted-foreground">{row.label}</dt>
-                                  <dd className={row.mono ? "font-mono" : "font-medium"}>
+                                  <dd
+                                    className={
+                                      row.mono
+                                        ? "font-mono tabular-nums"
+                                        : "font-medium tabular-nums"
+                                    }
+                                  >
                                     {row.value}
                                   </dd>
                                 </div>
@@ -558,7 +624,7 @@ export function AdminUploadWizardPage() {
               <div className="space-y-4">
                 <Alert variant={validateResult.validasi.lulus ? "default" : "destructive"}>
                   {validateResult.validasi.lulus ? (
-                    <CheckCircle2 aria-hidden="true" className="text-emerald-600" />
+                    <CheckCircle2 aria-hidden="true" className="text-status-surplus-fg" />
                   ) : (
                     <XCircle aria-hidden="true" />
                   )}
@@ -570,15 +636,15 @@ export function AdminUploadWizardPage() {
                   <AlertDescription>
                     {validateResult.validasi.lulus
                       ? `Ditemukan ${validateResult.pratinjau.length} provinsi dan ${validateResult.rekomendasi.length} rekomendasi distribusi.`
-                      : "Perbaiki berkas yang gagal aturan sebelum melanjutkan ke penyimpanan draft."}
+                      : "Perbaiki berkas yang gagal aturan sebelum melanjutkan ke penyimpanan draf."}
                   </AlertDescription>
                 </Alert>
 
-                <div className="space-y-3">
+                <div className="divide-y rounded-xl border">
                   {validateResult.validasi.aturan.map((rule) => {
                     const formatted = formatValidationDetail(rule)
                     return (
-                      <div key={rule.kode} className="rounded-lg border p-4">
+                      <div key={rule.kode} className="space-y-2 p-4">
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <div>
                             <p className="font-medium">{rule.label}</p>
@@ -586,13 +652,19 @@ export function AdminUploadWizardPage() {
                           </div>
                           <RuleStatusBadge status={rule.status} />
                         </div>
-                        <p className="mt-2 text-sm text-muted-foreground">{formatted.summary}</p>
+                        <p className="text-sm text-muted-foreground">{formatted.summary}</p>
                         {formatted.rows.length > 0 ? (
-                          <dl className="mt-2 grid gap-1.5 rounded-md bg-muted/40 p-2.5 text-xs sm:grid-cols-2">
+                          <dl className="grid gap-1.5 rounded-lg bg-muted/40 p-2.5 text-xs sm:grid-cols-2">
                             {formatted.rows.map((row) => (
                               <div key={row.label} className="flex justify-between gap-2">
                                 <dt className="text-muted-foreground">{row.label}</dt>
-                                <dd className={row.mono ? "font-mono" : "font-medium"}>
+                                <dd
+                                  className={
+                                    row.mono
+                                      ? "font-mono tabular-nums"
+                                      : "font-medium tabular-nums"
+                                  }
+                                >
                                   {row.value}
                                 </dd>
                               </div>
@@ -606,11 +678,11 @@ export function AdminUploadWizardPage() {
               </div>
             ) : null}
 
-            <div className="flex flex-wrap items-center justify-between gap-2 pt-2">
-              <div className="flex gap-2">
-                <Button onClick={() => setStep(2)} type="button" variant="outline">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-t pt-4">
+              <div className="flex flex-wrap gap-2">
+                <Button onClick={() => setStep(1)} type="button" variant="outline">
                   <ArrowLeft aria-hidden="true" className="size-4" />
-                  Ganti File
+                  Ubah Berkas
                 </Button>
                 <Button
                   disabled={validating}
@@ -618,15 +690,16 @@ export function AdminUploadWizardPage() {
                   type="button"
                   variant="secondary"
                 >
+                  <RotateCcw aria-hidden="true" className="size-4" />
                   Ulangi Validasi
                 </Button>
               </div>
               <Button
                 disabled={!validateResult?.validasi.lulus || validating}
-                onClick={() => setStep(4)}
+                onClick={() => setStep(3)}
                 type="button"
               >
-                Lanjut ke Pratinjau
+                Lanjut ke Pratinjau &amp; Simpan
                 <ArrowRight aria-hidden="true" className="size-4" />
               </Button>
             </div>
@@ -634,45 +707,73 @@ export function AdminUploadWizardPage() {
         </Card>
       ) : null}
 
-      {step === 4 && validateResult ? (
+      {step === 3 && validateResult ? (
         <div className="space-y-6">
+          {createdVersion ? (
+            <Alert>
+              <CheckCircle2 aria-hidden="true" className="text-status-surplus-fg" />
+              <AlertTitle>
+                Draf Tahun {createdVersion.tahun} (v{createdVersion.version_no}) Berhasil Disimpan
+              </AlertTitle>
+              <AlertDescription className="mt-2 flex flex-wrap items-center justify-between gap-3">
+                <span>
+                  Versi baru tersimpan dengan status Draf dan belum tampil di situs publik hingga
+                  dipublikasikan.
+                </span>
+                <div className="flex flex-wrap gap-2">
+                  <Button asChild size="sm">
+                    <Link to={`/admin/versi/${createdVersion.id}`}>
+                      Buka Detail Versi Draf
+                      <ExternalLink aria-hidden="true" className="size-3.5" />
+                    </Link>
+                  </Button>
+                  <Button onClick={handleResetWizard} size="sm" variant="outline">
+                    Unggah Versi Lain
+                  </Button>
+                </div>
+              </AlertDescription>
+            </Alert>
+          ) : null}
+
           {saveError ? (
             <Alert variant="destructive">
               <AlertCircle aria-hidden="true" />
-              <AlertTitle>Gagal Menyimpan Draft</AlertTitle>
+              <AlertTitle>Gagal Menyimpan Draf</AlertTitle>
               <AlertDescription>{saveError}</AlertDescription>
             </Alert>
           ) : null}
 
-          <Card>
+          <Card className="shadow-none">
             <CardHeader>
-              <CardTitle>Langkah 4: Pratinjau Hasil Hitung &amp; Simpan Draft</CardTitle>
-              <CardDescription>
+              <CardTitle className="font-display text-base font-semibold tracking-[-0.015em]">
+                3. Pratinjau Hasil Hitung &amp; Simpan Draf
+              </CardTitle>
+              <CardDescription className="tabular-nums">
                 Tahun {parsedTahun} · Catatan: {notes.trim()}
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-6">
               {ringkasan ? (
                 <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-                  <div className="rounded-lg border p-3">
+                  <div className="rounded-xl border bg-muted/20 p-3.5">
                     <p className="text-xs text-muted-foreground">Produksi Beras Nasional</p>
                     <p className="mt-1 text-lg font-semibold tabular-nums">
                       {formatTon(ringkasan.produksi_beras_ton)}
                     </p>
                   </div>
-                  <div className="rounded-lg border p-3">
+                  <div className="rounded-xl border bg-muted/20 p-3.5">
                     <p className="text-xs text-muted-foreground">Kebutuhan Beras Nasional</p>
                     <p className="mt-1 text-lg font-semibold tabular-nums">
                       {formatTon(ringkasan.kebutuhan_beras_ton)}
                     </p>
                   </div>
-                  <div className="rounded-lg border p-3">
-                    <p className="text-xs text-muted-foreground">Rice Balance</p>
+                  <div className="rounded-xl border bg-muted/20 p-3.5">
+                    <p className="text-xs text-muted-foreground">Neraca Beras</p>
                     <p className="mt-1 text-lg font-semibold tabular-nums">
                       {formatTon(ringkasan.rice_balance_ton)}
                     </p>
                   </div>
-                  <div className="rounded-lg border p-3">
+                  <div className="rounded-xl border bg-muted/20 p-3.5">
                     <p className="text-xs text-muted-foreground">Rasio &amp; Status Provinsi</p>
                     <p className="mt-1 text-lg font-semibold tabular-nums">
                       {ringkasan.rasio_swasembada !== undefined &&
@@ -681,8 +782,8 @@ export function AdminUploadWizardPage() {
                         : "—"}
                     </p>
                     {ringkasan.jumlah_status ? (
-                      <p className="text-xs text-muted-foreground">
-                        Surplus {ringkasan.jumlah_status.surplus} · Balanced{" "}
+                      <p className="mt-0.5 text-xs text-muted-foreground tabular-nums">
+                        Surplus {ringkasan.jumlah_status.surplus} · Seimbang{" "}
                         {ringkasan.jumlah_status.balanced} · Defisit{" "}
                         {ringkasan.jumlah_status.defisit}
                       </p>
@@ -702,7 +803,7 @@ export function AdminUploadWizardPage() {
                 </TabsList>
 
                 <TabsContent className="mt-4" value="provinces">
-                  <div className="max-h-[440px] overflow-auto rounded-lg border">
+                  <div className="max-h-[440px] overflow-auto rounded-xl border">
                     <Table>
                       <TableHeader>
                         <TableRow>
@@ -712,7 +813,7 @@ export function AdminUploadWizardPage() {
                           <TableHead className="text-right">Konsumsi</TableHead>
                           <TableHead className="text-right">Produksi Beras</TableHead>
                           <TableHead className="text-right">Kebutuhan</TableHead>
-                          <TableHead className="text-right">Balance</TableHead>
+                          <TableHead className="text-right">Neraca Beras</TableHead>
                           <TableHead className="text-right">Rasio</TableHead>
                           <TableHead>Status</TableHead>
                         </TableRow>
@@ -756,7 +857,7 @@ export function AdminUploadWizardPage() {
                 </TabsContent>
 
                 <TabsContent className="mt-4" value="recommendations">
-                  <div className="max-h-[440px] overflow-auto rounded-lg border">
+                  <div className="max-h-[440px] overflow-auto rounded-xl border">
                     <Table>
                       <TableHeader>
                         <TableRow>
@@ -764,7 +865,7 @@ export function AdminUploadWizardPage() {
                           <TableHead>Dari (Surplus)</TableHead>
                           <TableHead>Ke (Defisit)</TableHead>
                           <TableHead className="text-right">Alokasi</TableHead>
-                          <TableHead className="text-right">Jarak</TableHead>
+                          <TableHead className="text-right">Jarak Garis Lurus</TableHead>
                           <TableHead className="text-right">Tutup Defisit</TableHead>
                         </TableRow>
                       </TableHeader>
@@ -792,23 +893,32 @@ export function AdminUploadWizardPage() {
               </Tabs>
 
               <div className="flex flex-wrap items-center justify-between gap-2 border-t pt-4">
-                <Button onClick={() => setStep(3)} type="button" variant="outline">
+                <Button onClick={() => setStep(2)} type="button" variant="outline">
                   <ArrowLeft aria-hidden="true" className="size-4" />
                   Kembali ke Validasi
                 </Button>
-                <Button disabled={saving} onClick={() => void handleSaveDraft()} type="button">
-                  {saving ? (
-                    <>
-                      <Loader2 aria-hidden="true" className="size-4 animate-spin" />
-                      Menyimpan Draft...
-                    </>
-                  ) : (
-                    <>
-                      <Save aria-hidden="true" className="size-4" />
-                      Simpan sebagai Draft
-                    </>
-                  )}
-                </Button>
+                {createdVersion ? (
+                  <Button asChild type="button">
+                    <Link to={`/admin/versi/${createdVersion.id}`}>
+                      Buka Detail Versi Draf
+                      <ArrowRight aria-hidden="true" className="size-4" />
+                    </Link>
+                  </Button>
+                ) : (
+                  <Button disabled={saving} onClick={() => void handleSaveDraft()} type="button">
+                    {saving ? (
+                      <>
+                        <Loader2 aria-hidden="true" className="size-4 animate-spin" />
+                        Menyimpan Draf...
+                      </>
+                    ) : (
+                      <>
+                        <Save aria-hidden="true" className="size-4" />
+                        Simpan sebagai Draf
+                      </>
+                    )}
+                  </Button>
+                )}
               </div>
             </CardContent>
           </Card>
