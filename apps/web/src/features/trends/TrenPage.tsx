@@ -208,9 +208,9 @@ function EmptyState({
   jumlahTahun: number
 }) {
   return (
-    <div className="mx-auto w-full max-w-4xl space-y-6 px-4 py-8 sm:px-6">
-      <header className="space-y-1.5">
-        <h1 className="font-display text-[1.75rem] leading-[1.2] font-bold tracking-[-0.02em] text-foreground">
+    <div className="mx-auto w-full max-w-4xl space-y-6 px-4 py-6 sm:px-6">
+      <header className="space-y-1">
+        <h1 className="font-display text-2xl leading-[1.2] font-bold tracking-[-0.02em] text-foreground sm:text-[1.75rem]">
           Tren Historis Multi-Tahun
         </h1>
         <p className="max-w-[70ch] text-sm leading-relaxed text-muted-foreground">
@@ -220,7 +220,7 @@ function EmptyState({
       </header>
 
       <Card className="border-dashed py-8 text-center shadow-none">
-        <CardHeader className="items-center space-y-2.5">
+        <CardHeader className="items-center space-y-2">
           <div className="flex size-12 items-center justify-center rounded-full bg-secondary text-primary">
             <CalendarClock aria-hidden="true" className="size-6" />
           </div>
@@ -235,7 +235,7 @@ function EmptyState({
             ditampilkan sampai tahun pembanding resmi tersedia.
           </CardDescription>
         </CardHeader>
-        <CardContent className="flex flex-wrap items-center justify-center gap-3 pt-2">
+        <CardContent className="flex flex-wrap items-center justify-center gap-3">
           <Button asChild>
             <Link to="/dashboard">Kembali ke Dasbor</Link>
           </Button>
@@ -314,12 +314,12 @@ function HistoricalMapSnapshot({
     <Card className="shadow-none">
       <CardHeader className="gap-3">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div>
+          <div className="space-y-1">
             <CardTitle className="flex items-center gap-2 font-display text-base font-semibold tracking-[-0.015em]">
               <Layers aria-hidden="true" className="size-4 text-primary" />
               Peta Historis (Snapshot Tahunan)
             </CardTitle>
-            <CardDescription className="mt-1">
+            <CardDescription>
               Geser linimasa atau pilih tahun untuk melihat sebaran status neraca beras 38 provinsi.
             </CardDescription>
           </div>
@@ -328,7 +328,7 @@ function HistoricalMapSnapshot({
           </Badge>
         </div>
 
-        <div className="flex flex-col gap-3 rounded-lg border bg-muted/30 p-3 sm:flex-row sm:items-center">
+        <div className="flex flex-col gap-3 rounded-xl bg-muted/25 p-3 sm:flex-row sm:items-center">
           <div className="flex items-center gap-2">
             <Button
               aria-label="Tahun sebelumnya"
@@ -366,14 +366,14 @@ function HistoricalMapSnapshot({
             />
           </div>
 
-          <div className="flex max-h-28 flex-wrap items-center gap-1.5 overflow-y-auto pr-1">
+          <div className="flex max-h-28 flex-wrap items-center gap-2 overflow-y-auto pr-1">
             {tahunTersedia.map((yr) => {
               const isSelected = yr === selectedYear
               return (
                 <button
                   aria-pressed={isSelected}
                   className={cn(
-                    "rounded-full border px-2.5 py-1 text-xs font-medium tabular-nums transition-colors focus-visible:outline-2 focus-visible:outline-ring",
+                    "inline-flex min-h-8 items-center rounded-full border px-3 py-1 text-xs font-medium tabular-nums transition-colors focus-visible:outline-2 focus-visible:outline-ring",
                     isSelected
                       ? "border-transparent bg-accent-lime font-semibold text-accent-lime-foreground"
                       : "border-border bg-background text-muted-foreground hover:bg-accent hover:text-accent-foreground",
@@ -434,7 +434,7 @@ function HistoricalMapSnapshot({
         )}
 
         {selectedRec ? (
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border bg-muted/30 px-3.5 py-2.5 text-xs">
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-muted/25 px-4 py-3 text-xs">
             <div className="flex min-w-0 flex-wrap items-center gap-2">
               <MapPin aria-hidden="true" className="size-3.5 shrink-0 text-primary" />
               <span className="min-w-0 font-semibold [overflow-wrap:anywhere]">
@@ -452,7 +452,7 @@ function HistoricalMapSnapshot({
               </span>
             </div>
             <div className="flex items-center gap-2">
-              <Button asChild size="xs" variant="outline">
+              <Button asChild size="sm" variant="outline">
                 <Link to={`/analisis/${selectedRec.kode_bps}?tahun=${selectedYear}`}>
                   Detail provinsi
                 </Link>
@@ -460,7 +460,7 @@ function HistoricalMapSnapshot({
               <Button
                 aria-label="Tutup ringkasan provinsi"
                 onClick={() => setSelectedMapProv(null)}
-                size="icon-xs"
+                size="icon-sm"
                 type="button"
                 variant="ghost"
               >
@@ -749,7 +749,7 @@ export function TrenPage() {
     return (
       <>
         <LimitationBanner />
-        <div className="mx-auto w-full max-w-7xl space-y-6 px-4 py-8 sm:px-6">
+        <div className="mx-auto w-full max-w-7xl space-y-6 px-4 py-6 sm:px-6">
           <div className="space-y-2">
             <Skeleton className="h-8 w-64" />
             <Skeleton className="h-4 w-96 max-w-full" />
@@ -769,7 +769,7 @@ export function TrenPage() {
     return (
       <>
         <LimitationBanner />
-        <div className="mx-auto w-full max-w-3xl px-4 py-8">
+        <div className="mx-auto w-full max-w-3xl px-4 py-6 sm:px-6">
           <Alert variant="destructive">
             <AlertCircle aria-hidden="true" />
             <AlertTitle>Gagal memuat metadata tahun</AlertTitle>
@@ -796,7 +796,7 @@ export function TrenPage() {
     return (
       <>
         <LimitationBanner />
-        <div className="mx-auto w-full max-w-3xl px-4 py-8">
+        <div className="mx-auto w-full max-w-3xl px-4 py-6 sm:px-6">
           <Alert variant="destructive">
             <AlertCircle aria-hidden="true" />
             <AlertTitle>Gagal memuat data tren</AlertTitle>
@@ -848,8 +848,8 @@ export function TrenPage() {
 
       <div className="mx-auto w-full max-w-7xl space-y-6 px-4 py-6 sm:px-6">
         <header className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-          <div className="space-y-1.5">
-            <h1 className="font-display text-[1.75rem] leading-[1.2] font-bold tracking-[-0.02em] text-foreground">
+          <div className="space-y-1">
+            <h1 className="font-display text-2xl leading-[1.2] font-bold tracking-[-0.02em] text-foreground sm:text-[1.75rem]">
               Tren Historis Multi-Tahun
             </h1>
             <p className="max-w-[70ch] text-sm leading-relaxed text-muted-foreground">
@@ -869,17 +869,17 @@ export function TrenPage() {
         <Card className="shadow-none">
           <CardHeader className="gap-3">
             <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-              <div>
+              <div className="space-y-1">
                 <CardTitle className="flex items-center gap-2 font-display text-base font-semibold tracking-[-0.015em]">
                   <TrendingUp aria-hidden="true" className="size-4 text-primary" />
                   Tren Nasional — {activeMetricInfo.label}
                 </CardTitle>
-                <CardDescription className="mt-1">{activeMetricInfo.description}</CardDescription>
+                <CardDescription>{activeMetricInfo.description}</CardDescription>
               </div>
 
               <div
                 aria-label="Pilih metrik tren"
-                className="flex flex-wrap gap-1.5"
+                className="flex flex-wrap gap-2"
                 role="group"
               >
                 {METRIC_OPTIONS.map((opt) => {
@@ -888,7 +888,7 @@ export function TrenPage() {
                     <button
                       aria-pressed={isActive}
                       className={cn(
-                        "rounded-full border px-3.5 py-1.5 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-ring",
+                        "inline-flex min-h-9 items-center rounded-full border px-4 py-1.5 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-ring",
                         isActive
                           ? "border-transparent bg-accent-lime font-semibold text-accent-lime-foreground"
                           : "border-border bg-background text-muted-foreground hover:bg-accent hover:text-accent-foreground",
@@ -916,7 +916,7 @@ export function TrenPage() {
               </div>
             ) : null}
           </CardHeader>
-          <CardContent className="px-2 sm:px-4">
+          <CardContent>
             <TrendLineChart
               ariaLabel={`Grafik tren nasional ${activeMetricInfo.label}`}
               data={nationalChartData}
@@ -936,12 +936,12 @@ export function TrenPage() {
         <Card className="shadow-none">
           <CardHeader className="gap-3">
             <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-              <div>
+              <div className="space-y-1">
                 <CardTitle className="flex items-center gap-2 font-display text-base font-semibold tracking-[-0.015em]">
                   <BarChart3 aria-hidden="true" className="size-4 text-primary" />
                   Perbandingan Tren Regional
                 </CardTitle>
-                <CardDescription className="mt-1">
+                <CardDescription>
                   Pilih hingga {MAX_COMPARE_PROVINCES} provinsi untuk membandingkan tren{" "}
                   {activeMetricInfo.label.toLowerCase()}. Garis terputus menunjukkan data provinsi
                   tidak tersedia pada tahun tersebut.
@@ -956,7 +956,7 @@ export function TrenPage() {
             </div>
 
             {selectedCodes.length > 0 ? (
-              <div className="flex flex-wrap items-center gap-1.5">
+              <div className="flex flex-wrap items-center gap-2">
                 {selectedCodes.map((kode, idx) => {
                   const provName = provinceNameMap.get(kode) ?? `BPS ${kode}`
                   return (
@@ -977,7 +977,7 @@ export function TrenPage() {
                       </span>
                       <button
                         aria-label={`Hapus ${provName}`}
-                        className="shrink-0 rounded-full p-0.5 hover:bg-muted"
+                        className="relative inline-flex size-6 shrink-0 items-center justify-center rounded-full hover:bg-muted after:absolute after:-inset-1.5 md:after:hidden"
                         onClick={() => toggleProvinceCode(kode)}
                         type="button"
                       >
@@ -987,9 +987,9 @@ export function TrenPage() {
                   )
                 })}
                 <Button
-                  className="h-6 px-2 text-xs"
+                  className="text-xs"
                   onClick={() => updateParams({ kode_bps: null })}
-                  size="xs"
+                  size="sm"
                   type="button"
                   variant="ghost"
                 >
@@ -1001,7 +1001,7 @@ export function TrenPage() {
 
           <CardContent className="grid gap-4 lg:grid-cols-[18rem_1fr]">
             {/* Pemilih Multi-Provinsi */}
-            <div className="min-w-0 space-y-2 rounded-lg border bg-muted/20 p-3">
+            <div className="min-w-0 space-y-2 rounded-xl bg-muted/25 p-3">
               <div className="relative">
                 <Search
                   aria-hidden="true"
@@ -1009,7 +1009,7 @@ export function TrenPage() {
                 />
                 <Input
                   aria-label="Cari provinsi untuk dibandingkan"
-                  className="h-8 pr-7 pl-8 text-xs"
+                  className="h-9 pr-9 pl-8 text-xs"
                   onChange={(e) => setProvinceSearch(e.target.value)}
                   placeholder="Cari provinsi..."
                   type="text"
@@ -1018,7 +1018,7 @@ export function TrenPage() {
                 {provinceSearch ? (
                   <button
                     aria-label="Hapus pencarian provinsi"
-                    className="absolute top-1/2 right-2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                    className="absolute top-1/2 right-1.5 inline-flex size-6 -translate-y-1/2 items-center justify-center rounded text-muted-foreground hover:text-foreground after:absolute after:-inset-1.5 md:after:hidden"
                     onClick={() => setProvinceSearch("")}
                     type="button"
                   >
@@ -1046,7 +1046,7 @@ export function TrenPage() {
                     <p>Gagal memuat daftar provinsi.</p>
                     <Button
                       onClick={() => void provincesListQuery.refetch()}
-                      size="xs"
+                      size="sm"
                       type="button"
                       variant="outline"
                     >
@@ -1195,23 +1195,23 @@ export function TrenPage() {
         <Card className="shadow-none">
           <CardHeader className="gap-3">
             <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-              <div>
+              <div className="space-y-1">
                 <CardTitle className="flex items-center gap-2 font-display text-base font-semibold tracking-[-0.015em]">
                   <ArrowLeftRight aria-hidden="true" className="size-4 text-primary" />
                   Perbandingan Antar Tahun
                 </CardTitle>
-                <CardDescription className="mt-1">
+                <CardDescription>
                   Bandingkan ringkasan nasional, perubahan status provinsi, dan selisih angka antar
                   dua tahun dipublikasikan.
                 </CardDescription>
               </div>
 
               <div className="flex flex-wrap items-center gap-2 text-xs">
-                <label className="flex items-center gap-1.5">
+                <label className="flex items-center gap-2">
                   <span className="text-muted-foreground">Tahun A:</span>
                   <select
                     aria-label="Pilih Tahun A untuk perbandingan"
-                    className="h-8 rounded-md border bg-background px-2 text-xs text-foreground focus-visible:outline-2 focus-visible:outline-ring"
+                    className="h-9 rounded-md border bg-background px-2.5 text-xs text-foreground focus-visible:outline-2 focus-visible:outline-ring"
                     onChange={(e) => handleSelectTahunA(Number(e.target.value))}
                     value={activeTahunA ?? ""}
                   >
@@ -1229,11 +1229,11 @@ export function TrenPage() {
 
                 <ArrowRight aria-hidden="true" className="size-3.5 text-muted-foreground" />
 
-                <label className="flex items-center gap-1.5">
+                <label className="flex items-center gap-2">
                   <span className="text-muted-foreground">Tahun B:</span>
                   <select
                     aria-label="Pilih Tahun B untuk perbandingan"
-                    className="h-8 rounded-md border bg-background px-2 text-xs text-foreground focus-visible:outline-2 focus-visible:outline-ring"
+                    className="h-9 rounded-md border bg-background px-2.5 text-xs text-foreground focus-visible:outline-2 focus-visible:outline-ring"
                     onChange={(e) => handleSelectTahunB(Number(e.target.value))}
                     value={activeTahunB ?? ""}
                   >
@@ -1308,7 +1308,7 @@ export function TrenPage() {
               <>
                 {/* 4 Ringkasan Delta Nasional (Flat tiles, tanpa nested Card) */}
                 <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-                  <div className="min-w-0 space-y-1.5 rounded-lg border bg-muted/25 p-4 [overflow-wrap:anywhere]">
+                  <div className="min-w-0 space-y-1.5 rounded-xl bg-muted/25 p-4 [overflow-wrap:anywhere]">
                     <div className="text-xs text-muted-foreground">
                       Produksi Nasional ({displayTahunB})
                     </div>
@@ -1331,7 +1331,7 @@ export function TrenPage() {
                     </p>
                   </div>
 
-                  <div className="min-w-0 space-y-1.5 rounded-lg border bg-muted/25 p-4 [overflow-wrap:anywhere]">
+                  <div className="min-w-0 space-y-1.5 rounded-xl bg-muted/25 p-4 [overflow-wrap:anywhere]">
                     <div className="text-xs text-muted-foreground">
                       Kebutuhan Nasional ({displayTahunB})
                     </div>
@@ -1347,7 +1347,7 @@ export function TrenPage() {
                     </p>
                   </div>
 
-                  <div className="min-w-0 space-y-1.5 rounded-lg border bg-muted/25 p-4 [overflow-wrap:anywhere]">
+                  <div className="min-w-0 space-y-1.5 rounded-xl bg-muted/25 p-4 [overflow-wrap:anywhere]">
                     <div className="text-xs text-muted-foreground">
                       Neraca Beras ({displayTahunB})
                     </div>
@@ -1363,7 +1363,7 @@ export function TrenPage() {
                     </p>
                   </div>
 
-                  <div className="min-w-0 space-y-1.5 rounded-lg border bg-muted/25 p-4 [overflow-wrap:anywhere]">
+                  <div className="min-w-0 space-y-1.5 rounded-xl bg-muted/25 p-4 [overflow-wrap:anywhere]">
                     <div className="text-xs text-muted-foreground">
                       Status Provinsi ({displayTahunB})
                     </div>
@@ -1384,7 +1384,7 @@ export function TrenPage() {
                 </div>
 
                 {/* Daftar Perubahan Status */}
-                <div className="space-y-3 rounded-lg border bg-muted/20 p-4">
+                <div className="space-y-3 rounded-xl bg-muted/25 p-4">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div>
                       <h3 className="text-sm font-semibold">
@@ -1450,7 +1450,7 @@ export function TrenPage() {
                       />
                       <Input
                         aria-label="Cari provinsi di tabel perbandingan"
-                        className="h-8 pr-7 pl-8 text-xs"
+                        className="h-9 pr-9 pl-8 text-xs"
                         onChange={(e) => setCompareSearch(e.target.value)}
                         placeholder="Cari provinsi, pulau, atau BPS..."
                         type="text"
@@ -1459,7 +1459,7 @@ export function TrenPage() {
                       {compareSearch ? (
                         <button
                           aria-label="Hapus pencarian perbandingan"
-                          className="absolute top-1/2 right-2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                          className="absolute top-1/2 right-1.5 inline-flex size-6 -translate-y-1/2 items-center justify-center rounded text-muted-foreground hover:text-foreground after:absolute after:-inset-1.5 md:after:hidden"
                           onClick={() => setCompareSearch("")}
                           type="button"
                         >
@@ -1489,11 +1489,11 @@ export function TrenPage() {
                       Tidak ada provinsi yang sesuai filter pencarian.
                     </div>
                   ) : (
-                    <div className="overflow-hidden rounded-xl border">
+                    <div className="isolate z-0 overflow-hidden rounded-xl border">
                       <Table>
                         <TableHeader>
                           <TableRow>
-                            <TableHead>
+                            <TableHead className="pl-4 sm:pl-5">
                               <SortHeadButton
                                 activeDir={compareDir}
                                 activeSort={compareSort}
@@ -1575,7 +1575,7 @@ export function TrenPage() {
                                 sortKey="rasio_b"
                               />
                             </TableHead>
-                            <TableHead className="text-right">
+                            <TableHead className="pr-4 text-right sm:pr-5">
                               <SortHeadButton
                                 activeDir={compareDir}
                                 activeSort={compareSort}
@@ -1590,7 +1590,7 @@ export function TrenPage() {
                         <TableBody>
                           {comparePager.pageItems.map((item) => (
                             <TableRow key={item.kode_bps}>
-                              <TableCell className="max-w-[200px] whitespace-normal">
+                              <TableCell className="max-w-[200px] pl-4 whitespace-normal sm:pl-5">
                                 <Link
                                   className="group flex min-w-0 flex-col hover:underline"
                                   to={`/analisis/${item.kode_bps}${displayTahunB ? `?tahun=${displayTahunB}` : ""}`}
@@ -1652,7 +1652,7 @@ export function TrenPage() {
                                   ? formatPersen(item.rasio_b * 100, 1)
                                   : "—"}
                               </TableCell>
-                              <TableCell className="text-right">
+                              <TableCell className="pr-4 text-right sm:pr-5">
                                 <DeltaPill
                                   text={formatSignedRatioPoints(item.delta_rasio)}
                                   value={item.delta_rasio}
@@ -1664,6 +1664,7 @@ export function TrenPage() {
                       </Table>
                       <TablePager
                         {...comparePager}
+                        className="border-t px-4 py-3 sm:px-5"
                         onPageChange={comparePager.setPage}
                       />
                     </div>

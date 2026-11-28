@@ -337,11 +337,11 @@ export function DataPage() {
   const isBatasanTargeted = location.hash === "#batasan"
 
   return (
-    <div className="mx-auto w-full max-w-7xl space-y-8 px-4 py-6 sm:px-6">
+    <div className="mx-auto w-full max-w-7xl space-y-6 px-4 py-6 sm:px-6">
       {/* Header & Pemilih Tahun (tanpa eyebrow di atas H1) */}
       <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div className="space-y-1.5">
-          <h1 className="font-display text-[1.75rem] leading-[1.2] font-bold tracking-[-0.02em] text-foreground">
+        <div className="space-y-1">
+          <h1 className="font-display text-2xl leading-[1.2] font-bold tracking-[-0.02em] text-foreground sm:text-[1.75rem]">
             Data, Validasi &amp; Metodologi
           </h1>
           <p className="max-w-[70ch] text-sm leading-relaxed text-muted-foreground">
@@ -356,7 +356,7 @@ export function DataPage() {
               v{versionNo}
             </Badge>
           ) : null}
-          <div className="flex items-center gap-2 rounded-lg border bg-card px-3 py-1.5 text-xs">
+          <div className="flex items-center gap-2 rounded-lg border bg-card px-3 py-1 text-xs">
             <CalendarDays aria-hidden="true" className="size-4 text-muted-foreground" />
             <span className="font-medium text-muted-foreground">Tahun:</span>
             {years.length > 1 ? (
@@ -364,7 +364,7 @@ export function DataPage() {
                 <span className="sr-only">Pilih tahun dataset</span>
                 <select
                   aria-label="Pilih tahun dataset"
-                  className="h-7 rounded-md border bg-background px-2 text-xs font-medium text-foreground focus-visible:outline-2 focus-visible:outline-ring"
+                  className="h-9 rounded-md border bg-background px-2.5 text-xs font-medium text-foreground focus-visible:outline-2 focus-visible:outline-ring"
                   onChange={(e) => setTahun(Number(e.target.value))}
                   value={activeYear ?? ""}
                 >
@@ -387,16 +387,16 @@ export function DataPage() {
       {/* Navigasi Anchor Lengket */}
       <nav
         aria-label="Navigasi bagian halaman data"
-        className="sticky top-14 z-20 -mx-4 border-y bg-background/90 px-4 py-2.5 backdrop-blur-md sm:-mx-6 sm:px-6"
+        className="sticky top-14 z-20 rounded-2xl border bg-background/95 p-2 backdrop-blur-md"
       >
-        <div className="flex flex-nowrap items-center gap-1.5 overflow-x-auto sm:flex-wrap sm:overflow-x-visible">
+        <div className="flex flex-nowrap items-center gap-2 overflow-x-auto sm:flex-wrap sm:overflow-x-visible">
           {SECTION_LINKS.map((item) => {
             const isActive = activeSection === item.id
             return (
               <Link
                 aria-current={isActive ? "location" : undefined}
                 className={cn(
-                  "shrink-0 whitespace-nowrap rounded-full border px-3.5 py-1.5 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-ring",
+                  "inline-flex min-h-8 shrink-0 items-center whitespace-nowrap rounded-full border px-4 py-1.5 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-ring",
                   isActive
                     ? "border-transparent bg-accent-lime font-semibold text-accent-lime-foreground"
                     : "border-border bg-card text-muted-foreground hover:bg-accent hover:text-accent-foreground",
@@ -414,14 +414,14 @@ export function DataPage() {
 
       {/* 1. Informasi Versi Dipublikasikan (#versi) */}
       <section aria-labelledby="versi-heading" className="scroll-mt-32 space-y-4" id="versi">
-        <div>
+        <div className="space-y-1">
           <h2
             className="font-display text-lg font-semibold tracking-[-0.015em]"
             id="versi-heading"
           >
             Informasi Pembaruan Data
           </h2>
-          <p className="mt-0.5 text-xs text-muted-foreground">
+          <p className="text-xs text-muted-foreground">
             Jejak versi dipublikasikan yang menjadi sumber angka di seluruh halaman publik.
           </p>
         </div>
@@ -464,7 +464,7 @@ export function DataPage() {
               </div>
             </CardHeader>
             <CardContent className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-              <div className="min-w-0 rounded-lg border bg-muted/20 p-3.5">
+              <div className="min-w-0 rounded-xl bg-muted/25 p-4">
                 <p className="text-xs font-medium text-muted-foreground">Versi Dipublikasikan</p>
                 <p className="mt-1 text-lg font-bold tabular-nums">
                   v{versionNo ?? 1}{" "}
@@ -474,14 +474,14 @@ export function DataPage() {
                 </p>
               </div>
 
-              <div className="min-w-0 rounded-lg border bg-muted/20 p-3.5">
+              <div className="min-w-0 rounded-xl bg-muted/25 p-4">
                 <p className="text-xs font-medium text-muted-foreground">Tanggal Publikasi</p>
                 <p className="mt-1 text-sm font-semibold tabular-nums">
                   {formatTanggalWaktuId(validationData.published_at)}
                 </p>
               </div>
 
-              <div className="min-w-0 rounded-lg border bg-muted/20 p-3.5">
+              <div className="min-w-0 rounded-xl bg-muted/25 p-4">
                 <p className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
                   <UserCheck aria-hidden="true" className="size-3.5 shrink-0" />
                   Dipublikasikan Oleh
@@ -493,7 +493,7 @@ export function DataPage() {
                 </p>
               </div>
 
-              <div className="min-w-0 rounded-lg border bg-muted/20 p-3.5">
+              <div className="min-w-0 rounded-xl bg-muted/25 p-4">
                 <p className="text-xs font-medium text-muted-foreground">Catatan Perubahan</p>
                 <p className="mt-1 min-w-0 text-sm whitespace-pre-line text-foreground [overflow-wrap:anywhere]">
                   {validationData.notes?.trim()
@@ -509,14 +509,14 @@ export function DataPage() {
       {/* 2. Tabel 5 Aturan Validasi Otomatis (#validasi) */}
       <section aria-labelledby="validasi-heading" className="scroll-mt-32 space-y-4" id="validasi">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
+          <div className="space-y-1">
             <h2
               className="font-display text-lg font-semibold tracking-[-0.015em]"
               id="validasi-heading"
             >
               Validasi Data Otomatis
             </h2>
-            <p className="mt-0.5 text-xs text-muted-foreground">
+            <p className="text-xs text-muted-foreground">
               Lima pemeriksaan mutu terhadap kelengkapan provinsi, tanda nilai, acuan nasional BPS,
               dan perubahan antar-versi.
             </p>
@@ -549,9 +549,9 @@ export function DataPage() {
             </AlertDescription>
           </Alert>
         ) : validationData ? (
-          <Card className="overflow-hidden py-0 shadow-none">
-            <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2 border-b py-4">
-              <div>
+          <Card className="overflow-hidden shadow-none" density="flush">
+            <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2 border-b">
+              <div className="space-y-1">
                 <CardTitle className="font-display text-base font-semibold tracking-[-0.015em] tabular-nums">
                   Ringkasan Pemeriksaan ({formatAngka(passedRulesCount, 0)}/
                   {formatAngka(validationData.aturan.length, 0)} aturan lulus)
@@ -561,19 +561,19 @@ export function DataPage() {
                 </CardDescription>
               </div>
             </CardHeader>
-            <CardContent className="p-0">
+            <CardContent>
               {validationData.aturan.length === 0 ? (
-                <p className="p-6 text-sm text-muted-foreground">
+                <p className="p-5 text-sm text-muted-foreground">
                   Belum ada catatan aturan validasi untuk versi dataset ini.
                 </p>
               ) : (
                 <Table className="text-xs">
                   <TableHeader>
                     <TableRow>
-                      <TableHead className="pl-6">Aturan &amp; Kode</TableHead>
+                      <TableHead className="pl-4 sm:pl-5">Aturan &amp; Kode</TableHead>
                       <TableHead>Ringkasan Pemeriksaan</TableHead>
                       <TableHead>Rincian Pembanding</TableHead>
-                      <TableHead className="w-32 pr-6 text-right">Status</TableHead>
+                      <TableHead className="w-32 pr-4 text-right sm:pr-5">Status</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -582,7 +582,7 @@ export function DataPage() {
                       const formatted = formatValidationDetail(rule)
                       return (
                         <TableRow className={style.rowClass} key={rule.kode}>
-                          <TableCell className="min-w-[180px] max-w-[260px] pl-6 align-top whitespace-normal">
+                          <TableCell className="min-w-[180px] max-w-[260px] pl-4 align-top whitespace-normal sm:pl-5">
                             <div className="font-semibold text-foreground [overflow-wrap:anywhere]">
                               {rule.label}
                             </div>
@@ -621,7 +621,7 @@ export function DataPage() {
                               <span className="text-muted-foreground">—</span>
                             )}
                           </TableCell>
-                          <TableCell className="pr-6 text-right align-top">
+                          <TableCell className="pr-4 text-right align-top sm:pr-5">
                             <Badge className={cn("gap-1", style.badgeClass)} variant="outline">
                               <StatusRuleIcon status={rule.status} />
                               {style.ruleLabel}
@@ -641,14 +641,14 @@ export function DataPage() {
       {/* 3. Pusat Unduhan Data (#unduhan) */}
       <section aria-labelledby="unduhan-heading" className="scroll-mt-32 space-y-4" id="unduhan">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
+          <div className="space-y-1">
             <h2
               className="font-display text-lg font-semibold tracking-[-0.015em]"
               id="unduhan-heading"
             >
               Pusat Unduhan Data
             </h2>
-            <p className="mt-0.5 text-xs text-muted-foreground">
+            <p className="text-xs text-muted-foreground">
               Ekspor resmi mengikuti versi dipublikasikan ({activeYear ?? "terbaru"}) dengan urutan
               kolom identik spesifikasi dataset.
             </p>
@@ -675,9 +675,9 @@ export function DataPage() {
               </span>
               <Button
                 aria-label="Tutup pesan unduhan"
-                className="h-6 shrink-0 px-2 text-xs"
+                className="shrink-0"
                 onClick={() => setDownloadError(null)}
-                size="xs"
+                size="sm"
                 type="button"
                 variant="ghost"
               >
@@ -798,7 +798,7 @@ export function DataPage() {
                     const sourceTitle = RAW_SOURCE_LABELS[file.key] ?? file.key
                     return (
                       <li
-                        className="flex items-center justify-between gap-2 rounded-md border bg-muted/20 px-3 py-2"
+                        className="flex items-center justify-between gap-2 rounded-xl bg-muted/25 px-3 py-2"
                         key={`${file.key ?? idx}-${file.nama_file}`}
                       >
                         <div className="min-w-0">
@@ -829,7 +829,7 @@ export function DataPage() {
                               { tahun: activeYear },
                             )
                           }
-                          size="xs"
+                          size="sm"
                           type="button"
                           variant="outline"
                         >
@@ -852,14 +852,14 @@ export function DataPage() {
 
       {/* 4. Sumber Data Resmi (#sumber) */}
       <section aria-labelledby="sumber-heading" className="scroll-mt-32 space-y-4" id="sumber">
-        <div>
+        <div className="space-y-1">
           <h2
             className="font-display text-lg font-semibold tracking-[-0.015em]"
             id="sumber-heading"
           >
             Sumber Data Resmi
           </h2>
-          <p className="mt-0.5 text-xs text-muted-foreground">
+          <p className="text-xs text-muted-foreground">
             Daftar instansi (BPS &amp; Bapanas), nama tabel resmi, dan tanggal pembaruan sumber
             yang digabungkan oleh sistem.
           </p>
@@ -881,18 +881,18 @@ export function DataPage() {
             </CardContent>
           </Card>
         ) : (
-          <Card className="overflow-hidden py-0 shadow-none">
-            <CardContent className="p-0">
+          <Card className="overflow-hidden shadow-none" density="flush">
+            <CardContent>
               <Table className="text-xs">
                 <TableHeader>
                   <TableRow>
-                    <TableHead className="pl-6">Kunci</TableHead>
+                    <TableHead className="pl-4 sm:pl-5">Kunci</TableHead>
                     <TableHead>Nama Sumber</TableHead>
                     <TableHead>Instansi</TableHead>
                     <TableHead>Tabel Resmi</TableHead>
                     <TableHead className="text-right">Tahun</TableHead>
                     <TableHead>Diperbarui</TableHead>
-                    <TableHead className="pr-6 text-right">Tautan</TableHead>
+                    <TableHead className="pr-4 text-right sm:pr-5">Tautan</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -900,7 +900,7 @@ export function DataPage() {
                     const safeUrl = getSafeExternalUrl(source.url)
                     return (
                       <TableRow key={source.id}>
-                        <TableCell className="pl-6 align-top">
+                        <TableCell className="pl-4 align-top sm:pl-5">
                           <Badge
                             className="max-w-[160px] justify-start overflow-hidden font-mono text-[11px]"
                             title={source.key}
@@ -924,10 +924,10 @@ export function DataPage() {
                         <TableCell className="align-top text-muted-foreground tabular-nums">
                           {formatTanggalId(source.diperbarui)}
                         </TableCell>
-                        <TableCell className="pr-6 text-right align-top">
+                        <TableCell className="pr-4 text-right align-top sm:pr-5">
                           {safeUrl ? (
                             <a
-                              className="inline-flex items-center gap-1 text-xs font-medium text-primary underline underline-offset-2 hover:opacity-80"
+                              className="inline-flex min-h-8 items-center gap-1 text-xs font-medium text-primary underline underline-offset-2 hover:opacity-80"
                               href={safeUrl}
                               rel="noreferrer"
                               target="_blank"
@@ -946,6 +946,7 @@ export function DataPage() {
               </Table>
               <TablePager
                 {...sourcesPager}
+                className="border-t px-4 py-3 sm:px-5"
                 onPageChange={sourcesPager.setPage}
               />
             </CardContent>
@@ -959,7 +960,7 @@ export function DataPage() {
         className="scroll-mt-32 space-y-4"
         id="metodologi"
       >
-        <div>
+        <div className="space-y-1">
           <h2
             className="flex items-center gap-2 font-display text-lg font-semibold tracking-[-0.015em]"
             id="metodologi-heading"
@@ -967,7 +968,7 @@ export function DataPage() {
             <BookOpen aria-hidden="true" className="size-4 text-primary" />
             Metodologi &amp; Definisi Perhitungan
           </h2>
-          <p className="mt-0.5 text-xs text-muted-foreground">
+          <p className="text-xs text-muted-foreground">
             Rumus kebutuhan beras, klasifikasi swasembada FAO 1999, serta mekanisme algoritma
             pencocokan pemasok–penerima.
           </p>
@@ -1012,15 +1013,15 @@ export function DataPage() {
             {/* Rumus Utama */}
             <div className="grid gap-4 md:grid-cols-3">
               {FORMULA_CARDS.map((card) => (
-                <Card className="min-w-0 gap-2 py-4 shadow-none" key={card.step}>
-                  <CardHeader className="px-4">
+                <Card className="min-w-0 gap-2 shadow-none" density="compact" key={card.step}>
+                  <CardHeader>
                     <CardDescription className="text-xs font-medium">{card.step}</CardDescription>
                     <CardTitle className="font-display text-sm font-semibold">
                       {card.title}
                     </CardTitle>
                   </CardHeader>
-                  <CardContent className="min-w-0 px-4 text-xs leading-relaxed text-muted-foreground">
-                    <code className="block overflow-x-auto rounded-md bg-muted px-2.5 py-2 font-mono text-[11px] text-foreground [overflow-wrap:anywhere]">
+                  <CardContent className="min-w-0 text-xs leading-relaxed text-muted-foreground">
+                    <code className="block overflow-x-auto rounded-md bg-muted px-3 py-2 font-mono text-[11px] text-foreground [overflow-wrap:anywhere]">
                       {card.formula}
                     </code>
                   </CardContent>
@@ -1041,7 +1042,7 @@ export function DataPage() {
                     atau negatif neraca beras semata.
                   </CardDescription>
                 </CardHeader>
-                <CardContent className="space-y-2.5">
+                <CardContent className="space-y-2">
                   {SEMUA_STATUS.map((status) => {
                     const info = tampilanStatus(status)
                     const thresholdText =
@@ -1052,7 +1053,7 @@ export function DataPage() {
                           : "rasio < 0,90"
                     return (
                       <div
-                        className="flex flex-wrap items-center justify-between gap-2 rounded-lg border bg-muted/20 px-3 py-2.5"
+                        className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-muted/25 px-3 py-2"
                         key={status}
                       >
                         <div className="flex items-center gap-2">
@@ -1081,7 +1082,7 @@ export function DataPage() {
                   </CardDescription>
                 </CardHeader>
                 <CardContent>
-                  <ol className="space-y-2.5">
+                  <ol className="space-y-2">
                     {MATCHING_STEPS.map((step, index) => (
                       <li
                         className="flex gap-3 text-xs leading-relaxed text-muted-foreground"

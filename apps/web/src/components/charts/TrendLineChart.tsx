@@ -119,7 +119,7 @@ export function TrendLineChart({
         <LineChart
           accessibilityLayer
           data={data}
-          margin={{ top: 12, right: 16, bottom: 8, left: 10 }}
+          margin={{ top: 12, right: 16, bottom: 8, left: 12 }}
         >
           <CartesianGrid stroke="var(--border)" strokeDasharray="3 3" vertical={false} />
           <XAxis
@@ -193,7 +193,7 @@ export function TrendLineChart({
               wrapperStyle={{
                 fontSize: "12px",
                 paddingTop: "8px",
-                maxHeight: "76px",
+                maxHeight: "80px",
                 overflowY: "auto",
                 width: "100%",
               }}

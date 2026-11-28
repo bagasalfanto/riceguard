@@ -48,15 +48,15 @@ export function DeficitTable({
   const pager = usePaginasi(items, `${tahunParam ?? ""}-${items.length}-${items[0]?.kode_bps ?? ""}`)
 
   return (
-    <Card className="gap-3 overflow-hidden py-4 shadow-none">
-      <CardHeader className="px-4 sm:px-5">
+    <Card className="overflow-hidden shadow-none" density="flush">
+      <CardHeader className="border-b px-4 sm:px-5">
         <div className="flex flex-wrap items-start justify-between gap-2">
-          <div className="min-w-0">
+          <div className="min-w-0 space-y-1">
             <CardTitle className="flex items-center gap-2 font-display text-base font-bold">
               <ArrowDownRight aria-hidden="true" className="size-4 shrink-0 text-status-defisit-fg" />
               Provinsi Penerima (Defisit)
             </CardTitle>
-            <CardDescription className="mt-1">
+            <CardDescription>
               Urut prioritas defisit terdalam. Pilih baris untuk menyorot di peta dan memeriksa
               kandidat pemasok pada matriks jarak garis lurus.
             </CardDescription>
@@ -70,10 +70,12 @@ export function DeficitTable({
         </div>
       </CardHeader>
 
-      <CardContent className="px-0">
+      <CardContent>
         {items.length === 0 ? (
-          <div className="mx-4 rounded-xl bg-muted/45 p-4 text-xs text-muted-foreground sm:mx-5">
-            Tidak ada provinsi berstatus defisit pada versi dataset ini.
+          <div className="p-4 sm:p-5">
+            <div className="rounded-xl bg-muted/45 p-4 text-xs text-muted-foreground">
+              Tidak ada provinsi berstatus defisit pada versi dataset ini.
+            </div>
           </div>
         ) : (
           <>
@@ -155,34 +157,40 @@ export function DeficitTable({
                                 <span className="font-mono">BPS {row.kode_bps}</span>
                               </div>
                             </div>
-                            <div className="flex shrink-0 items-center gap-1">
+                            <div className="flex shrink-0 items-center gap-2">
                               {onInspectSuppliers ? (
                                 <Button
                                   aria-label={`Lihat kandidat pemasok untuk ${row.provinsi}`}
-                                  className="h-6 gap-1 rounded-full px-2 text-[10px]"
+                                  className="rounded-full text-xs"
                                   onClick={(e) => {
                                     e.stopPropagation()
                                     onSelectDeficit(row.kode_bps)
                                     onInspectSuppliers(row.kode_bps)
                                   }}
-                                  size="xs"
+                                  size="sm"
                                   title={`Periksa matriks pemasok ${row.provinsi}`}
                                   type="button"
                                   variant="ghost"
                                 >
-                                  <Ruler aria-hidden="true" className="size-3" />
+                                  <Ruler aria-hidden="true" className="size-3.5" />
                                   <span className="hidden sm:inline">Pemasok</span>
                                 </Button>
                               ) : null}
-                              <Link
-                                aria-label={`Buka analisis lengkap ${row.provinsi}`}
-                                className="rounded p-1 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
-                                onClick={(e) => e.stopPropagation()}
-                                title={`Buka analisis ${row.provinsi}`}
-                                to={`/analisis/${row.kode_bps}${tahunSuffix}`}
+                              <Button
+                                asChild
+                                className="rounded-md text-muted-foreground hover:text-foreground"
+                                size="icon-sm"
+                                variant="ghost"
                               >
-                                <ExternalLink aria-hidden="true" className="size-3.5" />
-                              </Link>
+                                <Link
+                                  aria-label={`Buka analisis lengkap ${row.provinsi}`}
+                                  onClick={(e) => e.stopPropagation()}
+                                  title={`Buka analisis ${row.provinsi}`}
+                                  to={`/analisis/${row.kode_bps}${tahunSuffix}`}
+                                >
+                                  <ExternalLink aria-hidden="true" className="size-4" />
+                                </Link>
+                              </Button>
                             </div>
                           </div>
                         </TableCell>

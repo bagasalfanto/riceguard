@@ -208,12 +208,12 @@ export function AdminVersionsPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <h1 className="font-display text-[1.625rem] font-bold leading-tight tracking-[-0.02em] sm:text-[1.75rem]">
+      <header className="flex flex-wrap items-start justify-between gap-4">
+        <div className="space-y-1">
+          <h1 className="font-display text-2xl leading-[1.2] font-bold tracking-[-0.02em] sm:text-[1.75rem]">
             Daftar Versi Dataset
           </h1>
-          <p className="mt-1 text-sm text-muted-foreground">
+          <p className="text-sm text-muted-foreground">
             Satu tahun dapat memiliki beberapa versi, tetapi hanya satu versi berstatus
             Dipublikasikan yang tampil di situs publik.
           </p>
@@ -224,13 +224,13 @@ export function AdminVersionsPage() {
             Unggah Versi Baru
           </Link>
         </Button>
-      </div>
+      </header>
 
-      <Card className="gap-4 py-4 shadow-none">
-        <CardContent className="flex flex-col gap-4 px-5 lg:flex-row lg:items-end lg:justify-between">
+      <Card className="shadow-none" density="compact">
+        <CardContent className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
           <div className="space-y-2">
             <span className="text-xs font-medium text-muted-foreground">Status Versi</span>
-            <div aria-label="Filter status versi" className="flex flex-wrap gap-1.5" role="group">
+            <div aria-label="Filter status versi" className="flex flex-wrap gap-2" role="group">
               {STATUS_PILLS.map((pill) => {
                 const active = statusFilter === pill.value
                 return (
@@ -238,7 +238,7 @@ export function AdminVersionsPage() {
                     key={pill.value || "all"}
                     aria-pressed={active}
                     className={cn(
-                      "rounded-full border px-3.5 py-1.5 text-xs font-medium transition-colors duration-150",
+                      "inline-flex min-h-9 items-center rounded-full border px-4 py-1.5 text-xs font-medium transition-colors duration-150",
                       active
                         ? "border-primary bg-primary text-primary-foreground"
                         : "border-border bg-secondary/60 text-secondary-foreground hover:bg-accent hover:text-accent-foreground",
@@ -253,7 +253,7 @@ export function AdminVersionsPage() {
             </div>
           </div>
 
-          <div className="flex flex-wrap items-end gap-2.5">
+          <div className="flex flex-wrap items-end gap-3">
             <div className="w-full space-y-1.5 sm:w-48">
               <Label className="text-xs text-muted-foreground" htmlFor="filter-tahun">
                 Tahun Dataset
@@ -302,8 +302,8 @@ export function AdminVersionsPage() {
         </Alert>
       ) : null}
 
-      <Card className="gap-0 overflow-hidden py-0 shadow-none">
-        <CardHeader className="border-b px-5 py-4">
+      <Card className="overflow-hidden shadow-none" density="flush">
+        <CardHeader className="border-b">
           <CardTitle className="font-display text-base font-semibold tracking-[-0.015em]">
             Versi Tersimpan
           </CardTitle>
@@ -313,7 +313,7 @@ export function AdminVersionsPage() {
               : `${formatAngka(items.length)} versi ditemukan.`}
           </CardDescription>
         </CardHeader>
-        <CardContent className="p-0">
+        <CardContent>
           {versionsQuery.isLoading ? (
             <div className="space-y-2 p-5">
               <Skeleton className="h-12 w-full" />
@@ -403,8 +403,8 @@ export function AdminVersionsPage() {
                             )}
                           </TableCell>
                           <TableCell className="pr-5 text-right">
-                            <div className="inline-flex items-center justify-end gap-1.5">
-                              <Button asChild size="xs" variant="outline">
+                            <div className="inline-flex items-center justify-end gap-2">
+                              <Button asChild size="sm" variant="outline">
                                 <Link to={`/admin/versi/${v.id}`}>
                                   <Eye aria-hidden="true" className="size-3.5" />
                                   Detail
@@ -415,7 +415,7 @@ export function AdminVersionsPage() {
                                 <DropdownMenuTrigger asChild>
                                   <Button
                                     aria-label={`Aksi siklus untuk Tahun ${v.tahun} v${v.version_no}`}
-                                    size="icon-xs"
+                                    size="icon-sm"
                                     type="button"
                                     variant="ghost"
                                   >

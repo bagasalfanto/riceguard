@@ -1,18 +1,9 @@
 import { useMemo, useState } from "react"
-import {
-  AlertCircle,
-  ArrowRight,
-  ChevronRight,
-  Compass,
-  ExternalLink,
-  Layers,
-  Ruler,
-  Sparkles,
-} from "lucide-react"
-import { Link } from "react-router-dom"
+import { AlertCircle, ChevronRight, Layers, Sparkles } from "lucide-react"
 
 import {
   BaseMap,
+  FlowDetailSheet,
   FlowLines,
   MapLegend,
   ProvinceLayer,
@@ -22,14 +13,6 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import {
-  Sheet,
-  SheetContent,
-  SheetDescription,
-  SheetFooter,
-  SheetHeader,
-  SheetTitle,
-} from "@/components/ui/sheet"
 import { Skeleton } from "@/components/ui/skeleton"
 import {
   Table,
@@ -82,8 +65,8 @@ function KpiCard({
   }
 }) {
   return (
-    <Card className="min-w-0 gap-1.5 py-4 shadow-none">
-      <CardHeader className="min-w-0 px-4">
+    <Card className="min-w-0 gap-1.5 shadow-none" density="compact">
+      <CardHeader className="min-w-0">
         <CardDescription className="text-xs font-medium text-muted-foreground">
           {label}
         </CardDescription>
@@ -96,7 +79,7 @@ function KpiCard({
           {value}
         </CardTitle>
       </CardHeader>
-      <CardContent className="min-w-0 space-y-2 px-4 text-xs text-muted-foreground tabular-nums [overflow-wrap:anywhere]">
+      <CardContent className="min-w-0 space-y-2 text-xs text-muted-foreground tabular-nums [overflow-wrap:anywhere]">
         {progress ? (
           <div
             aria-label={progress.ariaLabel}
@@ -169,8 +152,6 @@ export function AllocationExplorer({
   const [focusTarget, setFocusTarget] = useState<MapFocusTarget | null>(null)
   const [basemap, setBasemap] = useState<BasemapId>("esri-light")
 
-  const tahunSuffix = tahunParam ? `?tahun=${tahunParam}` : ""
-
   const statusLayerData = useMemo(
     () => buildLayerFromProvinces(provinces, "status", tahun),
     [provinces, tahun],
@@ -217,8 +198,6 @@ export function AllocationExplorer({
   }, [mapFlows, selectedUrutan])
 
   const selectedItem = selectedIndex !== null ? items[selectedIndex] : null
-  const senderProvince = selectedItem ? provincesByCode.get(selectedItem.dari_kode) : undefined
-  const receiverProvince = selectedItem ? provincesByCode.get(selectedItem.ke_kode) : undefined
 
   const handleSelectAllocation = (item: RecommendationItem) => {
     setSelectedUrutan(item.urutan)
@@ -300,22 +279,22 @@ export function AllocationExplorer({
         />
       </section>
 
-      <Card className="gap-3 py-4 shadow-none">
-        <CardHeader className="px-4">
+      <Card className="shadow-none" density="compact">
+        <CardHeader>
           <div className="flex flex-wrap items-start justify-between gap-3">
-            <div>
+            <div className="space-y-1">
               <CardTitle className="flex items-center gap-2 font-display text-base font-semibold tracking-[-0.015em]">
                 <Layers aria-hidden="true" className="size-4 text-primary" />
                 {mapTitle}
               </CardTitle>
-              <CardDescription className="mt-1">{mapDescription}</CardDescription>
+              <CardDescription>{mapDescription}</CardDescription>
             </div>
             <div className="flex flex-wrap items-center gap-2">
-              <label className="flex items-center gap-1.5 text-xs">
+              <label className="flex items-center gap-2 text-xs">
                 <span className="text-muted-foreground">Peta dasar:</span>
                 <select
                   aria-label="Pilih peta dasar"
-                  className="h-7 rounded-md border bg-background px-2 text-xs text-foreground focus-visible:outline-2 focus-visible:outline-ring"
+                  className="h-8 rounded-md border bg-background px-2 text-xs text-foreground focus-visible:outline-2 focus-visible:outline-ring"
                   onChange={(e) => setBasemap(e.target.value as BasemapId)}
                   value={basemap}
                 >
@@ -333,7 +312,7 @@ export function AllocationExplorer({
           </div>
         </CardHeader>
 
-        <CardContent className="space-y-2.5 px-4">
+        <CardContent className="space-y-3">
           {mapError ? (
             <Alert variant="destructive">
               <AlertCircle aria-hidden="true" />
@@ -400,14 +379,14 @@ export function AllocationExplorer({
         </CardContent>
       </Card>
 
-      <Card className="gap-3 overflow-hidden py-4 shadow-none">
-        <CardHeader className="px-4">
+      <Card className="overflow-hidden shadow-none" density="flush">
+        <CardHeader className="border-b">
           <div className="flex flex-wrap items-start justify-between gap-2">
-            <div>
+            <div className="space-y-1">
               <CardTitle className="font-display text-base font-semibold tracking-[-0.015em]">
                 {tableTitle}
               </CardTitle>
-              <CardDescription className="mt-1">{tableDescription}</CardDescription>
+              <CardDescription>{tableDescription}</CardDescription>
             </div>
             <Badge className="tabular-nums" variant="outline">
               {formatAngka(items.length)} baris
@@ -415,25 +394,27 @@ export function AllocationExplorer({
           </div>
         </CardHeader>
 
-        <CardContent className="px-0">
+        <CardContent>
           {items.length === 0 ? (
-            <div className="mx-4 flex flex-wrap items-center justify-between gap-3 rounded-lg border bg-muted/35 p-4 text-xs text-muted-foreground">
-              <span>{emptyMessage}</span>
-              {emptyAction}
+            <div className="p-4 sm:p-5">
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border bg-muted/35 p-4 text-xs text-muted-foreground">
+                <span>{emptyMessage}</span>
+                {emptyAction}
+              </div>
             </div>
           ) : (
             <>
               <Table className="text-xs">
                 <TableHeader>
                   <TableRow>
-                    <TableHead className="w-14 pl-4">Urutan</TableHead>
+                    <TableHead className="w-14 pl-4 sm:pl-5">Urutan</TableHead>
                     <TableHead>Pemasok</TableHead>
                     <TableHead>Penerima</TableHead>
                     <TableHead className="text-right">Volume (ton)</TableHead>
                     <TableHead className="text-right">Jarak Garis Lurus</TableHead>
                     <TableHead className="text-right">% Kebutuhan</TableHead>
                     <TableHead>Koneksi &amp; Alasan</TableHead>
-                    <TableHead className="w-12 pr-4 text-right">Detail</TableHead>
+                    <TableHead className="w-12 pr-4 text-right sm:pr-5">Detail</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -462,7 +443,7 @@ export function AllocationExplorer({
                         }}
                         tabIndex={0}
                       >
-                        <TableCell className="pl-4 font-semibold tabular-nums">
+                        <TableCell className="pl-4 font-semibold tabular-nums sm:pl-5">
                           #{item.urutan}
                         </TableCell>
                         <TableCell className="max-w-[200px] whitespace-normal">
@@ -526,7 +507,7 @@ export function AllocationExplorer({
                             ) : null}
                           </div>
                         </TableCell>
-                        <TableCell className="pr-4 text-right text-muted-foreground">
+                        <TableCell className="pr-4 text-right text-muted-foreground sm:pr-5">
                           <ChevronRight aria-hidden="true" className="ml-auto size-4" />
                         </TableCell>
                       </TableRow>
@@ -536,6 +517,7 @@ export function AllocationExplorer({
               </Table>
               <TablePager
                 {...tablePager}
+                className="border-t px-4 py-3 sm:px-5"
                 onPageChange={tablePager.setPage}
               />
             </>
@@ -543,133 +525,14 @@ export function AllocationExplorer({
         </CardContent>
       </Card>
 
-      <Sheet
-        onOpenChange={(open) => {
-          if (!open) setSelectedUrutan(null)
-        }}
-        open={Boolean(selectedItem)}
-      >
-        <SheetContent className="flex flex-col overflow-y-auto sm:max-w-md" side="right">
-          {selectedItem ? (
-            <>
-              <SheetHeader className="border-b pb-4">
-                <div className="flex flex-wrap items-center gap-2 pr-6">
-                  <Badge className="tabular-nums" variant="secondary">
-                    Alur #{selectedItem.urutan}
-                  </Badge>
-                  <Badge variant={selectedItem.satu_pulau ? "secondary" : "outline"}>
-                    {selectedItem.satu_pulau ? "Satu pulau" : "Lintas pulau"}
-                  </Badge>
-                </div>
-                <SheetTitle className="mt-1 flex min-w-0 flex-wrap items-center gap-1.5 font-display text-lg font-semibold">
-                  <span className="min-w-0 [overflow-wrap:anywhere]">{selectedItem.dari}</span>
-                  <ArrowRight aria-hidden="true" className="size-4 shrink-0 text-primary" />
-                  <span className="min-w-0 [overflow-wrap:anywhere]">{selectedItem.ke}</span>
-                </SheetTitle>
-                <SheetDescription>
-                  Rekomendasi potensial berbasis data tahunan {tahun}, bukan rencana logistik.
-                </SheetDescription>
-              </SheetHeader>
-
-              <div className="flex-1 space-y-4 px-4 py-2">
-                <div className="grid grid-cols-1 gap-2.5 text-xs sm:grid-cols-2">
-                  <div className="min-w-0 rounded-lg border border-status-surplus/30 bg-status-surplus/8 p-3">
-                    <div className="text-[11px] font-medium text-status-surplus-fg">Pemasok</div>
-                    <div className="mt-1 min-w-0 text-sm font-semibold text-foreground [overflow-wrap:anywhere]">
-                      {selectedItem.dari}
-                    </div>
-                    <div className="mt-0.5 min-w-0 text-[11px] text-muted-foreground [overflow-wrap:anywhere]">
-                      BPS <span className="font-mono">{selectedItem.dari_kode}</span>
-                      {senderProvince ? ` · ${senderProvince.pulau}` : ""}
-                    </div>
-                  </div>
-
-                  <div className="min-w-0 rounded-lg border border-status-defisit/30 bg-status-defisit/8 p-3">
-                    <div className="text-[11px] font-medium text-status-defisit-fg">Penerima</div>
-                    <div className="mt-1 min-w-0 text-sm font-semibold text-foreground [overflow-wrap:anywhere]">
-                      {selectedItem.ke}
-                    </div>
-                    <div className="mt-0.5 min-w-0 text-[11px] text-muted-foreground [overflow-wrap:anywhere]">
-                      BPS <span className="font-mono">{selectedItem.ke_kode}</span>
-                      {receiverProvince ? ` · ${receiverProvince.pulau}` : ""}
-                    </div>
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-                  <div className="rounded-lg border bg-muted/35 p-3">
-                    <div className="text-xs text-muted-foreground">Volume Alokasi</div>
-                    <div className="mt-1 text-lg font-semibold text-foreground tabular-nums">
-                      {formatTon(selectedItem.ton, 2)}
-                    </div>
-                  </div>
-
-                  <div className="rounded-lg border bg-muted/35 p-3">
-                    <div className="flex items-center gap-1 text-xs text-muted-foreground">
-                      <Ruler aria-hidden="true" className="size-3.5 text-primary" />
-                      Jarak Garis Lurus
-                    </div>
-                    <div className="mt-1 text-lg font-semibold text-foreground tabular-nums">
-                      {formatKm(selectedItem.jarak_km, 1)}
-                    </div>
-                  </div>
-
-                  <div className="rounded-lg border bg-muted/35 p-3 sm:col-span-2">
-                    <div className="flex items-center justify-between gap-2 text-xs">
-                      <span className="text-muted-foreground">Kontribusi Kebutuhan Penerima</span>
-                      <span className="font-semibold text-foreground tabular-nums">
-                        {selectedItem.persen_kebutuhan_penerima !== null &&
-                        selectedItem.persen_kebutuhan_penerima !== undefined
-                          ? formatPersen(selectedItem.persen_kebutuhan_penerima, 2)
-                          : "—"}
-                      </span>
-                    </div>
-                    <div className="mt-1.5 flex items-center justify-between gap-2 text-xs">
-                      <span className="text-muted-foreground">Klasifikasi Koneksi</span>
-                      <span className="inline-flex items-center gap-1 font-medium text-foreground">
-                        <Compass aria-hidden="true" className="size-3.5 text-primary" />
-                        {selectedItem.satu_pulau ? "Satu pulau" : "Lintas pulau"}
-                      </span>
-                    </div>
-                  </div>
-                </div>
-
-                {selectedItem.explanation?.trim() ? (
-                  <div className="space-y-1.5 rounded-lg border bg-muted/25 p-3.5">
-                    <div className="text-xs font-semibold text-foreground">Penjelasan Alokasi</div>
-                    <p className="text-xs leading-relaxed text-muted-foreground [overflow-wrap:anywhere]">
-                      {selectedItem.explanation}
-                    </p>
-                  </div>
-                ) : null}
-              </div>
-
-              <SheetFooter className="border-t pt-4">
-                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                  <Button asChild className="min-w-0" size="sm" variant="outline">
-                    <Link
-                      title={`Analisis ${selectedItem.dari}`}
-                      to={`/analisis/${selectedItem.dari_kode}${tahunSuffix}`}
-                    >
-                      <span className="min-w-0 truncate">Analisis {selectedItem.dari}</span>
-                      <ExternalLink aria-hidden="true" className="size-3.5 shrink-0" />
-                    </Link>
-                  </Button>
-                  <Button asChild className="min-w-0" size="sm" variant="default">
-                    <Link
-                      title={`Analisis ${selectedItem.ke}`}
-                      to={`/analisis/${selectedItem.ke_kode}${tahunSuffix}`}
-                    >
-                      <span className="min-w-0 truncate">Analisis {selectedItem.ke}</span>
-                      <ExternalLink aria-hidden="true" className="size-3.5 shrink-0" />
-                    </Link>
-                  </Button>
-                </div>
-              </SheetFooter>
-            </>
-          ) : null}
-        </SheetContent>
-      </Sheet>
+      <FlowDetailSheet
+        description="Rekomendasi potensial berbasis data tahunan {tahun}, bukan rencana logistik."
+        flow={selectedItem ?? null}
+        onClose={() => setSelectedUrutan(null)}
+        provincesByCode={provincesByCode}
+        tahun={tahun}
+        tahunParam={tahunParam}
+      />
     </div>
   )
 }

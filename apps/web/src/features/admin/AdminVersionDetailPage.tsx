@@ -398,7 +398,7 @@ export function AdminVersionDetailPage() {
   if (detailQuery.error || !detailQuery.data || !version) {
     return (
       <div className="space-y-4">
-        <Button asChild className="-ml-2" size="sm" variant="ghost">
+        <Button asChild size="sm" variant="outline">
           <Link to="/admin/versi">
             <ArrowLeft aria-hidden="true" className="size-4" />
             Kembali ke Daftar Versi
@@ -430,8 +430,8 @@ export function AdminVersionDetailPage() {
 
   return (
     <div className="space-y-6">
-      <div className="space-y-2">
-        <Button asChild className="-ml-2" size="sm" variant="ghost">
+      <header className="space-y-3">
+        <Button asChild size="sm" variant="outline">
           <Link to="/admin/versi">
             <ArrowLeft aria-hidden="true" className="size-4" />
             Kembali ke Daftar Versi
@@ -440,8 +440,8 @@ export function AdminVersionDetailPage() {
 
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="min-w-0 space-y-2 [overflow-wrap:anywhere]">
-            <div className="flex flex-wrap items-center gap-2.5">
-              <h1 className="font-display text-[1.625rem] font-bold leading-tight tracking-[-0.02em] sm:text-[1.75rem]">
+            <div className="flex flex-wrap items-center gap-3">
+              <h1 className="font-display text-2xl leading-[1.2] font-bold tracking-[-0.02em] sm:text-[1.75rem]">
                 Detail Versi {version.tahun} (v{version.version_no})
               </h1>
               <Badge className={statusMeta.badgeClass} variant="outline">
@@ -474,16 +474,16 @@ export function AdminVersionDetailPage() {
             </div>
           </div>
         </div>
-      </div>
+      </header>
 
-      <Card className="gap-3 py-4 shadow-none">
-        <CardHeader className="px-5 pb-0">
+      <Card className="gap-3 shadow-none" density="compact">
+        <CardHeader className="border-b">
           <CardTitle className="font-display text-base font-semibold tracking-[-0.015em]">
             Aksi Siklus Versi ({statusMeta.label})
           </CardTitle>
           <CardDescription>{statusMeta.description}</CardDescription>
         </CardHeader>
-        <CardContent className="flex flex-wrap items-center gap-2 px-5">
+        <CardContent className="flex flex-wrap items-center gap-2">
           {isDraft ? (
             <>
               <Button
@@ -604,7 +604,7 @@ export function AdminVersionDetailPage() {
         </div>
       </div>
 
-      <Tabs defaultValue="provinces">
+      <Tabs className="gap-4" defaultValue="provinces">
         <TabsList className="flex-wrap">
           <TabsTrigger className="tabular-nums" value="provinces">
             Data Provinsi ({formatAngka(provincesQuery.data?.items.length ?? 0)})
@@ -620,7 +620,7 @@ export function AdminVersionDetailPage() {
           </TabsTrigger>
         </TabsList>
 
-        <TabsContent className="mt-4 space-y-4" value="provinces">
+        <TabsContent className="space-y-4" value="provinces">
           {!isDraft ? (
             <Alert>
               <AlertTriangle aria-hidden="true" className="text-status-balanced-fg" />
@@ -675,11 +675,11 @@ export function AdminVersionDetailPage() {
               Tidak ada provinsi yang cocok dengan filter pencarian.
             </div>
           ) : (
-            <div className="overflow-x-auto rounded-xl border bg-card">
+            <div className="isolate z-0 overflow-x-auto rounded-xl border bg-card">
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Kode</TableHead>
+                    <TableHead className="pl-4">Kode</TableHead>
                     <TableHead>Provinsi</TableHead>
                     <TableHead className="text-right">Penduduk</TableHead>
                     <TableHead className="text-right">Konsumsi</TableHead>
@@ -688,8 +688,8 @@ export function AdminVersionDetailPage() {
                     <TableHead className="text-right">Kebutuhan</TableHead>
                     <TableHead className="text-right">Neraca Beras</TableHead>
                     <TableHead className="text-right">Rasio</TableHead>
-                    <TableHead>Status</TableHead>
-                    {isDraft ? <TableHead className="text-right">Aksi</TableHead> : null}
+                    <TableHead className={isDraft ? undefined : "pr-4"}>Status</TableHead>
+                    {isDraft ? <TableHead className="pr-4 text-right">Aksi</TableHead> : null}
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -697,7 +697,7 @@ export function AdminVersionDetailPage() {
                     const st = tampilanStatus(row.status)
                     return (
                       <TableRow key={row.kode_bps}>
-                        <TableCell className="font-mono text-xs">{row.kode_bps}</TableCell>
+                        <TableCell className="pl-4 font-mono text-xs">{row.kode_bps}</TableCell>
                         <TableCell>
                           <div className="flex max-w-[220px] items-center gap-2">
                             <span className="truncate font-medium" title={row.provinsi}>
@@ -734,20 +734,20 @@ export function AdminVersionDetailPage() {
                         <TableCell className="text-right tabular-nums">
                           {formatAngka(row.rasio_swasembada, 3)}
                         </TableCell>
-                        <TableCell>
+                        <TableCell className={isDraft ? undefined : "pr-4"}>
                           <Badge className={st.kelas} variant="outline">
                             {st.label}
                           </Badge>
                         </TableCell>
                         {isDraft ? (
-                          <TableCell className="text-right">
+                          <TableCell className="pr-4 text-right">
                             <Button
                               onClick={() => openEditDialog(row)}
-                              size="xs"
+                              size="sm"
                               type="button"
                               variant="outline"
                             >
-                              <Pencil aria-hidden="true" className="size-3" />
+                              <Pencil aria-hidden="true" className="size-3.5" />
                               Edit
                             </Button>
                           </TableCell>
@@ -761,7 +761,7 @@ export function AdminVersionDetailPage() {
           )}
         </TabsContent>
 
-        <TabsContent className="mt-4" value="recommendations">
+        <TabsContent value="recommendations">
           {recommendationsQuery.isLoading ? (
             <Skeleton className="h-64 w-full" />
           ) : recommendationsQuery.error ? (
@@ -788,23 +788,25 @@ export function AdminVersionDetailPage() {
               Tidak ada rekomendasi distribusi pada versi ini.
             </div>
           ) : (
-            <div className="overflow-x-auto rounded-xl border bg-card">
+            <div className="isolate z-0 overflow-x-auto rounded-xl border bg-card">
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>#</TableHead>
+                    <TableHead className="pl-4">#</TableHead>
                     <TableHead>Dari (Surplus)</TableHead>
                     <TableHead>Ke (Defisit)</TableHead>
                     <TableHead className="text-right">Alokasi</TableHead>
                     <TableHead className="text-right">Jarak Garis Lurus</TableHead>
                     <TableHead className="text-right">Tutup Defisit</TableHead>
-                    <TableHead>Penjelasan</TableHead>
+                    <TableHead className="pr-4">Penjelasan</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {recommendations.map((rec) => (
                     <TableRow key={`${rec.urutan}-${rec.dari_kode}-${rec.ke_kode}`}>
-                      <TableCell className="font-mono text-xs tabular-nums">{rec.urutan}</TableCell>
+                      <TableCell className="pl-4 font-mono text-xs tabular-nums">
+                        {rec.urutan}
+                      </TableCell>
                       <TableCell className="font-medium">
                         <div
                           className="max-w-[200px] whitespace-normal line-clamp-2 [overflow-wrap:anywhere]"
@@ -830,7 +832,7 @@ export function AdminVersionDetailPage() {
                       <TableCell className="text-right tabular-nums">
                         {formatPersen(rec.persen_kebutuhan_penerima, 1)}
                       </TableCell>
-                      <TableCell className="min-w-0 max-w-md whitespace-normal text-xs text-muted-foreground [overflow-wrap:anywhere]">
+                      <TableCell className="min-w-0 max-w-md pr-4 whitespace-normal text-xs text-muted-foreground [overflow-wrap:anywhere]">
                         <div className="min-w-0 max-w-md whitespace-normal [overflow-wrap:anywhere]">
                           {rec.explanation}
                         </div>
@@ -843,7 +845,7 @@ export function AdminVersionDetailPage() {
           )}
         </TabsContent>
 
-        <TabsContent className="mt-4 space-y-4" value="validation">
+        <TabsContent className="space-y-4" value="validation">
           <div className="divide-y rounded-xl border bg-card">
             {validasi.aturan.map((rule) => {
               const formatted = formatValidationDetail(rule)
@@ -860,7 +862,7 @@ export function AdminVersionDetailPage() {
                     {formatted.summary}
                   </p>
                   {formatted.rows.length > 0 ? (
-                    <dl className="grid gap-1.5 rounded-lg bg-muted/40 p-2.5 text-xs sm:grid-cols-2">
+                    <dl className="grid gap-1.5 rounded-lg bg-muted/40 p-3 text-xs sm:grid-cols-2">
                       {formatted.rows.map((item) => (
                         <div key={item.label} className="flex min-w-0 justify-between gap-2">
                           <dt className="min-w-0 text-muted-foreground [overflow-wrap:anywhere]">
@@ -884,8 +886,8 @@ export function AdminVersionDetailPage() {
             })}
           </div>
 
-          <Card className="gap-0 overflow-hidden py-0 shadow-none">
-            <CardHeader className="border-b px-5 py-4">
+          <Card className="overflow-hidden shadow-none" density="flush">
+            <CardHeader className="border-b">
               <CardTitle className="font-display text-base font-semibold tracking-[-0.015em]">
                 Berkas Sumber Tersimpan
               </CardTitle>
@@ -893,7 +895,7 @@ export function AdminVersionDetailPage() {
                 Referensi berkas mentah yang digunakan saat versi ini dibuat.
               </CardDescription>
             </CardHeader>
-            <CardContent className="p-0">
+            <CardContent>
               {sourceList.length === 0 ? (
                 <p className="px-5 py-6 text-sm text-muted-foreground">
                   Tidak ada metadata berkas mentah tercatat.
@@ -919,7 +921,7 @@ export function AdminVersionDetailPage() {
           </Card>
         </TabsContent>
 
-        <TabsContent className="mt-4" value="history">
+        <TabsContent value="history">
           {edits.length === 0 ? (
             <div className="flex flex-col items-center gap-2 rounded-xl border bg-card py-10 text-center">
               <History aria-hidden="true" className="size-7 text-muted-foreground" />
@@ -929,18 +931,18 @@ export function AdminVersionDetailPage() {
               </p>
             </div>
           ) : (
-            <div className="overflow-hidden rounded-xl border bg-card">
+            <div className="isolate z-0 overflow-hidden rounded-xl border bg-card">
               <div className="overflow-x-auto">
                 <Table>
                   <TableHeader>
                     <TableRow>
-                      <TableHead>Waktu</TableHead>
+                      <TableHead className="pl-4 sm:pl-5">Waktu</TableHead>
                       <TableHead>Provinsi</TableHead>
                       <TableHead>Kolom</TableHead>
                       <TableHead className="text-right">Nilai Lama</TableHead>
                       <TableHead className="text-right">Nilai Baru</TableHead>
                       <TableHead>Alasan</TableHead>
-                      <TableHead>Admin</TableHead>
+                      <TableHead className="pr-4 sm:pr-5">Admin</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -956,7 +958,7 @@ export function AdminVersionDetailPage() {
                         "Admin"
                       return (
                         <TableRow key={String(edit.id ?? `${edit.kode_bps}-${edit.field}-${idx}`)}>
-                          <TableCell className="whitespace-nowrap text-xs text-muted-foreground tabular-nums">
+                          <TableCell className="pl-4 whitespace-nowrap text-xs text-muted-foreground tabular-nums sm:pl-5">
                             {formatTanggalWaktuId(edit.edited_at ?? edit.created_at)}
                           </TableCell>
                           <TableCell className="font-medium" title={provLabel}>
@@ -974,7 +976,7 @@ export function AdminVersionDetailPage() {
                               {edit.reason}
                             </div>
                           </TableCell>
-                          <TableCell className="text-xs text-muted-foreground" title={adminLabel}>
+                          <TableCell className="pr-4 text-xs text-muted-foreground sm:pr-5" title={adminLabel}>
                             <div className="max-w-[200px] truncate">{adminLabel}</div>
                           </TableCell>
                         </TableRow>
@@ -1092,8 +1094,8 @@ export function AdminVersionDetailPage() {
             </div>
 
             {editingRow ? (
-              <div className="rounded-xl border bg-muted/30 p-3.5">
-                <p className="mb-2 text-xs font-medium text-muted-foreground">
+              <div className="space-y-2 rounded-xl bg-muted/30 p-4">
+                <p className="text-xs font-medium text-muted-foreground">
                   Kolom Turunan Saat Ini (Baca-Saja · Dihitung Ulang oleh Server)
                 </p>
                 <div className="grid grid-cols-1 gap-2 text-xs sm:grid-cols-2">

@@ -118,7 +118,7 @@ function ProvinceCheckboxList({
         <div className="flex items-center gap-1.5">
           {selectedCodes.length > 0 ? (
             <button
-              className="text-xs text-primary underline-offset-2 hover:underline"
+              className="inline-flex min-h-8 items-center rounded-md px-2 text-xs font-medium text-primary underline-offset-2 hover:underline"
               onClick={onClear}
               type="button"
             >
@@ -131,7 +131,7 @@ function ProvinceCheckboxList({
         </div>
       </div>
 
-      <div className="max-h-40 space-y-1 overflow-y-auto rounded-lg border bg-background p-2">
+      <div className="max-h-40 space-y-1 overflow-y-auto rounded-xl bg-muted/25 p-2">
         {isLoading ? (
           <div className="space-y-1.5 p-1">
             {[0, 1, 2, 3].map((idx) => (
@@ -195,14 +195,14 @@ function SimulationComparisonCard({ data }: { data: SimulationResponse }) {
   )
 
   return (
-    <Card className="gap-4 py-4 shadow-none">
-      <CardHeader className="px-4">
+    <Card className="shadow-none" density="compact">
+      <CardHeader>
         <div className="flex flex-wrap items-start justify-between gap-2">
-          <div className="min-w-0">
+          <div className="min-w-0 space-y-1">
             <CardTitle className="font-display text-base font-semibold tracking-[-0.015em]">
               Perbandingan dengan Rekomendasi Resmi
             </CardTitle>
-            <CardDescription className="mt-1">
+            <CardDescription>
               Selisih hasil skenario terhadap rekomendasi resmi tahun {data.tahun} (v
               {data.version.version_no}).
             </CardDescription>
@@ -219,9 +219,9 @@ function SimulationComparisonCard({ data }: { data: SimulationResponse }) {
         </div>
       </CardHeader>
 
-      <CardContent className="space-y-4 px-4">
+      <CardContent className="space-y-4">
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          <div className="min-w-0 rounded-lg border bg-muted/30 p-3">
+          <div className="min-w-0 rounded-xl bg-muted/30 p-3">
             <div className="text-xs text-muted-foreground">Selisih Volume (Delta Ton)</div>
             <div
               className={cn(
@@ -242,21 +242,21 @@ function SimulationComparisonCard({ data }: { data: SimulationResponse }) {
             </div>
           </div>
 
-          <div className="min-w-0 rounded-lg border bg-muted/30 p-3">
+          <div className="min-w-0 rounded-xl bg-muted/30 p-3">
             <div className="text-xs text-muted-foreground">Selisih Ton·Km</div>
             <div className="mt-1 min-w-0 text-base font-bold tabular-nums [overflow-wrap:anywhere]">
               {formatSignedTonKm(delta_ton_km)}
             </div>
           </div>
 
-          <div className="min-w-0 rounded-lg border bg-muted/30 p-3">
+          <div className="min-w-0 rounded-xl bg-muted/30 p-3">
             <div className="text-xs text-muted-foreground">Provinsi Berubah Status</div>
             <div className="mt-1 min-w-0 text-base font-bold tabular-nums [overflow-wrap:anywhere]">
               {formatAngka(status_berubah.length)} provinsi
             </div>
           </div>
 
-          <div className="min-w-0 rounded-lg border bg-muted/30 p-3">
+          <div className="min-w-0 rounded-xl bg-muted/30 p-3">
             <div className="text-xs text-muted-foreground">Defisit Belum Tertutup</div>
             <div
               className={cn(
@@ -272,7 +272,7 @@ function SimulationComparisonCard({ data }: { data: SimulationResponse }) {
         </div>
 
         <div className="grid gap-4 lg:grid-cols-2">
-          <div className="min-w-0 space-y-2 rounded-lg border p-3.5">
+          <div className="min-w-0 space-y-3 rounded-xl bg-muted/25 p-3">
             <div className="flex items-center justify-between gap-2">
               <h3 className="text-xs font-semibold">Perubahan Status Provinsi</h3>
               <Badge className="tabular-nums" variant="secondary">
@@ -313,7 +313,7 @@ function SimulationComparisonCard({ data }: { data: SimulationResponse }) {
             )}
           </div>
 
-          <div className="min-w-0 space-y-2 rounded-lg border p-3.5">
+          <div className="min-w-0 space-y-3 rounded-xl bg-muted/25 p-3">
             <div className="flex items-center justify-between gap-2">
               <h3 className="text-xs font-semibold">Defisit Tidak Tertutup</h3>
               <Badge className="tabular-nums" variant="secondary">
@@ -361,7 +361,7 @@ function SimulationComparisonCard({ data }: { data: SimulationResponse }) {
                 </Table>
                 <TablePager
                   {...unmetPager}
-                  className="flex flex-wrap items-center justify-between gap-2 pt-2 text-xs text-muted-foreground"
+                  className="flex flex-wrap items-center justify-between gap-2 border-t pt-2 text-xs text-muted-foreground"
                   onPageChange={unmetPager.setPage}
                 />
               </div>
@@ -539,24 +539,24 @@ export function SimulationTab() {
   return (
     <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-[400px_1fr]">
       {/* Kolom Kiri: Panel Kontrol Parameter Simulasi */}
-      <aside className="min-w-0 xl:sticky xl:top-20 xl:max-h-[calc(100vh-6rem)] xl:overflow-y-auto">
-        <Card className="gap-4 py-4 shadow-none">
-          <CardHeader className="px-4">
+      <aside className="min-w-0 xl:sticky xl:top-20 xl:max-h-[calc(100svh-6rem)] xl:overflow-y-auto">
+        <Card className="shadow-none" density="compact">
+          <CardHeader>
             <div className="flex flex-wrap items-start justify-between gap-2">
-              <div>
+              <div className="space-y-1">
                 <CardTitle className="flex items-center gap-2 font-display text-base font-semibold tracking-[-0.015em]">
                   <SlidersHorizontal aria-hidden="true" className="size-4 text-primary" />
                   Parameter Simulasi Skenario
                 </CardTitle>
-                <CardDescription className="mt-1 text-xs">
+                <CardDescription className="text-xs">
                   Sesuaikan 8 parameter berikut lalu jalankan simulasi di memori server.
                 </CardDescription>
               </div>
               <Button
-                className="h-7 gap-1 px-2 text-xs"
+                className="gap-1.5 text-xs"
                 disabled={simulationMutation.isPending}
                 onClick={handleResetDefault}
-                size="xs"
+                size="sm"
                 type="button"
                 variant="ghost"
               >
@@ -566,10 +566,10 @@ export function SimulationTab() {
             </div>
           </CardHeader>
 
-          <CardContent className="space-y-4 px-4">
+          <CardContent className="space-y-4">
             {/* 4 Parameter Slider */}
             <div className="space-y-3">
-              <div className="space-y-2.5 rounded-lg border bg-muted/20 p-3">
+              <div className="space-y-2 rounded-xl bg-muted/25 p-3">
                 <div className="flex items-center justify-between gap-2">
                   <Label className="text-xs font-medium" htmlFor="sim-ambang">
                     Ambang swasembada
@@ -602,7 +602,7 @@ export function SimulationTab() {
                 </div>
               </div>
 
-              <div className="space-y-2.5 rounded-lg border bg-muted/20 p-3">
+              <div className="space-y-2 rounded-xl bg-muted/25 p-3">
                 <div className="flex items-center justify-between gap-2">
                   <Label className="text-xs font-medium" htmlFor="sim-surplus">
                     Persentase surplus dilepas
@@ -631,7 +631,7 @@ export function SimulationTab() {
                 </div>
               </div>
 
-              <div className="space-y-2.5 rounded-lg border bg-muted/20 p-3">
+              <div className="space-y-2 rounded-xl bg-muted/25 p-3">
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
                     <Switch
@@ -676,7 +676,7 @@ export function SimulationTab() {
                 </div>
               </div>
 
-              <div className="space-y-2.5 rounded-lg border bg-muted/20 p-3">
+              <div className="space-y-2 rounded-xl bg-muted/25 p-3">
                 <div className="flex items-center justify-between gap-2">
                   <Label className="text-xs font-medium" htmlFor="sim-konsumsi">
                     Perubahan konsumsi nasional
@@ -735,19 +735,19 @@ export function SimulationTab() {
             </div>
 
             {/* Perubahan Produksi Per Provinsi */}
-            <div className="space-y-2.5 border-t pt-3">
+            <div className="space-y-3 border-t pt-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="text-xs font-semibold text-foreground">
                   Perubahan produksi per provinsi
                 </div>
                 <Button
-                  className="h-7 text-xs"
+                  className="text-xs"
                   disabled={
                     allProvincesSorted.length === 0 ||
                     productionRows.length >= allProvincesSorted.length
                   }
                   onClick={addProductionRow}
-                  size="xs"
+                  size="sm"
                   type="button"
                   variant="outline"
                 >
@@ -757,20 +757,20 @@ export function SimulationTab() {
               </div>
 
               {productionRows.length === 0 ? (
-                <div className="rounded-md border border-dashed bg-background/60 px-3 py-2 text-xs text-muted-foreground">
+                <div className="rounded-xl border border-dashed bg-muted/20 px-3 py-2 text-xs text-muted-foreground">
                   Belum ada penyesuaian produksi (−50% hingga +50%). Klik &ldquo;Tambah provinsi&rdquo;.
                 </div>
               ) : (
                 <div className="space-y-2">
                   {productionRows.map((row, idx) => (
                     <div
-                      className="space-y-2 rounded-md border bg-background p-2.5"
+                      className="space-y-2 rounded-xl bg-muted/25 p-3"
                       key={`${row.kode_bps}-${idx}`}
                     >
-                      <div className="flex min-w-0 items-center gap-1.5">
+                      <div className="flex min-w-0 items-center gap-2">
                         <select
                           aria-label={`Pilih provinsi penyesuaian produksi baris ${idx + 1}`}
-                          className="h-7 w-full max-w-full min-w-0 flex-1 rounded-md border bg-background px-2 text-xs text-foreground focus-visible:outline-2 focus-visible:outline-ring"
+                          className="h-8 w-full max-w-full min-w-0 flex-1 rounded-md border bg-background px-2 text-xs text-foreground focus-visible:outline-2 focus-visible:outline-ring"
                           onChange={(e) => updateProductionRow(idx, { kode_bps: e.target.value })}
                           value={row.kode_bps}
                         >
@@ -788,7 +788,7 @@ export function SimulationTab() {
                         <Button
                           aria-label={`Hapus penyesuaian produksi baris ${idx + 1}`}
                           onClick={() => removeProductionRow(idx)}
-                          size="icon-xs"
+                          size="icon-sm"
                           type="button"
                           variant="ghost"
                         >
@@ -796,7 +796,7 @@ export function SimulationTab() {
                         </Button>
                       </div>
 
-                      <div className="flex items-center gap-2.5">
+                      <div className="flex items-center gap-2">
                         <Slider
                           aria-label={`Persentase perubahan produksi baris ${idx + 1}`}
                           max={SIMULATION_LIMITS.produksiMax}
@@ -832,8 +832,8 @@ export function SimulationTab() {
             {/* Mode Algoritma */}
             <div className="flex flex-wrap items-center justify-between gap-2 border-t pt-3">
               <span className="text-xs font-semibold text-foreground">Mode algoritma</span>
-              <div className="flex items-center gap-1.5">
-                <Button aria-pressed="true" size="xs" type="button" variant="default">
+              <div className="flex items-center gap-2">
+                <Button aria-pressed="true" size="sm" type="button" variant="default">
                   Greedy v1
                 </Button>
                 <TooltipProvider>
@@ -844,7 +844,7 @@ export function SimulationTab() {
                           aria-disabled="true"
                           className="pointer-events-none"
                           disabled
-                          size="xs"
+                          size="sm"
                           type="button"
                           variant="outline"
                         >

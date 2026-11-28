@@ -102,7 +102,7 @@ function MetricInfo({ item }: { item?: MetricGlossaryItem }) {
         <TooltipTrigger asChild>
           <button
             aria-label={`Penjelasan ${item.label}`}
-            className="inline-flex size-5 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+            className="relative inline-flex size-6 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground after:absolute after:-inset-2 md:after:hidden"
             type="button"
           >
             <Info aria-hidden="true" className="size-3.5" />
@@ -178,7 +178,7 @@ export function AnalisisDetailView({ kode }: { kode: string }) {
 
   if (detailQuery.isLoading) {
     return (
-      <div className="mx-auto w-full max-w-7xl space-y-5 px-4 py-6 sm:px-6">
+      <div className="mx-auto w-full max-w-7xl space-y-6 px-4 py-6 sm:px-6">
         <Skeleton className="h-8 w-56" />
         <Skeleton className="h-44 w-full rounded-xl" />
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -327,8 +327,8 @@ export function AnalisisDetailView({ kode }: { kode: string }) {
       </div>
 
       {/* Kartu Ringkasan Provinsi + Pengukur Rasio Swasembada FAO */}
-      <Card className="shadow-none">
-        <CardHeader>
+      <Card className="gap-4 py-5 shadow-none">
+        <CardHeader className="border-b pb-4">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
             <div className="min-w-0 flex-1">
               <h1 className="font-display text-2xl font-bold tracking-[-0.02em] [overflow-wrap:anywhere] sm:text-3xl">
@@ -377,7 +377,7 @@ export function AnalisisDetailView({ kode }: { kode: string }) {
           </div>
         </CardHeader>
 
-        <CardContent className="space-y-3 border-t pt-4">
+        <CardContent className="space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
             <span className="font-medium">
               Rasio Swasembada:{" "}
@@ -422,8 +422,8 @@ export function AnalisisDetailView({ kode }: { kode: string }) {
 
       {/* 4 Kartu KPI Provinsi */}
       <section aria-label="Indikator utama provinsi" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <Card className="min-w-0 gap-1.5 py-4 shadow-none">
-          <CardHeader className="min-w-0 px-4">
+        <Card className="min-w-0 gap-2 shadow-none" density="compact">
+          <CardHeader className="min-w-0">
             <CardDescription className="flex items-center justify-between gap-1 text-xs font-medium">
               <span className="inline-flex items-center gap-1.5">
                 <Sprout aria-hidden="true" className="size-3.5 shrink-0 text-primary" />
@@ -435,13 +435,13 @@ export function AnalisisDetailView({ kode }: { kode: string }) {
               {formatTon(detail.produksi_beras_ton)}
             </CardTitle>
           </CardHeader>
-          <CardContent className="px-4 text-xs text-muted-foreground [overflow-wrap:anywhere] tabular-nums">
+          <CardContent className="text-xs text-muted-foreground [overflow-wrap:anywhere] tabular-nums">
             Padi GKG: {formatTon(detail.produksi_padi_ton_gkg)}
           </CardContent>
         </Card>
 
-        <Card className="min-w-0 gap-1.5 py-4 shadow-none">
-          <CardHeader className="min-w-0 px-4">
+        <Card className="min-w-0 gap-2 shadow-none" density="compact">
+          <CardHeader className="min-w-0">
             <CardDescription className="flex items-center justify-between gap-1 text-xs font-medium">
               <span className="inline-flex items-center gap-1.5">
                 <Calculator aria-hidden="true" className="size-3.5 shrink-0 text-primary" />
@@ -453,13 +453,13 @@ export function AnalisisDetailView({ kode }: { kode: string }) {
               {formatTon(detail.kebutuhan_beras_ton)}
             </CardTitle>
           </CardHeader>
-          <CardContent className="px-4 text-xs text-muted-foreground [overflow-wrap:anywhere] tabular-nums">
+          <CardContent className="text-xs text-muted-foreground [overflow-wrap:anywhere] tabular-nums">
             Presisi: {formatTon(detail.kebutuhan_beras_ton, 2)}
           </CardContent>
         </Card>
 
-        <Card className="min-w-0 gap-1.5 py-4 shadow-none">
-          <CardHeader className="min-w-0 px-4">
+        <Card className="min-w-0 gap-2 shadow-none" density="compact">
+          <CardHeader className="min-w-0">
             <CardDescription className="flex items-center justify-between gap-1 text-xs font-medium">
               <span className="inline-flex items-center gap-1.5">
                 <Users aria-hidden="true" className="size-3.5 shrink-0 text-primary" />
@@ -471,13 +471,13 @@ export function AnalisisDetailView({ kode }: { kode: string }) {
               {formatJiwa(detail.penduduk_jiwa)}
             </CardTitle>
           </CardHeader>
-          <CardContent className="px-4 text-xs text-muted-foreground [overflow-wrap:anywhere] tabular-nums">
+          <CardContent className="text-xs text-muted-foreground [overflow-wrap:anywhere] tabular-nums">
             {formatAngka(detail.konsumsi_kg_kapita_tahun, 1)} kg/kapita/tahun
           </CardContent>
         </Card>
 
-        <Card className="min-w-0 gap-1.5 py-4 shadow-none">
-          <CardHeader className="min-w-0 px-4">
+        <Card className="min-w-0 gap-2 shadow-none" density="compact">
+          <CardHeader className="min-w-0">
             <CardDescription className="flex items-center justify-between gap-1 text-xs font-medium">
               <span className="inline-flex items-center gap-1.5">
                 <Scale aria-hidden="true" className="size-3.5 shrink-0 text-primary" />
@@ -497,7 +497,7 @@ export function AnalisisDetailView({ kode }: { kode: string }) {
               {formatTon(detail.rice_balance_ton)}
             </CardTitle>
           </CardHeader>
-          <CardContent className="px-4 text-xs text-muted-foreground [overflow-wrap:anywhere] tabular-nums">
+          <CardContent className="text-xs text-muted-foreground [overflow-wrap:anywhere] tabular-nums">
             Presisi: {balanceSign}
             {formatTon(detail.rice_balance_ton, 2)}
           </CardContent>
@@ -506,8 +506,8 @@ export function AnalisisDetailView({ kode }: { kode: string }) {
 
       {/* Grid Utama: Kartu Pembuktian Rumus Terisi (2 kolom) + Peta Mini Lokasi (1 kolom) */}
       <div className="grid gap-4 lg:grid-cols-3">
-        <Card className="min-w-0 shadow-none lg:col-span-2">
-          <CardHeader className="pb-3">
+        <Card className="min-w-0 gap-4 py-5 shadow-none lg:col-span-2">
+          <CardHeader>
             <CardTitle className="flex items-center gap-2 font-display text-base font-bold">
               <Calculator aria-hidden="true" className="size-4 shrink-0 text-primary" />
               Kartu Pembuktian Rumus Terisi
@@ -529,7 +529,7 @@ export function AnalisisDetailView({ kode }: { kode: string }) {
                   Dᵢ = (Pᵢ &times; Cᵢ) / 1.000
                 </span>
               </div>
-              <div className="overflow-x-auto rounded-lg bg-muted/50 px-3.5 py-2.5 font-mono text-xs leading-relaxed text-foreground [overflow-wrap:anywhere]">
+              <div className="overflow-x-auto rounded-lg bg-muted/50 px-3 py-2 font-mono text-xs leading-relaxed text-foreground [overflow-wrap:anywhere]">
                 {kebutuhanStep?.rumus ??
                   `${formatAngka(detail.penduduk_jiwa)} × ${formatAngka(detail.konsumsi_kg_kapita_tahun, 1)} kg / 1.000`}
               </div>
@@ -559,7 +559,7 @@ export function AnalisisDetailView({ kode }: { kode: string }) {
                   Bᵢ = Produksi Beras &minus; Estimasi Kebutuhan
                 </span>
               </div>
-              <div className="overflow-x-auto rounded-lg bg-muted/50 px-3.5 py-2.5 font-mono text-xs leading-relaxed text-foreground [overflow-wrap:anywhere]">
+              <div className="overflow-x-auto rounded-lg bg-muted/50 px-3 py-2 font-mono text-xs leading-relaxed text-foreground [overflow-wrap:anywhere]">
                 {balanceStep?.rumus ??
                   `${formatAngka(detail.produksi_beras_ton, 2)} − ${formatAngka(detail.kebutuhan_beras_ton, 2)}`}
               </div>
@@ -590,7 +590,7 @@ export function AnalisisDetailView({ kode }: { kode: string }) {
                   {statusInfo.label}
                 </Badge>
               </div>
-              <div className="overflow-x-auto rounded-lg bg-muted/50 px-3.5 py-2.5 font-mono text-xs leading-relaxed text-foreground [overflow-wrap:anywhere]">
+              <div className="overflow-x-auto rounded-lg bg-muted/50 px-3 py-2 font-mono text-xs leading-relaxed text-foreground [overflow-wrap:anywhere]">
                 {klasifikasiStep?.rumus ??
                   `Rasio = ${formatAngka(detail.rasio_swasembada, 4)} (${formatPersen(rasioPersen, 1)}) → ${statusInfo.label}`}
               </div>
@@ -600,8 +600,8 @@ export function AnalisisDetailView({ kode }: { kode: string }) {
         </Card>
 
         {/* Peta Mini Lokasi Provinsi */}
-        <Card className="flex min-w-0 flex-col shadow-none">
-          <CardHeader className="pb-2">
+        <Card className="flex min-w-0 flex-col gap-4 py-5 shadow-none">
+          <CardHeader>
             <CardTitle className="font-display text-base font-bold">Lokasi Provinsi</CardTitle>
             <CardDescription className="[overflow-wrap:anywhere]">
               Sorotan wilayah {detail.provinsi}. Klik provinsi lain untuk berpindah detail.
@@ -655,10 +655,10 @@ export function AnalisisDetailView({ kode }: { kode: string }) {
       </div>
 
       {/* Distribusi Terkait */}
-      <Card className="shadow-none">
-        <CardHeader>
+      <Card className="overflow-hidden shadow-none" density="flush">
+        <CardHeader className="border-b">
           <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-            <div className="min-w-0">
+            <div className="min-w-0 space-y-1">
               <CardTitle className="font-display text-base font-bold">
                 {detail.status === "surplus"
                   ? "Rekomendasi Penerima dari Provinsi Ini"
@@ -666,7 +666,7 @@ export function AnalisisDetailView({ kode }: { kode: string }) {
                     ? "Rekomendasi Pemasok untuk Provinsi Ini"
                     : "Keterlibatan Pencocokan Distribusi"}
               </CardTitle>
-              <CardDescription className="mt-1">
+              <CardDescription>
                 Berdasarkan algoritma pencocokan surplus ke defisit terdekat (jarak garis lurus
                 antar pusat provinsi, bersifat potensial).
               </CardDescription>
@@ -681,13 +681,17 @@ export function AnalisisDetailView({ kode }: { kode: string }) {
         </CardHeader>
         <CardContent>
           {detail.catatan || detail.status === "balanced" ? (
-            <div className="rounded-xl bg-muted/45 p-4 text-sm text-muted-foreground [overflow-wrap:anywhere]">
-              {detail.catatan ??
-                "Provinsi kategori seimbang (rasio 0,90–1,00) tidak ikut pencocokan distribusi."}
+            <div className="p-5">
+              <div className="rounded-xl bg-muted/45 p-4 text-sm text-muted-foreground [overflow-wrap:anywhere]">
+                {detail.catatan ??
+                  "Provinsi kategori seimbang (rasio 0,90–1,00) tidak ikut pencocokan distribusi."}
+              </div>
             </div>
           ) : detail.rekomendasi_terkait.length === 0 ? (
-            <div className="rounded-xl bg-muted/45 p-4 text-sm text-muted-foreground">
-              Tidak ada alokasi distribusi untuk provinsi ini pada versi dataset ini.
+            <div className="p-5">
+              <div className="rounded-xl bg-muted/45 p-4 text-sm text-muted-foreground">
+                Tidak ada alokasi distribusi untuk provinsi ini pada versi dataset ini.
+              </div>
             </div>
           ) : (
             <>
@@ -695,14 +699,14 @@ export function AnalisisDetailView({ kode }: { kode: string }) {
                 <Table>
                   <TableHeader>
                     <TableRow>
-                      <TableHead>#</TableHead>
+                      <TableHead className="pl-5">#</TableHead>
                       <TableHead>
                         {detail.status === "surplus" ? "Tujuan (Defisit)" : "Pemasok (Surplus)"}
                       </TableHead>
                       <TableHead className="text-right">Alokasi</TableHead>
                       <TableHead className="text-right">Jarak Garis Lurus</TableHead>
                       <TableHead className="text-right">% Kebutuhan Penerima</TableHead>
-                      <TableHead>Koneksi</TableHead>
+                      <TableHead className="pr-5">Koneksi</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -711,7 +715,7 @@ export function AnalisisDetailView({ kode }: { kode: string }) {
                       const targetName = detail.status === "surplus" ? rec.ke : rec.dari
                       return (
                         <TableRow key={`${rec.urutan}-${recPager.offset + idx}`}>
-                          <TableCell className="text-xs text-muted-foreground tabular-nums">
+                          <TableCell className="pl-5 text-xs text-muted-foreground tabular-nums">
                             {rec.urutan}
                           </TableCell>
                           <TableCell>
@@ -737,7 +741,7 @@ export function AnalisisDetailView({ kode }: { kode: string }) {
                           <TableCell className="text-right text-xs tabular-nums">
                             {formatPersen(rec.persen_kebutuhan_penerima, 1)}
                           </TableCell>
-                          <TableCell>
+                          <TableCell className="pr-5">
                             <Badge variant={rec.satu_pulau ? "secondary" : "outline"}>
                               {rec.satu_pulau ? "Satu pulau" : "Lintas pulau"}
                             </Badge>
@@ -750,7 +754,7 @@ export function AnalisisDetailView({ kode }: { kode: string }) {
               </div>
               <TablePager
                 {...recPager}
-                className="flex flex-wrap items-center justify-between gap-2 pt-3 text-xs text-muted-foreground"
+                className="flex flex-wrap items-center justify-between gap-2 border-t px-5 py-3 text-xs text-muted-foreground"
                 onPageChange={recPager.setPage}
               />
             </>
@@ -760,7 +764,7 @@ export function AnalisisDetailView({ kode }: { kode: string }) {
 
       {/* Perbandingan Historis — hanya dirender bila >= 2 tahun dipublikasikan */}
       {detail.riwayat.length >= 2 ? (
-        <Card className="shadow-none">
+        <Card className="gap-4 py-5 shadow-none">
           <CardHeader>
             <CardTitle className="font-display text-base font-bold">
               Perbandingan Historis

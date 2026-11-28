@@ -1,7 +1,7 @@
 ---
 scope: kamus-kosakata
 canonical-for: ["teks antarmuka", "navigasi & rute UI", "label status", "parameter URL", "header CSV", "larangan kata"]
-sources: ["GLOSSARY.md", "apps/web/src/components/layout/LandingLayout.tsx", "apps/web/src/components/layout/AppShellLayout.tsx", "apps/web/src/components/layout/AdminLayout.tsx", "apps/web/src/router.tsx", "apps/web/src/lib/api.ts", "apps/web/src/lib/status.ts", "apps/web/src/lib/format.ts", "apps/api/app/services/exports.py", "apps/api/app/core/errors.py"]
+sources: ["GLOSSARY.md", "apps/web/src/components/layout/LandingLayout.tsx", "apps/web/src/components/layout/AppShellLayout.tsx", "apps/web/src/components/layout/AdminLayout.tsx", "apps/web/src/components/ui/table-pager.tsx", "apps/web/src/router.tsx", "apps/web/src/lib/api.ts", "apps/web/src/lib/status.ts", "apps/web/src/lib/format.ts", "apps/api/app/services/exports.py", "apps/api/app/core/errors.py"]
 last-verified: 2026-11-29
 ---
 
@@ -135,7 +135,7 @@ Dilarang memakai sinonim bergantian untuk entitas, aksi, atau status yang sama. 
 
 ### 6.1 Pemformat Frontend (`apps/web/src/lib/format.ts`)
 
-Seluruh nilai kosong/invalid menampilkan em-dash `"—"`. Pemisah ribuan `.` dan desimal `,` (`Intl.NumberFormat("id-ID")`):
+Seluruh nilai kosong atau tidak terhingga (`null`, `undefined`, `NaN`, `Infinity`) menampilkan em-dash `"—"`. Paginasi tabel klien (`table-pager.tsx`) memakai label baku `Menampilkan a–b dari N` dengan tombol `Sebelumnya` / `Berikutnya`, dan ringkasan jumlah provinsi mengikuti data aktif. Pemisah ribuan `.` dan desimal `,` (`Intl.NumberFormat("id-ID")`):
 
 - `formatTon(nilai, desimal = 0)` → `"34.690.959 ton"`
 - `formatJiwa(nilai)` → `"5.631.760 jiwa"`

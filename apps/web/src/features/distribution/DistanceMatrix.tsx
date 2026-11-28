@@ -121,8 +121,8 @@ export function DistanceMatrix({
 
   if (defisitList.length === 0 || surplusList.length === 0) {
     return (
-      <Card className="py-4 shadow-none" id="matriks-jarak">
-        <CardHeader className="px-4 sm:px-5">
+      <Card className="shadow-none" density="compact" id="matriks-jarak">
+        <CardHeader>
           <CardTitle className="font-display text-base font-bold">
             Matriks Jarak Garis Lurus &amp; Kandidat Pemasok
           </CardTitle>
@@ -156,15 +156,15 @@ export function DistanceMatrix({
       id="matriks-jarak"
     >
       {/* 1. Selector Defisit + Peringkat Pemasok Terurut Jarak */}
-      <Card className="gap-4 overflow-hidden py-4 shadow-none">
-        <CardHeader className="px-4 sm:px-5">
+      <Card className="overflow-hidden shadow-none" density="flush">
+        <CardHeader className="border-b px-4 sm:px-5">
           <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
-            <div className="min-w-0">
+            <div className="min-w-0 space-y-1">
               <CardTitle className="flex items-center gap-2 font-display text-base font-bold">
                 <ListOrdered aria-hidden="true" className="size-4 shrink-0 text-primary" />
                 Kandidat Pemasok Terurut Jarak Garis Lurus
               </CardTitle>
-              <CardDescription className="mt-1">
+              <CardDescription>
                 Daftar seluruh {surplusList.length} provinsi surplus diurutkan dari jarak garis
                 lurus terdekat menuju provinsi defisit terpilih (bukan jarak jalan atau laut).
               </CardDescription>
@@ -188,7 +188,7 @@ export function DistanceMatrix({
           </div>
 
           {suppliersData?.penerima ? (
-            <div className="mt-1 flex flex-wrap items-center justify-between gap-2 rounded-xl bg-muted/45 px-3.5 py-2.5 text-xs [overflow-wrap:anywhere]">
+            <div className="mt-2 flex flex-wrap items-center justify-between gap-2 rounded-xl bg-muted/45 px-4 py-3 text-xs [overflow-wrap:anywhere]">
               <div className="flex min-w-0 flex-wrap items-center gap-2">
                 <span className="font-semibold text-foreground [overflow-wrap:anywhere]">
                   {suppliersData.penerima.provinsi}
@@ -346,16 +346,16 @@ export function DistanceMatrix({
       </Card>
 
       {/* 2. Heatmap Matriks Jarak */}
-      <Card className="gap-3 py-4 shadow-none">
+      <Card className="shadow-none" density="compact">
         <CardHeader className="px-4 sm:px-5">
           <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
-            <div className="min-w-0">
+            <div className="min-w-0 space-y-1">
               <CardTitle className="flex items-center gap-2 font-display text-base font-bold">
                 <Grid3X3 aria-hidden="true" className="size-4 shrink-0 text-primary" />
                 Matriks Jarak Garis Lurus ({defisitList.length} Defisit &times;{" "}
                 {surplusList.length} Surplus)
               </CardTitle>
-              <CardDescription className="mt-1">
+              <CardDescription>
                 Satuan km (1 desimal, bukan jarak jalan atau laut). Klik baris provinsi defisit
                 untuk memuat peringkat pemasok di atas. Sel berbingkai menandakan pasangan alokasi
                 resmi.
@@ -429,7 +429,7 @@ export function DistanceMatrix({
             </div>
           ) : (
             <div className="space-y-2">
-              <div className="relative max-h-[460px] w-full overflow-auto rounded-xl border">
+              <div className="relative isolate z-0 max-h-[460px] w-full overflow-auto rounded-xl border">
                 <table
                   aria-label={`Matriks jarak garis lurus ${visibleBaris.length} provinsi defisit terhadap ${visibleKolom.length} provinsi surplus`}
                   className="w-full border-collapse text-[11px]"

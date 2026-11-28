@@ -61,27 +61,27 @@ export function AdminAuditLogPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="font-display text-[1.625rem] font-bold leading-tight tracking-[-0.02em] sm:text-[1.75rem]">
+      <header className="space-y-1">
+        <h1 className="font-display text-2xl leading-[1.2] font-bold tracking-[-0.02em] sm:text-[1.75rem]">
           Log Aktivitas Admin
         </h1>
-        <p className="mt-1 text-sm text-muted-foreground">
+        <p className="text-sm text-muted-foreground">
           Catatan audit bersifat insert-only (tidak dapat diubah atau dihapus) untuk seluruh aksi
           pengelolaan dataset dan konten.
         </p>
-      </div>
+      </header>
 
-      <Card className="gap-4 py-4 shadow-none">
-        <CardContent className="space-y-4 px-5">
+      <Card className="shadow-none" density="compact">
+        <CardContent className="space-y-4">
           <div className="space-y-2">
             <span className="text-xs font-medium text-muted-foreground">
               Saring Menurut Jenis Aksi
             </span>
-            <div aria-label="Filter jenis aksi audit" className="flex flex-wrap gap-1.5" role="group">
+            <div aria-label="Filter jenis aksi audit" className="flex flex-wrap gap-2" role="group">
               <button
                 aria-pressed={actionFilter === ""}
                 className={cn(
-                  "rounded-full border px-3 py-1 text-xs font-medium transition-colors duration-150",
+                  "inline-flex min-h-9 items-center rounded-full border px-4 py-1.5 text-xs font-medium transition-colors duration-150",
                   actionFilter === ""
                     ? "border-primary bg-primary text-primary-foreground"
                     : "border-border bg-secondary/60 text-secondary-foreground hover:bg-accent hover:text-accent-foreground",
@@ -102,7 +102,7 @@ export function AdminAuditLogPage() {
                     key={action}
                     aria-pressed={active}
                     className={cn(
-                      "rounded-full border px-3 py-1 text-xs font-medium transition-colors duration-150",
+                      "inline-flex min-h-9 items-center rounded-full border px-4 py-1.5 text-xs font-medium transition-colors duration-150",
                       active
                         ? "border-primary bg-primary text-primary-foreground"
                         : "border-border bg-secondary/60 text-secondary-foreground hover:bg-accent hover:text-accent-foreground",
@@ -188,8 +188,8 @@ export function AdminAuditLogPage() {
         </Alert>
       ) : null}
 
-      <Card className="gap-0 overflow-hidden py-0 shadow-none">
-        <CardHeader className="border-b px-5 py-4">
+      <Card className="overflow-hidden shadow-none" density="flush">
+        <CardHeader className="border-b">
           <CardTitle className="font-display text-base font-semibold tracking-[-0.015em]">
             Riwayat Aksi
           </CardTitle>
@@ -199,7 +199,7 @@ export function AdminAuditLogPage() {
               : `Menampilkan ${formatAngka(items.length)} dari total ${formatAngka(total)} entri.`}
           </CardDescription>
         </CardHeader>
-        <CardContent className="p-0">
+        <CardContent>
           {auditQuery.isLoading ? (
             <div className="space-y-2 p-5">
               <Skeleton className="h-10 w-full" />
@@ -291,7 +291,7 @@ export function AdminAuditLogPage() {
                             <Button
                               aria-expanded={isExpanded}
                               onClick={() => toggleRow(rowKey)}
-                              size="xs"
+                              size="sm"
                               type="button"
                               variant="ghost"
                             >
@@ -326,7 +326,7 @@ export function AdminAuditLogPage() {
             </div>
           )}
 
-          <div className="flex flex-wrap items-center justify-between gap-2 border-t px-5 py-3.5">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-t px-5 py-3">
             <p className="text-xs text-muted-foreground tabular-nums">
               Halaman {formatAngka(page)} dari {formatAngka(totalPages)}
             </p>

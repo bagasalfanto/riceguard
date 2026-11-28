@@ -14,7 +14,14 @@ import { Link } from "react-router-dom"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import {
+  Card,
+  CardAction,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card"
 import { Skeleton } from "@/components/ui/skeleton"
 import {
   Table,
@@ -79,12 +86,12 @@ export function AdminDashboardPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div className="min-w-0 [overflow-wrap:anywhere]">
-          <h1 className="font-display text-[1.625rem] font-bold leading-tight tracking-[-0.02em] sm:text-[1.75rem]">
+      <header className="flex flex-wrap items-start justify-between gap-4">
+        <div className="min-w-0 space-y-1 [overflow-wrap:anywhere]">
+          <h1 className="font-display text-2xl leading-[1.2] font-bold tracking-[-0.02em] sm:text-[1.75rem]">
             Ringkasan Pengelolaan Data
           </h1>
-          <p className="mt-1 min-w-0 text-sm text-muted-foreground [overflow-wrap:anywhere]">
+          <p className="min-w-0 text-sm text-muted-foreground [overflow-wrap:anywhere]">
             Selamat datang, {admin?.nama?.trim() || admin?.email || "Admin"}. Pantau versi dataset,
             tinjau draf, dan kelola konten publik RiceGuard.
           </p>
@@ -95,7 +102,7 @@ export function AdminDashboardPage() {
             Unggah Versi Baru
           </Link>
         </Button>
-      </div>
+      </header>
 
       {versionsQuery.error ? (
         <Alert variant="destructive">
@@ -115,8 +122,8 @@ export function AdminDashboardPage() {
       ) : null}
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <Card className="min-w-0 gap-3 py-4 shadow-none">
-          <CardHeader className="gap-1 px-4 pb-0">
+        <Card className="min-w-0 gap-2 shadow-none" density="compact">
+          <CardHeader className="gap-1">
             <CardDescription className="text-xs font-medium">Versi Dipublikasikan</CardDescription>
             <CardTitle className="min-w-0 break-words font-sans text-3xl font-bold tabular-nums">
               {versionsQuery.isLoading ? (
@@ -126,15 +133,15 @@ export function AdminDashboardPage() {
               )}
             </CardTitle>
           </CardHeader>
-          <CardContent className="px-4">
+          <CardContent>
             <p className="text-xs text-muted-foreground tabular-nums">
               Mencakup {formatAngka(publishedYears)} tahun data di situs publik.
             </p>
           </CardContent>
         </Card>
 
-        <Card className="min-w-0 gap-3 py-4 shadow-none">
-          <CardHeader className="gap-1 px-4 pb-0">
+        <Card className="min-w-0 gap-2 shadow-none" density="compact">
+          <CardHeader className="gap-1">
             <CardDescription className="text-xs font-medium">Total Versi Draf</CardDescription>
             <CardTitle className="min-w-0 break-words font-sans text-3xl font-bold tabular-nums">
               {versionsQuery.isLoading ? (
@@ -144,15 +151,15 @@ export function AdminDashboardPage() {
               )}
             </CardTitle>
           </CardHeader>
-          <CardContent className="px-4">
+          <CardContent>
             <p className="text-xs text-muted-foreground">
               Menunggu peninjauan atau siap dipublikasikan.
             </p>
           </CardContent>
         </Card>
 
-        <Card className="min-w-0 gap-3 py-4 shadow-none">
-          <CardHeader className="gap-1 px-4 pb-0">
+        <Card className="min-w-0 gap-2 shadow-none" density="compact">
+          <CardHeader className="gap-1">
             <CardDescription className="text-xs font-medium">Total Versi Tersimpan</CardDescription>
             <CardTitle className="min-w-0 break-words font-sans text-3xl font-bold tabular-nums">
               {versionsQuery.isLoading ? (
@@ -162,15 +169,15 @@ export function AdminDashboardPage() {
               )}
             </CardTitle>
           </CardHeader>
-          <CardContent className="px-4">
+          <CardContent>
             <p className="text-xs text-muted-foreground">
               Termasuk Draf, Dipublikasikan, dan Diarsipkan.
             </p>
           </CardContent>
         </Card>
 
-        <Card className="min-w-0 gap-3 py-4 shadow-none">
-          <CardHeader className="gap-1 px-4 pb-0">
+        <Card className="min-w-0 gap-2 shadow-none" density="compact">
+          <CardHeader className="gap-1">
             <CardDescription className="text-xs font-medium">Aktivitas Terbaru</CardDescription>
             <CardTitle className="min-w-0 break-words font-sans text-3xl font-bold tabular-nums">
               {auditQuery.isLoading ? (
@@ -180,7 +187,7 @@ export function AdminDashboardPage() {
               )}
             </CardTitle>
           </CardHeader>
-          <CardContent className="px-4">
+          <CardContent>
             <p className="text-xs text-muted-foreground">
               Total entri audit tercatat di sistem admin.
             </p>
@@ -195,7 +202,7 @@ export function AdminDashboardPage() {
             return (
               <Link
                 key={item.to}
-                className="group flex items-start justify-between gap-3 rounded-xl border bg-card px-4 py-3.5 transition-colors duration-150 hover:border-primary/40 hover:bg-accent/50"
+                className="group flex items-start justify-between gap-3 rounded-xl border bg-card px-4 py-3 transition-colors duration-150 hover:border-primary/40 hover:bg-accent/50"
                 to={item.to}
               >
                 <div className="min-w-0 space-y-1">
@@ -215,28 +222,28 @@ export function AdminDashboardPage() {
         </div>
       </section>
 
-      <Card className="gap-0 overflow-hidden py-0 shadow-none">
-        <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2 border-b px-5 py-4">
-          <div className="space-y-0.5">
-            <div className="flex flex-wrap items-center gap-2">
-              <CardTitle className="font-display text-base font-semibold tracking-[-0.015em]">
-                Versi Dataset Terbaru
-              </CardTitle>
-              {draftVersions.length > 0 ? (
-                <Badge className={VERSION_STATUS_META.draft.badgeClass} variant="outline">
-                  {formatAngka(draftVersions.length)} Draf menunggu tinjauan
-                </Badge>
-              ) : null}
-            </div>
-            <CardDescription>
-              Ringkasan 5 versi dataset terkini beserta status validasinya.
-            </CardDescription>
+      <Card className="overflow-hidden shadow-none" density="flush">
+        <CardHeader className="border-b">
+          <div className="flex flex-wrap items-center gap-2">
+            <CardTitle className="font-display text-base font-semibold tracking-[-0.015em]">
+              Versi Dataset Terbaru
+            </CardTitle>
+            {draftVersions.length > 0 ? (
+              <Badge className={VERSION_STATUS_META.draft.badgeClass} variant="outline">
+                {formatAngka(draftVersions.length)} Draf menunggu tinjauan
+              </Badge>
+            ) : null}
           </div>
-          <Button asChild size="sm" variant="outline">
-            <Link to="/admin/versi">Semua Versi</Link>
-          </Button>
+          <CardDescription>
+            Ringkasan 5 versi dataset terkini beserta status validasinya.
+          </CardDescription>
+          <CardAction>
+            <Button asChild size="sm" variant="outline">
+              <Link to="/admin/versi">Semua Versi</Link>
+            </Button>
+          </CardAction>
         </CardHeader>
-        <CardContent className="p-0">
+        <CardContent>
           {versionsQuery.isLoading ? (
             <div className="space-y-2 p-5">
               <Skeleton className="h-10 w-full" />
@@ -302,7 +309,7 @@ export function AdminDashboardPage() {
                           {formatTanggalWaktuId(v.created_at)}
                         </TableCell>
                         <TableCell className="pr-5 text-right">
-                          <Button asChild size="xs" variant="outline">
+                          <Button asChild size="sm" variant="outline">
                             <Link to={`/admin/versi/${v.id}`}>
                               <Eye aria-hidden="true" className="size-3.5" />
                               Detail
@@ -319,19 +326,19 @@ export function AdminDashboardPage() {
         </CardContent>
       </Card>
 
-      <Card className="gap-0 overflow-hidden py-0 shadow-none">
-        <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2 border-b px-5 py-4">
-          <div className="space-y-0.5">
-            <CardTitle className="font-display text-base font-semibold tracking-[-0.015em]">
-              5 Aktivitas Terbaru
-            </CardTitle>
-            <CardDescription>Catatan audit terbaru di sistem admin.</CardDescription>
-          </div>
-          <Button asChild size="sm" variant="outline">
-            <Link to="/admin/log">Lihat Semua</Link>
-          </Button>
+      <Card className="overflow-hidden shadow-none" density="flush">
+        <CardHeader className="border-b">
+          <CardTitle className="font-display text-base font-semibold tracking-[-0.015em]">
+            5 Aktivitas Terbaru
+          </CardTitle>
+          <CardDescription>Catatan audit terbaru di sistem admin.</CardDescription>
+          <CardAction>
+            <Button asChild size="sm" variant="outline">
+              <Link to="/admin/log">Lihat Semua</Link>
+            </Button>
+          </CardAction>
         </CardHeader>
-        <CardContent className="p-0">
+        <CardContent>
           {auditQuery.isLoading ? (
             <div className="space-y-2 p-5">
               <Skeleton className="h-10 w-full" />

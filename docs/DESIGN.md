@@ -50,7 +50,8 @@ Tailwind CSS v4 dikonfigurasi dengan custom variant `@custom-variant dark (&:is(
 - **`BaseMap.tsx`:** Leaflet `MapContainer` dibatasi `INDONESIA_BOUNDS` (`[-13, 92]` hingga `[10, 144]`), `minZoom={4}`, `maxZoom={10}`, basemap bawaan **`esri-light`** (cerah bersih) dengan opsi `auto`, `satellite`, `esri-dark`, `osm`, dan `minimal`; tombol reset `Seluruh Indonesia` bergaya frosted-light HUD; mendukung `prefers-reduced-motion`.
 - **`ProvinceLayer.tsx`:** memuat `public/geo/provinsi-38.min.geojson` sekali lalu di-cache React Query; batas `1px` `var(--border)`, `fillOpacity: 0.78` (`0.14` saat meredup), poligon terpilih `2.8px` `var(--ring)` + `bringToFront()`, tooltip/popup `Neraca Beras` & `Seimbang`, dan label centroid opsional.
 - **`FlowLines.tsx`:** kurva Bezier kuadratik 18 titik dengan offset tegak lurus deterministik, ketebalan proporsional akar (`2–10 px`), panah arah SVG sejajar tangen (`t = 0.52`), simpul halo ganda pemasok (`--status-surplus`) dan penerima (`--status-defisit`), sorotan limau/primer saat terpilih, serta tooltip `Alur alokasi` & `Jarak garis lurus`.
-- **`MapLegend.tsx` & `ProvinceSearch.tsx`:** panel frosted-light HUD dengan swatch pola CSS (`solid`, `garis`, `titik`) dan combobox pencarian keyboard penuh (`ArrowUp`, `ArrowDown`, `Enter`, `Escape`, `aria-activedescendant`).
+- **`FlowDetailSheet.tsx`:** panel detail geser bersama (`Sheet` kanan) untuk alur alokasi terpilih pada `/distribusi` dan `/rekomendasi`, menampilkan ringkasan pemasok–penerima, volume, jarak garis lurus, penjelasan algoritma, serta tautan ke halaman analisis masing-masing provinsi.
+- **`MapLegend.tsx` & `ProvinceSearch.tsx`:** panel frosted-light HUD (plus mode `inline` untuk footer peta `/peta`) dengan swatch pola CSS (`solid`, `garis`, `titik`) dan combobox pencarian keyboard penuh (`ArrowUp`, `ArrowDown`, `Enter`, `Escape`, `aria-activedescendant`).
 
 ### 3.4 Grafik (`apps/web/src/components/charts/`)
 
@@ -60,7 +61,7 @@ Tailwind CSS v4 dikonfigurasi dengan custom variant `@custom-variant dark (&:is(
 
 ### 3.5 Komponen Primitif (`apps/web/src/components/ui/`)
 
-Memakai komponen shadcn/ui (Radix UI + Tailwind v4): `alert`, `alert-dialog`, `badge`, `button`, `card`, `dialog`, `dropdown-menu`, `input`, `label`, `progress`, `separator`, `sheet`, `skeleton`, `slider`, `sonner`, `switch`, `table`, `tabs`, `textarea`, `tooltip`.
+Memakai komponen shadcn/ui (Radix UI + Tailwind v4): `alert`, `alert-dialog`, `badge`, `button` (`size-8`/`size-9` & perluasan area sentuh `after:` pada tombol ikon seluler), `card` (mendukung prop `density`: `"default"`, `"compact"`, dan `"flush"`), `dialog`, `dropdown-menu`, `input`, `label`, `progress`, `separator`, `sheet`, `skeleton`, `slider`, `sonner`, `switch`, `table`, `tabs`, `textarea`, `tooltip`.
 
 ## 4. State UI Standar & Desain Cetak Laporan
 

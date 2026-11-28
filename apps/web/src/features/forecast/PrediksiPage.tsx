@@ -130,15 +130,15 @@ function ForecastUnavailableCard({ reason }: { reason: string | null }) {
   return (
     <Card className="border-dashed py-6 shadow-none">
       <CardHeader className="space-y-2">
-        <div className="flex items-center gap-2.5">
+        <div className="flex items-center gap-3">
           <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-secondary text-muted-foreground">
             <Sparkles aria-hidden="true" className="size-4" />
           </span>
-          <div className="min-w-0">
+          <div className="min-w-0 space-y-1">
             <CardTitle className="font-display text-lg font-semibold tracking-[-0.015em]">
               Prediksi belum tersedia
             </CardTitle>
-            <CardDescription className="mt-0.5 [overflow-wrap:anywhere]">
+            <CardDescription className="[overflow-wrap:anywhere]">
               {reason ?? "Layanan model prediksi eksternal saat ini belum diaktifkan."}
             </CardDescription>
           </div>
@@ -231,9 +231,9 @@ export function PrediksiPage() {
 
   return (
     <div className="mx-auto w-full max-w-7xl space-y-6 px-4 py-6 sm:px-6">
-      <header className="space-y-1.5">
-        <div className="flex flex-wrap items-center gap-2.5">
-          <h1 className="font-display text-[1.75rem] leading-[1.2] font-bold tracking-[-0.02em] text-foreground">
+      <header className="space-y-1">
+        <div className="flex flex-wrap items-center gap-3">
+          <h1 className="font-display text-2xl leading-[1.2] font-bold tracking-[-0.02em] text-foreground sm:text-[1.75rem]">
             Prediksi Produksi Beras (Model AI)
           </h1>
           <Badge
@@ -294,14 +294,14 @@ export function PrediksiPage() {
           {/* Grafik 10 Provinsi Proyeksi Tertinggi */}
           {topChartData.length > 0 ? (
             <Card className="shadow-none">
-              <CardHeader className="pb-2">
+              <CardHeader>
                 <div className="flex flex-wrap items-start justify-between gap-3">
-                  <div className="min-w-0">
+                  <div className="min-w-0 space-y-1">
                     <CardTitle className="flex items-center gap-2 font-display text-base font-semibold tracking-[-0.015em]">
                       <BarChart3 aria-hidden="true" className="size-4 shrink-0 text-primary" />
                       Proyeksi Tertinggi Tahun {data.tahun} (Model AI)
                     </CardTitle>
-                    <CardDescription className="mt-0.5 [overflow-wrap:anywhere]">
+                    <CardDescription className="[overflow-wrap:anywhere]">
                       Menampilkan hingga 10 provinsi dengan nilai prediksi terbesar ({data.satuan}).
                     </CardDescription>
                   </div>
@@ -315,7 +315,7 @@ export function PrediksiPage() {
                   ) : null}
                 </div>
               </CardHeader>
-              <CardContent className="px-2 sm:px-4">
+              <CardContent>
                 <ChartContainer
                   height={chartHeight}
                   label={`Grafik 10 provinsi dengan proyeksi produksi AI tertinggi tahun ${data.tahun}`}
@@ -392,8 +392,8 @@ export function PrediksiPage() {
           ) : null}
 
           {/* Tabel Lengkap Proyeksi */}
-          <Card className="shadow-none">
-            <CardHeader className="space-y-4">
+          <Card className="overflow-hidden shadow-none" density="flush">
+            <CardHeader className="space-y-4 border-b">
               <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                 <div className="min-w-0 space-y-1">
                   <CardTitle className="flex flex-wrap items-center gap-2 font-display text-base font-semibold tracking-[-0.015em]">
@@ -420,7 +420,7 @@ export function PrediksiPage() {
                       <span className="font-medium text-muted-foreground">Tahun target</span>
                       <select
                         aria-label="Pilih tahun target prediksi"
-                        className="h-8 rounded-md border bg-background px-2.5 text-xs font-medium text-foreground focus-visible:outline-2 focus-visible:outline-ring"
+                        className="h-9 rounded-md border bg-background px-2.5 text-xs font-medium text-foreground focus-visible:outline-2 focus-visible:outline-ring"
                         disabled={isFetching}
                         onChange={(event) => {
                           const parsed = Number(event.target.value)
@@ -451,7 +451,7 @@ export function PrediksiPage() {
                 />
                 <Input
                   aria-label="Cari provinsi atau kode BPS"
-                  className="pr-9 pl-9"
+                  className="pr-10 pl-9"
                   onChange={(event) => setSearchQuery(event.target.value)}
                   placeholder="Cari provinsi atau kode BPS..."
                   type="search"
@@ -460,9 +460,9 @@ export function PrediksiPage() {
                 {searchQuery ? (
                   <Button
                     aria-label="Hapus pencarian"
-                    className="absolute top-1/2 right-1 size-7 -translate-y-1/2"
+                    className="absolute top-1/2 right-1.5 -translate-y-1/2"
                     onClick={() => setSearchQuery("")}
-                    size="icon"
+                    size="icon-sm"
                     type="button"
                     variant="ghost"
                   >
@@ -472,84 +472,85 @@ export function PrediksiPage() {
               </div>
             </CardHeader>
 
-            <CardContent className="space-y-4">
+            <CardContent>
               {kodeTanpaPrediksi.length > 0 ? (
-                <Alert className="shadow-none">
-                  <Info aria-hidden="true" />
-                  <AlertTitle>Sebagian provinsi tidak memiliki prediksi</AlertTitle>
-                  <AlertDescription className="min-w-0 space-y-2 [overflow-wrap:anywhere]">
-                    <p className="whitespace-normal [overflow-wrap:anywhere]">
-                      {kodeTanpaPrediksi.length} kode BPS tidak disertakan dalam respons model dan
-                      tidak diisi angka nol:{" "}
-                      <span className="font-mono text-xs">{visibleMissingCodes.join(", ")}</span>
-                      {!showAllMissingCodes && hasMoreMissingCodes ? ", …" : "."}
-                    </p>
-                    {hasMoreMissingCodes ? (
-                      <Button
-                        className="h-7 px-2 text-xs"
-                        onClick={() => setShowAllMissingCodes((prev) => !prev)}
-                        size="xs"
-                        type="button"
-                        variant="outline"
-                      >
-                        {showAllMissingCodes
-                          ? "Tampilkan lebih sedikit"
-                          : `Lihat semua (${kodeTanpaPrediksi.length} kode)`}
-                      </Button>
-                    ) : null}
-                  </AlertDescription>
-                </Alert>
+                <div className="border-b px-4 py-4 sm:px-5">
+                  <Alert className="shadow-none">
+                    <Info aria-hidden="true" />
+                    <AlertTitle>Sebagian provinsi tidak memiliki prediksi</AlertTitle>
+                    <AlertDescription className="min-w-0 space-y-2 [overflow-wrap:anywhere]">
+                      <p className="whitespace-normal [overflow-wrap:anywhere]">
+                        {kodeTanpaPrediksi.length} kode BPS tidak disertakan dalam respons model dan
+                        tidak diisi angka nol:{" "}
+                        <span className="font-mono text-xs">{visibleMissingCodes.join(", ")}</span>
+                        {!showAllMissingCodes && hasMoreMissingCodes ? ", …" : "."}
+                      </p>
+                      {hasMoreMissingCodes ? (
+                        <Button
+                          className="text-xs"
+                          onClick={() => setShowAllMissingCodes((prev) => !prev)}
+                          size="sm"
+                          type="button"
+                          variant="outline"
+                        >
+                          {showAllMissingCodes
+                            ? "Tampilkan lebih sedikit"
+                            : `Lihat semua (${kodeTanpaPrediksi.length} kode)`}
+                        </Button>
+                      ) : null}
+                    </AlertDescription>
+                  </Alert>
+                </div>
               ) : null}
 
-              <div className="overflow-hidden rounded-xl border">
-                <Table>
-                  <TableHeader>
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead className="w-24 pl-4 sm:pl-5">Kode BPS</TableHead>
+                    <TableHead>Provinsi</TableHead>
+                    <TableHead className="text-right">Nilai Prediksi</TableHead>
+                    <TableHead className="pr-4 text-right sm:pr-5">Interval Keyakinan</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {filteredItems.length === 0 ? (
                     <TableRow>
-                      <TableHead className="w-24 pl-4">Kode BPS</TableHead>
-                      <TableHead>Provinsi</TableHead>
-                      <TableHead className="text-right">Nilai Prediksi</TableHead>
-                      <TableHead className="pr-4 text-right">Interval Keyakinan</TableHead>
+                      <TableCell className="py-8 text-center text-muted-foreground" colSpan={4}>
+                        {searchQuery
+                          ? "Tidak ada provinsi yang cocok dengan pencarian."
+                          : "Belum ada item prediksi untuk tahun target ini."}
+                      </TableCell>
                     </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {filteredItems.length === 0 ? (
-                      <TableRow>
-                        <TableCell className="py-8 text-center text-muted-foreground" colSpan={4}>
-                          {searchQuery
-                            ? "Tidak ada provinsi yang cocok dengan pencarian."
-                            : "Belum ada item prediksi untuk tahun target ini."}
+                  ) : (
+                    tablePager.pageItems.map((item) => (
+                      <TableRow key={item.kode_bps}>
+                        <TableCell className="pl-4 font-mono text-xs text-muted-foreground sm:pl-5">
+                          {item.kode_bps}
+                        </TableCell>
+                        <TableCell className="max-w-[220px] font-medium whitespace-normal">
+                          <span
+                            className="line-clamp-2 [overflow-wrap:anywhere]"
+                            title={item.provinsi}
+                          >
+                            {item.provinsi}
+                          </span>
+                        </TableCell>
+                        <TableCell className="max-w-[260px] text-right font-semibold whitespace-normal tabular-nums [overflow-wrap:anywhere]">
+                          {formatNilaiSatuan(item.nilai, data.satuan)}
+                        </TableCell>
+                        <TableCell className="max-w-[280px] pr-4 text-right whitespace-normal text-muted-foreground tabular-nums [overflow-wrap:anywhere] sm:pr-5">
+                          {formatInterval(item.interval_bawah, item.interval_atas, data.satuan)}
                         </TableCell>
                       </TableRow>
-                    ) : (
-                      tablePager.pageItems.map((item) => (
-                        <TableRow key={item.kode_bps}>
-                          <TableCell className="pl-4 font-mono text-xs text-muted-foreground">
-                            {item.kode_bps}
-                          </TableCell>
-                          <TableCell className="max-w-[220px] font-medium whitespace-normal">
-                            <span
-                              className="line-clamp-2 [overflow-wrap:anywhere]"
-                              title={item.provinsi}
-                            >
-                              {item.provinsi}
-                            </span>
-                          </TableCell>
-                          <TableCell className="max-w-[260px] text-right font-semibold whitespace-normal tabular-nums [overflow-wrap:anywhere]">
-                            {formatNilaiSatuan(item.nilai, data.satuan)}
-                          </TableCell>
-                          <TableCell className="max-w-[280px] pr-4 text-right whitespace-normal text-muted-foreground tabular-nums [overflow-wrap:anywhere]">
-                            {formatInterval(item.interval_bawah, item.interval_atas, data.satuan)}
-                          </TableCell>
-                        </TableRow>
-                      ))
-                    )}
-                  </TableBody>
-                </Table>
-                <TablePager
-                  {...tablePager}
-                  onPageChange={tablePager.setPage}
-                />
-              </div>
+                    ))
+                  )}
+                </TableBody>
+              </Table>
+              <TablePager
+                {...tablePager}
+                className="border-t px-4 py-3 sm:px-5"
+                onPageChange={tablePager.setPage}
+              />
             </CardContent>
           </Card>
         </div>

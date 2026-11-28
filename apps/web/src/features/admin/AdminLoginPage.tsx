@@ -165,7 +165,7 @@ export function AdminLoginPage() {
           ) : null}
 
           <Card className="rounded-2xl border bg-card shadow-none">
-            <CardHeader className="space-y-1.5">
+            <CardHeader className="space-y-1">
               <h1 className="flex items-center gap-2 font-display text-xl font-bold leading-tight tracking-[-0.02em]">
                 <Lock aria-hidden="true" className="size-4.5 shrink-0 text-primary" />
                 Masuk Konsol Admin RiceGuard

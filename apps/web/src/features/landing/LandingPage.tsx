@@ -149,7 +149,7 @@ export function LandingPage() {
 
   if (error) {
     return (
-      <div className="mx-auto w-full max-w-3xl px-4 py-12">
+      <div className="mx-auto w-full max-w-3xl px-4 py-12 sm:px-6">
         <Alert variant="destructive">
           <AlertCircle aria-hidden="true" />
           <AlertTitle>Gagal memuat halaman</AlertTitle>
@@ -177,7 +177,7 @@ export function LandingPage() {
 
   if (loading || !summary.data) {
     return (
-      <div className="mx-auto w-full max-w-7xl space-y-8 px-4 py-6 sm:px-6">
+      <div className="mx-auto w-full max-w-7xl space-y-12 px-4 pt-4 pb-16 sm:px-6">
         <Skeleton className="h-[360px] w-full rounded-3xl sm:h-[410px] lg:h-[460px]" />
         <div className="grid gap-4 sm:grid-cols-3">
           <Skeleton className="h-28 w-full rounded-xl" />
@@ -234,7 +234,7 @@ export function LandingPage() {
                   <h1 className="min-w-0 font-display text-2xl leading-[1.08] font-bold tracking-[-0.025em] text-white [overflow-wrap:anywhere] sm:text-4xl lg:text-5xl">
                     {hero.title}
                   </h1>
-                  <p className="mt-3.5 min-w-0 max-w-xl text-sm leading-relaxed text-white/88 [overflow-wrap:anywhere] sm:text-base">
+                  <p className="mt-4 min-w-0 max-w-xl text-sm leading-relaxed text-white/88 [overflow-wrap:anywhere] sm:text-base">
                     {hero.body_md}
                   </p>
                 </>
@@ -315,12 +315,13 @@ export function LandingPage() {
               const info = tampilanStatus(status)
               return (
                 <Link
+                  className="inline-flex min-h-8 items-center"
                   key={status}
                   to={`/analisis?status=${status}${tahun ? `&tahun=${tahun}` : ""}`}
                 >
                   <Badge
                     className={cn(
-                      "gap-1 tabular-nums transition-opacity hover:opacity-85",
+                      "gap-1 px-2.5 py-1 tabular-nums transition-opacity hover:opacity-85",
                       info.kelas,
                     )}
                     variant="outline"
@@ -372,7 +373,7 @@ export function LandingPage() {
         </div>
 
         <div className="min-w-0 overflow-hidden rounded-xl border bg-card lg:col-span-5">
-          <div className="px-5 pt-5 pb-3">
+          <div className="p-5 pb-4">
             <h2 className="font-display text-lg font-bold tracking-tight text-foreground tabular-nums">
               Pratinjau Peta {provinceCountText} Provinsi
             </h2>
@@ -381,7 +382,7 @@ export function LandingPage() {
             </p>
           </div>
 
-          <div className="px-4">
+          <div className="px-5">
             {mapError ? (
               <div className="flex min-h-[300px] items-center lg:min-h-[320px]">
                 <Alert variant="destructive">
@@ -429,7 +430,7 @@ export function LandingPage() {
             )}
           </div>
 
-          <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t bg-muted/30 px-5 py-3.5">
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t bg-muted/30 px-5 py-3">
             <div className="flex flex-wrap items-center gap-3 text-[11px] text-muted-foreground">
               {SEMUA_STATUS.map((st) => {
                 const info = tampilanStatus(st)
@@ -474,9 +475,9 @@ export function LandingPage() {
                     {s.nama}
                   </CardTitle>
                 </CardHeader>
-                <CardContent className="min-w-0 space-y-1.5 px-5 text-xs text-muted-foreground">
+                <CardContent className="min-w-0 space-y-2 px-5 text-xs text-muted-foreground">
                   <p className="min-w-0 [overflow-wrap:anywhere]">{s.tabel_resmi ?? "—"}</p>
-                  <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="tabular-nums">
                       {s.tahun ? `Tahun ${s.tahun}` : "Tahun —"}
                       {s.diperbarui ? ` · diperbarui ${s.diperbarui}` : ""}
@@ -508,7 +509,7 @@ export function LandingPage() {
             <AlertTitle className="min-w-0 line-clamp-none font-display font-bold text-foreground [overflow-wrap:anywhere]">
               {batasan.title}
             </AlertTitle>
-            <AlertDescription className="mt-1 w-full min-w-0 space-y-2">
+            <AlertDescription className="w-full min-w-0 gap-2">
               <Teks>{batasan.body_md}</Teks>
               <Link
                 className="inline-flex items-center gap-1 text-xs font-semibold text-primary underline decoration-primary/50 underline-offset-4 hover:text-primary/80"

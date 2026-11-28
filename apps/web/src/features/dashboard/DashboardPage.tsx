@@ -135,8 +135,8 @@ function KartuKpi({
   valueClassName?: string
 }) {
   return (
-    <Card className="min-w-0 gap-2 py-4 shadow-none">
-      <CardHeader className="min-w-0 px-4">
+    <Card className="min-w-0 gap-2 shadow-none" density="compact">
+      <CardHeader className="min-w-0">
         <CardDescription className="min-w-0 text-xs font-medium [overflow-wrap:anywhere]">
           {judul}
         </CardDescription>
@@ -150,7 +150,7 @@ function KartuKpi({
           <Delta nilai={delta} />
         </CardTitle>
       </CardHeader>
-      <CardContent className="min-w-0 px-4 text-xs text-muted-foreground tabular-nums [overflow-wrap:anywhere]">
+      <CardContent className="min-w-0 text-xs text-muted-foreground tabular-nums [overflow-wrap:anywhere]">
         {keterangan}
       </CardContent>
     </Card>
@@ -169,7 +169,7 @@ function GrafikProduksiKebutuhan({ data }: { data: ProvinceItem[] }) {
   const terurut = [...data].sort((a, b) => b.produksi_beras_ton - a.produksi_beras_ton)
   const terbatas = terurut.length > MAX_BARS_PRODUKSI
   const tampil = terbatas ? terurut.slice(0, MAX_BARS_PRODUKSI) : terurut
-  const lebar = Math.max(680, tampil.length * 28)
+  const lebar = Math.max(640, tampil.length * 22)
 
   return (
     <div className="space-y-2">
@@ -254,7 +254,7 @@ function GrafikNeraca({ data }: { data: ProvinceItem[] }) {
     ? [...terurut.slice(0, setengah), ...terurut.slice(-setengah)]
     : terurut
   const statusByProvinsi = new Map(tampil.map((p) => [p.provinsi, p.status]))
-  const lebar = Math.max(520, tampil.length * 24)
+  const lebar = Math.max(520, tampil.length * 22)
 
   return (
     <div className="space-y-2">
@@ -446,11 +446,11 @@ function DaftarPeringkat({ by, tahun }: { by: ByRanking; tahun?: number }) {
   const items = (query.data?.items ?? []).slice(0, 5)
 
   return (
-    <Card className="min-w-0 gap-3 py-4 shadow-none">
-      <CardHeader className="min-w-0 px-4">
+    <Card className="min-w-0 shadow-none" density="compact">
+      <CardHeader className="min-w-0">
         <CardTitle className="font-display text-sm font-bold">{LABEL_RANKING[by]}</CardTitle>
       </CardHeader>
-      <CardContent className="min-w-0 px-4">
+      <CardContent className="min-w-0">
         {query.isLoading ? (
           <Skeleton className="h-36 w-full" />
         ) : query.error ? (
@@ -484,14 +484,14 @@ function DaftarPeringkat({ by, tahun }: { by: ByRanking; tahun?: number }) {
             {items.map((item) => (
               <li className="min-w-0" key={item.kode_bps}>
                 <Link
-                  className="flex items-baseline justify-between gap-2 rounded-lg px-2 py-1.5 text-sm transition-colors hover:bg-accent"
+                  className="flex items-baseline justify-between gap-2 rounded-lg px-2 py-2 text-sm transition-colors hover:bg-accent"
                   to={`/analisis/${item.kode_bps}${tahunSuffix}`}
                 >
-                  <span className="min-w-0 truncate font-medium" title={item.provinsi}>
-                    <span className="mr-1.5 text-xs text-muted-foreground tabular-nums">
+                  <span className="flex min-w-0 items-baseline gap-2 font-medium" title={item.provinsi}>
+                    <span className="shrink-0 text-xs text-muted-foreground tabular-nums">
                       {item.peringkat}.
                     </span>
-                    {item.provinsi}
+                    <span className="min-w-0 truncate">{item.provinsi}</span>
                   </span>
                   <span className={cn("shrink-0 text-xs font-semibold tabular-nums", valueTone)}>
                     {formatTon(item.nilai)}
@@ -586,13 +586,13 @@ export function DashboardPage() {
     <>
       <LimitationBanner />
 
-      <div className="mx-auto w-full max-w-7xl space-y-6 px-4 py-6 sm:px-6">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <h1 className="font-display text-2xl font-bold tracking-[-0.02em] sm:text-[1.75rem]">
+      <div className="mx-auto w-full max-w-7xl space-y-8 px-4 py-6 sm:px-6">
+        <header className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+          <div className="min-w-0 space-y-1">
+            <h1 className="font-display text-2xl leading-[1.2] font-bold tracking-[-0.02em] sm:text-[1.75rem]">
               Dasbor Ketahanan Beras Nasional
             </h1>
-            <p className="mt-1 text-sm text-muted-foreground tabular-nums">
+            <p className="text-sm text-muted-foreground tabular-nums">
               Gambaran nasional produksi dan kebutuhan beras {jumlahTeks} provinsi, data{" "}
               {data.tahun}.
             </p>
@@ -611,7 +611,7 @@ export function DashboardPage() {
               </Link>
             </Button>
           </div>
-        </div>
+        </header>
 
         {/* 4 Kartu KPI Nasional */}
         <section aria-label="KPI nasional" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -636,8 +636,8 @@ export function DashboardPage() {
               data.rice_balance_ton >= 0 ? "text-status-surplus-fg" : "text-status-defisit-fg"
             }
           />
-          <Card className="min-w-0 gap-2 py-4 shadow-none">
-            <CardHeader className="min-w-0 px-4">
+          <Card className="min-w-0 gap-2 shadow-none" density="compact">
+            <CardHeader className="min-w-0">
               <CardDescription className="text-xs font-medium">
                 Sebaran Status Provinsi
               </CardDescription>
@@ -647,17 +647,18 @@ export function DashboardPage() {
                 {formatAngka(data.jumlah_status.defisit)}
               </CardTitle>
             </CardHeader>
-            <CardContent className="flex flex-wrap gap-1.5 px-4">
+            <CardContent className="flex flex-wrap gap-2">
               {SEMUA_STATUS.map((status) => {
                 const info = tampilanStatus(status)
                 return (
                   <Link
+                    className="inline-flex min-h-8 items-center"
                     key={status}
                     to={`/analisis?status=${status}${tahun ? `&tahun=${tahun}` : ""}`}
                   >
                     <Badge
                       className={cn(
-                        "gap-1 tabular-nums transition-opacity hover:opacity-85",
+                        "gap-1 px-2.5 py-1 tabular-nums transition-opacity hover:opacity-85",
                         info.kelas,
                       )}
                       variant="outline"
@@ -675,49 +676,54 @@ export function DashboardPage() {
         </section>
 
         {/* Visualisasi Grafik Provinsi & Pulau */}
-        <section aria-label="Visualisasi statistik" className="grid gap-4 lg:grid-cols-2">
-          <Card className="min-w-0 gap-3 py-5 shadow-none lg:col-span-2">
-            <CardHeader className="px-5">
-              <CardTitle className="font-display text-base font-bold">
-                Produksi vs Kebutuhan per Provinsi
-              </CardTitle>
-              <CardDescription className="tabular-nums">
-                Urut produksi menurun ({formatAngka(items.length)} provinsi). Geser ke samping pada
-                layar sempit.
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="px-3">
-              <GrafikProduksiKebutuhan data={items} />
-            </CardContent>
-          </Card>
+        <section aria-label="Visualisasi statistik" className="space-y-4">
+          <h2 className="font-display text-lg font-bold tracking-tight">
+            Produksi, Kebutuhan, &amp; Neraca Nasional
+          </h2>
+          <div className="grid gap-4 lg:grid-cols-2">
+            <Card className="min-w-0 gap-3 py-5 shadow-none lg:col-span-2">
+              <CardHeader className="px-5">
+                <CardTitle className="font-display text-base font-bold">
+                  Produksi vs Kebutuhan per Provinsi
+                </CardTitle>
+                <CardDescription className="tabular-nums">
+                  Urut produksi menurun ({formatAngka(items.length)} provinsi). Geser ke samping pada
+                  layar sempit.
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="px-5">
+                <GrafikProduksiKebutuhan data={items} />
+              </CardContent>
+            </Card>
 
-          <Card className="min-w-0 gap-3 py-5 shadow-none">
-            <CardHeader className="px-5">
-              <CardTitle className="font-display text-base font-bold">
-                Neraca Beras per Provinsi
-              </CardTitle>
-              <CardDescription>
-                Warna mengikuti status provinsi (Surplus, Seimbang, Defisit), bukan tanda neraca.
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="px-3">
-              <GrafikNeraca data={items} />
-            </CardContent>
-          </Card>
+            <Card className="min-w-0 gap-3 py-5 shadow-none">
+              <CardHeader className="px-5">
+                <CardTitle className="font-display text-base font-bold">
+                  Neraca Beras per Provinsi
+                </CardTitle>
+                <CardDescription>
+                  Warna mengikuti status provinsi (Surplus, Seimbang, Defisit), bukan tanda neraca.
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="px-5">
+                <GrafikNeraca data={items} />
+              </CardContent>
+            </Card>
 
-          <Card className="min-w-0 gap-3 py-5 shadow-none">
-            <CardHeader className="px-5">
-              <CardTitle className="font-display text-base font-bold">
-                Kontribusi Produksi per Pulau
-              </CardTitle>
-              <CardDescription>
-                Porsi produksi beras nasional pada klaster pulau (100%).
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="px-5">
-              <GrafikPulau provinsi={items} pulau={data.pulau_breakdown} />
-            </CardContent>
-          </Card>
+            <Card className="min-w-0 gap-3 py-5 shadow-none">
+              <CardHeader className="px-5">
+                <CardTitle className="font-display text-base font-bold">
+                  Kontribusi Produksi per Pulau
+                </CardTitle>
+                <CardDescription>
+                  Porsi produksi beras nasional pada klaster pulau (100%).
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="px-5">
+                <GrafikPulau provinsi={items} pulau={data.pulau_breakdown} />
+              </CardContent>
+            </Card>
+          </div>
         </section>
 
         {/* Peringkat Teratas */}

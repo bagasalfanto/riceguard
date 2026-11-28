@@ -10,7 +10,7 @@ export function LimitationBanner() {
       className="w-full border-b bg-secondary/80 text-foreground"
       role="note"
     >
-      <div className="mx-auto flex max-w-7xl items-start gap-2.5 px-4 py-2 text-xs leading-relaxed sm:items-center sm:text-[13px]">
+      <div className="mx-auto flex max-w-7xl items-start gap-3 px-4 py-2 text-xs leading-relaxed sm:items-center sm:px-6 sm:text-[13px]">
         <AlertTriangle
           aria-hidden="true"
           className="mt-0.5 size-4 shrink-0 text-status-balanced-fg sm:mt-0"

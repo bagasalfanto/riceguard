@@ -324,25 +324,25 @@ export function AdminUploadWizardPage() {
 
   return (
     <div className="space-y-6">
-      <div className="space-y-2">
-        <Button asChild className="-ml-2" size="sm" variant="ghost">
+      <header className="space-y-3">
+        <Button asChild size="sm" variant="outline">
           <Link to="/admin/versi">
             <ArrowLeft aria-hidden="true" className="size-4" />
             Kembali ke Daftar Versi
           </Link>
         </Button>
-        <div>
-          <h1 className="font-display text-[1.625rem] font-bold leading-tight tracking-[-0.02em] sm:text-[1.75rem]">
+        <div className="space-y-1">
+          <h1 className="font-display text-2xl leading-[1.2] font-bold tracking-[-0.02em] sm:text-[1.75rem]">
             Unggah &amp; Validasi Versi Baru
           </h1>
-          <p className="mt-1 text-sm text-muted-foreground">
+          <p className="text-sm text-muted-foreground">
             Validasi berkas mentah BPS dan Bapanas (.csv atau .txt, maks. 2 MB per berkas) sebelum
             menyimpannya sebagai versi Draf.
           </p>
         </div>
-      </div>
+      </header>
 
-      <ol aria-label="Tahapan unggah dataset" className="grid gap-2.5 sm:grid-cols-3">
+      <ol aria-label="Tahapan unggah dataset" className="grid gap-3 sm:grid-cols-3">
         {STEP_LABELS.map((item) => {
           const isCurrent = step === item.step
           const isDone = step > item.step || (item.step === 3 && Boolean(createdVersion))
@@ -481,7 +481,7 @@ export function AdminUploadWizardPage() {
                             aria-label={`Hapus berkas ${slot.label}`}
                             className="shrink-0"
                             onClick={() => applySelectedFile(slot.key, null)}
-                            size="icon-xs"
+                            size="icon-sm"
                             type="button"
                             variant="ghost"
                           >
@@ -579,7 +579,7 @@ export function AdminUploadWizardPage() {
                   <AlertDescription className="space-y-2">
                     <p className="[overflow-wrap:anywhere]">{validateError.message}</p>
                     {validateError.failedRules.length === 0 && validateError.rawDetails ? (
-                      <pre className="mt-2 max-h-48 overflow-auto rounded-md border bg-background p-2.5 font-mono text-xs whitespace-pre-wrap break-all text-foreground">
+                      <pre className="mt-2 max-h-48 overflow-auto rounded-md border bg-background p-3 font-mono text-xs whitespace-pre-wrap break-all text-foreground">
                         {typeof validateError.rawDetails === "string"
                           ? validateError.rawDetails
                           : JSON.stringify(validateError.rawDetails, null, 2)}
@@ -735,7 +735,7 @@ export function AdminUploadWizardPage() {
               <AlertTitle>
                 Draf Tahun {createdVersion.tahun} (v{createdVersion.version_no}) Berhasil Disimpan
               </AlertTitle>
-              <AlertDescription className="mt-2 flex flex-wrap items-center justify-between gap-3">
+              <AlertDescription className="flex flex-wrap items-center justify-between gap-3">
                 <span>
                   Versi baru tersimpan dengan status Draf dan belum tampil di situs publik hingga
                   dipublikasikan.
@@ -778,25 +778,25 @@ export function AdminUploadWizardPage() {
             <CardContent className="space-y-6">
               {ringkasan ? (
                 <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-                  <div className="min-w-0 rounded-xl border bg-muted/20 p-3.5">
+                  <div className="min-w-0 rounded-xl bg-muted/25 p-4">
                     <p className="text-xs text-muted-foreground">Produksi Beras Nasional</p>
                     <p className="mt-1 text-lg font-semibold tabular-nums">
                       {formatTon(ringkasan.produksi_beras_ton)}
                     </p>
                   </div>
-                  <div className="min-w-0 rounded-xl border bg-muted/20 p-3.5">
+                  <div className="min-w-0 rounded-xl bg-muted/25 p-4">
                     <p className="text-xs text-muted-foreground">Kebutuhan Beras Nasional</p>
                     <p className="mt-1 text-lg font-semibold tabular-nums">
                       {formatTon(ringkasan.kebutuhan_beras_ton)}
                     </p>
                   </div>
-                  <div className="min-w-0 rounded-xl border bg-muted/20 p-3.5">
+                  <div className="min-w-0 rounded-xl bg-muted/25 p-4">
                     <p className="text-xs text-muted-foreground">Neraca Beras</p>
                     <p className="mt-1 text-lg font-semibold tabular-nums">
                       {formatTon(ringkasan.rice_balance_ton)}
                     </p>
                   </div>
-                  <div className="min-w-0 rounded-xl border bg-muted/20 p-3.5">
+                  <div className="min-w-0 rounded-xl bg-muted/25 p-4">
                     <p className="text-xs text-muted-foreground">Rasio &amp; Status Provinsi</p>
                     <p className="mt-1 text-lg font-semibold tabular-nums">
                       {ringkasan.rasio_swasembada !== undefined &&
@@ -805,7 +805,7 @@ export function AdminUploadWizardPage() {
                         : "—"}
                     </p>
                     {ringkasan.jumlah_status ? (
-                      <p className="mt-0.5 text-xs text-muted-foreground tabular-nums">
+                      <p className="mt-1 text-xs text-muted-foreground tabular-nums">
                         Surplus {formatAngka(ringkasan.jumlah_status.surplus)} · Seimbang{" "}
                         {formatAngka(ringkasan.jumlah_status.balanced)} · Defisit{" "}
                         {formatAngka(ringkasan.jumlah_status.defisit)}
@@ -815,7 +815,7 @@ export function AdminUploadWizardPage() {
                 </div>
               ) : null}
 
-              <Tabs defaultValue="provinces">
+              <Tabs className="gap-4" defaultValue="provinces">
                 <TabsList>
                   <TabsTrigger className="tabular-nums" value="provinces">
                     Pratinjau Provinsi ({formatAngka(validateResult.pratinjau.length)})
@@ -825,17 +825,17 @@ export function AdminUploadWizardPage() {
                   </TabsTrigger>
                 </TabsList>
 
-                <TabsContent className="mt-4" value="provinces">
+                <TabsContent value="provinces">
                   {validateResult.pratinjau.length === 0 ? (
                     <div className="rounded-xl border bg-card py-10 text-center text-sm text-muted-foreground">
                       Tidak ada baris provinsi pada hasil pratinjau.
                     </div>
                   ) : (
-                    <div className="max-h-[440px] overflow-auto rounded-xl border">
+                    <div className="isolate z-0 max-h-[440px] overflow-auto rounded-xl border">
                       <Table>
                         <TableHeader>
                           <TableRow>
-                            <TableHead>Kode</TableHead>
+                            <TableHead className="pl-4">Kode</TableHead>
                             <TableHead>Provinsi</TableHead>
                             <TableHead className="text-right">Penduduk</TableHead>
                             <TableHead className="text-right">Konsumsi</TableHead>
@@ -843,7 +843,7 @@ export function AdminUploadWizardPage() {
                             <TableHead className="text-right">Kebutuhan</TableHead>
                             <TableHead className="text-right">Neraca Beras</TableHead>
                             <TableHead className="text-right">Rasio</TableHead>
-                            <TableHead>Status</TableHead>
+                            <TableHead className="pr-4">Status</TableHead>
                           </TableRow>
                         </TableHeader>
                         <TableBody>
@@ -851,7 +851,9 @@ export function AdminUploadWizardPage() {
                             const st = tampilanStatus(row.status)
                             return (
                               <TableRow key={row.kode_bps}>
-                                <TableCell className="font-mono text-xs">{row.kode_bps}</TableCell>
+                                <TableCell className="pl-4 font-mono text-xs">
+                                  {row.kode_bps}
+                                </TableCell>
                                 <TableCell className="font-medium">
                                   <div
                                     className="max-w-[200px] whitespace-normal line-clamp-2 [overflow-wrap:anywhere]"
@@ -878,7 +880,7 @@ export function AdminUploadWizardPage() {
                                 <TableCell className="text-right tabular-nums">
                                   {formatAngka(row.rasio_swasembada, 3)}
                                 </TableCell>
-                                <TableCell>
+                                <TableCell className="pr-4">
                                   <Badge className={st.kelas} variant="outline">
                                     {st.label}
                                   </Badge>
@@ -892,28 +894,28 @@ export function AdminUploadWizardPage() {
                   )}
                 </TabsContent>
 
-                <TabsContent className="mt-4" value="recommendations">
+                <TabsContent value="recommendations">
                   {validateResult.rekomendasi.length === 0 ? (
                     <div className="rounded-xl border bg-card py-10 text-center text-sm text-muted-foreground">
                       Tidak ada rekomendasi distribusi pada pratinjau ini.
                     </div>
                   ) : (
-                    <div className="max-h-[440px] overflow-auto rounded-xl border">
+                    <div className="isolate z-0 max-h-[440px] overflow-auto rounded-xl border">
                       <Table>
                         <TableHeader>
                           <TableRow>
-                            <TableHead>#</TableHead>
+                            <TableHead className="pl-4">#</TableHead>
                             <TableHead>Dari (Surplus)</TableHead>
                             <TableHead>Ke (Defisit)</TableHead>
                             <TableHead className="text-right">Alokasi</TableHead>
                             <TableHead className="text-right">Jarak Garis Lurus</TableHead>
-                            <TableHead className="text-right">Tutup Defisit</TableHead>
+                            <TableHead className="pr-4 text-right">Tutup Defisit</TableHead>
                           </TableRow>
                         </TableHeader>
                         <TableBody>
                           {validateResult.rekomendasi.map((rec) => (
                             <TableRow key={`${rec.urutan}-${rec.dari_kode}-${rec.ke_kode}`}>
-                              <TableCell className="font-mono text-xs tabular-nums">
+                              <TableCell className="pl-4 font-mono text-xs tabular-nums">
                                 {rec.urutan}
                               </TableCell>
                               <TableCell className="font-medium">
@@ -938,7 +940,7 @@ export function AdminUploadWizardPage() {
                               <TableCell className="text-right tabular-nums">
                                 {formatKm(rec.jarak_km, 1)}
                               </TableCell>
-                              <TableCell className="text-right tabular-nums">
+                              <TableCell className="pr-4 text-right tabular-nums">
                                 {formatPersen(rec.persen_kebutuhan_penerima, 1)}
                               </TableCell>
                             </TableRow>

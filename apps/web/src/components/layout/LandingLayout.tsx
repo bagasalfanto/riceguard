@@ -44,7 +44,7 @@ function ToggleTemaButton() {
       aria-label={gelap ? "Aktifkan tema terang" : "Aktifkan tema gelap"}
       className="rounded-full"
       onClick={toggle}
-      size="icon-sm"
+      size="icon"
       type="button"
       variant="ghost"
     >
@@ -93,8 +93,8 @@ export function LandingLayout() {
 
   return (
     <div className="flex min-h-svh flex-col bg-background text-foreground">
-      <header className="sticky top-3 z-40 mx-auto w-full max-w-6xl px-4">
-        <div className="flex min-w-0 items-center justify-between gap-2 rounded-full border border-(--hud-border) bg-(--hud-bg) px-3 py-1.5 shadow-(--hud-shadow) backdrop-blur-md">
+      <header className="sticky top-3 z-40 mx-auto w-full max-w-7xl px-4 sm:px-6">
+        <div className="flex min-w-0 items-center justify-between gap-2 rounded-full border border-(--hud-border) bg-(--hud-bg) px-3 py-2 shadow-(--hud-shadow) backdrop-blur-md">
           <Link
             className="flex shrink-0 items-center gap-2 rounded-full px-2 py-1 font-display text-sm font-bold tracking-tight text-foreground transition-colors hover:text-primary"
             to={`/${suffix}`}
@@ -107,13 +107,13 @@ export function LandingLayout() {
 
           <nav
             aria-label="Navigasi utama"
-            className="hidden min-w-0 items-center gap-0 lg:flex xl:gap-0.5"
+            className="hidden min-w-0 items-center gap-0.5 lg:flex xl:gap-1"
           >
             {PRIMARY_LINKS.map((item) => (
               <NavLink
                 className={({ isActive }) =>
                   cn(
-                    "rounded-full px-2 py-1.5 text-[13px] font-medium whitespace-nowrap transition-colors duration-150 xl:px-3",
+                    "rounded-full px-2.5 py-2 text-[13px] font-medium whitespace-nowrap transition-colors duration-150 xl:px-3",
                     isActive
                       ? "bg-primary/12 font-semibold text-primary"
                       : "text-muted-foreground hover:bg-accent hover:text-accent-foreground",
@@ -131,7 +131,7 @@ export function LandingLayout() {
               <DropdownMenuTrigger asChild>
                 <button
                   className={cn(
-                    "inline-flex items-center gap-1 rounded-full px-2 py-1.5 xl:px-3 text-[13px] font-medium whitespace-nowrap transition-colors duration-150 outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                    "inline-flex items-center gap-1 rounded-full px-2.5 py-2 xl:px-3 text-[13px] font-medium whitespace-nowrap transition-colors duration-150 outline-none focus-visible:ring-2 focus-visible:ring-ring",
                     isExtraActive
                       ? "bg-primary/12 font-semibold text-primary"
                       : "text-muted-foreground hover:bg-accent hover:text-accent-foreground",
@@ -157,16 +157,15 @@ export function LandingLayout() {
             </DropdownMenu>
           </nav>
 
-          <div className="flex shrink-0 items-center gap-1.5">
+          <div className="flex shrink-0 items-center gap-2">
             <ToggleTemaButton />
 
             <Button
               asChild
-              className="rounded-full bg-accent-lime px-3.5 text-xs font-semibold text-accent-lime-foreground hover:bg-accent-lime hover:brightness-95 sm:text-[13px]"
-              size="sm"
+              className="rounded-full bg-accent-lime px-4 text-xs font-semibold text-accent-lime-foreground hover:bg-accent-lime hover:brightness-95 sm:text-[13px]"
             >
               <Link to={`/laporan${suffix}`}>
-                <FileDown aria-hidden="true" className="size-3.5" />
+                <FileDown aria-hidden="true" className="size-4" />
                 <span className="hidden sm:inline">Unduh Laporan</span>
                 <span className="sm:hidden">Unduh</span>
               </Link>
@@ -177,14 +176,14 @@ export function LandingLayout() {
                 <Button
                   aria-label="Buka menu navigasi"
                   className="rounded-full lg:hidden"
-                  size="icon-sm"
+                  size="icon"
                   type="button"
                   variant="ghost"
                 >
                   <Menu aria-hidden="true" className="size-5" />
                 </Button>
               </SheetTrigger>
-              <SheetContent className="flex flex-col p-0" side="right">
+              <SheetContent className="flex flex-col gap-0 p-0" side="right">
                 <div className="flex h-14 shrink-0 items-center gap-2 border-b px-4">
                   <span className="flex size-7 items-center justify-center rounded-full bg-primary text-primary-foreground">
                     <Sprout aria-hidden="true" className="size-4" />
@@ -204,7 +203,7 @@ export function LandingLayout() {
                     <NavLink
                       className={({ isActive }) =>
                         cn(
-                          "rounded-lg px-3 py-2 text-sm font-medium transition-colors",
+                          "rounded-lg px-3 py-2.5 text-sm font-medium transition-colors",
                           isActive
                             ? "bg-accent-lime font-semibold text-accent-lime-foreground"
                             : "text-muted-foreground hover:bg-accent hover:text-accent-foreground",

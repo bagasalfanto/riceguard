@@ -128,7 +128,7 @@ export function ProvinceSearch({
           aria-controls={listboxId}
           aria-expanded={open}
           aria-label="Cari provinsi"
-          className="rounded-xl border-(--hud-border) bg-(--hud-bg) pr-8 pl-8 shadow-(--hud-shadow) backdrop-blur-md"
+          className="rounded-xl border-(--hud-border) bg-(--hud-bg) pr-9 pl-9 shadow-(--hud-shadow) backdrop-blur-md"
           onBlur={() => {
             clearBlurTimer()
             blurTimerRef.current = window.setTimeout(() => {
@@ -155,7 +155,7 @@ export function ProvinceSearch({
         {query ? (
           <Button
             aria-label="Hapus pencarian provinsi"
-            className="absolute top-1/2 right-1 size-7 -translate-y-1/2 rounded-full"
+            className="absolute top-1/2 right-1 -translate-y-1/2 rounded-full"
             onClick={() => {
               clearBlurTimer()
               setQuery("")
@@ -175,12 +175,12 @@ export function ProvinceSearch({
       {open ? (
         <ul
           aria-label="Daftar provinsi"
-          className="absolute z-50 mt-1.5 max-h-64 w-full overflow-y-auto rounded-xl border bg-popover p-1 text-popover-foreground shadow-(--hud-shadow)"
+          className="absolute z-40 mt-1.5 max-h-64 w-full overflow-y-auto rounded-xl border bg-popover p-1 text-popover-foreground shadow-(--hud-shadow)"
           id={listboxId}
           role="listbox"
         >
           {visibleOptions.length === 0 ? (
-            <li className="px-2.5 py-2 text-xs text-muted-foreground">
+            <li className="px-3 py-2 text-xs text-muted-foreground">
               Provinsi tidak ditemukan.
             </li>
           ) : (
@@ -198,7 +198,7 @@ export function ProvinceSearch({
                   <li
                     aria-selected={isSelected}
                     className={cn(
-                      "flex cursor-pointer items-center justify-between gap-2 rounded-lg px-2.5 py-1.5 text-xs transition-colors",
+                      "flex cursor-pointer items-center justify-between gap-2 rounded-lg px-3 py-2 text-xs transition-colors",
                       isActive ? "bg-accent text-accent-foreground" : "hover:bg-accent/60",
                       isSelected && "font-semibold",
                     )}

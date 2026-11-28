@@ -366,17 +366,17 @@ export function AdminContentPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="font-display text-[1.625rem] font-bold leading-tight tracking-[-0.02em] sm:text-[1.75rem]">
+      <header className="space-y-1">
+        <h1 className="font-display text-2xl leading-[1.2] font-bold tracking-[-0.02em] sm:text-[1.75rem]">
           Pengelolaan Konten &amp; Sumber Data
         </h1>
-        <p className="mt-1 text-sm text-muted-foreground">
+        <p className="text-sm text-muted-foreground">
           Perubahan konten narasi dan metadata sumber data langsung berlaku di halaman publik tanpa
           deploy ulang, serta tercatat pada log aktivitas.
         </p>
-      </div>
+      </header>
 
-      <Tabs defaultValue="content">
+      <Tabs className="gap-4" defaultValue="content">
         <TabsList>
           <TabsTrigger className="tabular-nums" value="content">
             <FileText aria-hidden="true" className="size-4" />
@@ -388,7 +388,7 @@ export function AdminContentPage() {
           </TabsTrigger>
         </TabsList>
 
-        <TabsContent className="mt-4" value="content">
+        <TabsContent value="content">
           {contentQuery.error ? (
             <Alert variant="destructive">
               <AlertCircle aria-hidden="true" />
@@ -406,19 +406,19 @@ export function AdminContentPage() {
             </Alert>
           ) : (
             <div className="grid gap-6 lg:grid-cols-[260px_1fr]">
-              <Card className="h-fit min-w-0 shadow-none">
-                <CardHeader className="pb-3">
+              <Card className="h-fit min-w-0 shadow-none" density="compact">
+                <CardHeader className="border-b">
                   <div className="flex items-center justify-between gap-2">
                     <CardTitle className="font-display text-base font-semibold tracking-[-0.015em]">
                       Daftar Kunci
                     </CardTitle>
                     <Button
                       onClick={() => setNewKeyOpen(true)}
-                      size="xs"
+                      size="sm"
                       type="button"
                       variant="outline"
                     >
-                      <Plus aria-hidden="true" className="size-3" />
+                      <Plus aria-hidden="true" className="size-3.5" />
                       Tambah
                     </Button>
                   </div>
@@ -472,17 +472,17 @@ export function AdminContentPage() {
                       ) : null}
 
                       {missingPresets.length > 0 ? (
-                        <div className="border-t pt-3">
-                          <p className="mb-1.5 text-xs font-medium text-muted-foreground">
+                        <div className="space-y-2 border-t pt-3">
+                          <p className="text-xs font-medium text-muted-foreground">
                             Preset Belum Dibuat
                           </p>
-                          <div className="flex flex-wrap gap-1.5">
+                          <div className="flex flex-wrap gap-2">
                             {missingPresets.map((preset) => (
                               <Button
                                 key={preset.key}
                                 className="max-w-full truncate font-mono text-xs"
                                 onClick={() => selectContentItem(preset.key)}
-                                size="xs"
+                                size="sm"
                                 type="button"
                                 variant="secondary"
                               >
@@ -500,7 +500,7 @@ export function AdminContentPage() {
               <Card className="min-w-0 shadow-none">
                 <CardHeader>
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div className="min-w-0">
+                    <div className="min-w-0 space-y-1">
                       <CardTitle className="font-display text-base font-semibold tracking-[-0.015em] [overflow-wrap:anywhere]">
                         Editor Konten {selectedKey ? `· ${selectedKey}` : ""}
                       </CardTitle>
@@ -556,14 +556,14 @@ export function AdminContentPage() {
                       />
                     </div>
 
-                    <Tabs defaultValue="editor">
+                    <Tabs className="gap-3" defaultValue="editor">
                       <TabsList>
                         <TabsTrigger value="editor">Editor Markdown</TabsTrigger>
                         <TabsTrigger value="preview">Pratinjau Hasil</TabsTrigger>
                         <TabsTrigger value="split">Berdampingan</TabsTrigger>
                       </TabsList>
 
-                      <TabsContent className="mt-3" value="editor">
+                      <TabsContent value="editor">
                         <Textarea
                           className="min-h-64 font-mono text-sm"
                           disabled={!selectedKey || savingContent}
@@ -576,13 +576,13 @@ export function AdminContentPage() {
                         />
                       </TabsContent>
 
-                      <TabsContent className="mt-3" value="preview">
+                      <TabsContent value="preview">
                         <div className="min-h-64 min-w-0 rounded-xl border bg-muted/20 p-4 [overflow-wrap:anywhere]">
                           <MarkdownPreview markdown={bodyMd} />
                         </div>
                       </TabsContent>
 
-                      <TabsContent className="mt-3" value="split">
+                      <TabsContent value="split">
                         <div className="grid gap-4 md:grid-cols-2">
                           <Textarea
                             className="min-h-64 min-w-0 font-mono text-sm"
@@ -636,7 +636,7 @@ export function AdminContentPage() {
           )}
         </TabsContent>
 
-        <TabsContent className="mt-4" value="sources">
+        <TabsContent value="sources">
           {sourcesQuery.error ? (
             <Alert variant="destructive">
               <AlertCircle aria-hidden="true" />
@@ -664,10 +664,10 @@ export function AdminContentPage() {
           ) : (
             <div className="grid gap-4 md:grid-cols-2">
               {sources.map((src) => (
-                <Card key={src.id} className="min-w-0 shadow-none">
-                  <CardHeader className="pb-3">
+                <Card key={src.id} className="min-w-0 shadow-none" density="compact">
+                  <CardHeader className="border-b">
                     <div className="flex items-start justify-between gap-2">
-                      <div className="min-w-0 flex-1">
+                      <div className="min-w-0 flex-1 space-y-1">
                         <CardTitle className="font-display text-base font-semibold tracking-[-0.015em] [overflow-wrap:anywhere]">
                           {src.nama}
                         </CardTitle>
@@ -678,16 +678,16 @@ export function AdminContentPage() {
                       <Button
                         className="shrink-0"
                         onClick={() => openSourceEditor(src)}
-                        size="xs"
+                        size="sm"
                         type="button"
                         variant="outline"
                       >
-                        <Pencil aria-hidden="true" className="size-3" />
+                        <Pencil aria-hidden="true" className="size-3.5" />
                         Edit
                       </Button>
                     </div>
                   </CardHeader>
-                  <CardContent className="min-w-0 space-y-1.5 text-sm">
+                  <CardContent className="min-w-0 space-y-2 text-sm">
                     <p className="text-xs text-muted-foreground [overflow-wrap:anywhere]">
                       Tabel resmi:{" "}
                       <span className="text-foreground">{src.tabel_resmi || "—"}</span>

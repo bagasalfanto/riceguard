@@ -96,7 +96,7 @@ function ToggleTemaButton() {
       aria-label={gelap ? "Aktifkan tema terang" : "Aktifkan tema gelap"}
       className="rounded-full"
       onClick={toggle}
-      size="icon-sm"
+      size="icon"
       type="button"
       variant="ghost"
     >
@@ -343,7 +343,7 @@ export function AppShellLayout({ mode = "standard" }: AppShellLayoutProps) {
             />
           </div>
 
-          <div className="space-y-1.5 border-t p-3">
+          <div className="space-y-2 border-t p-3">
             {collapsed ? (
               <Tooltip>
                 <TooltipTrigger asChild>{unduhLaporanButton}</TooltipTrigger>
@@ -369,14 +369,14 @@ export function AppShellLayout({ mode = "standard" }: AppShellLayoutProps) {
         </aside>
 
         <div className="flex min-w-0 flex-1 flex-col">
-          <header className="sticky top-0 z-30 flex min-h-14 shrink-0 items-center justify-between gap-3 border-b bg-background/90 px-4 backdrop-blur-md">
-            <div className="flex min-w-0 items-center gap-2.5">
+          <header className="sticky top-0 z-30 flex min-h-14 shrink-0 items-center justify-between gap-3 border-b bg-background/90 px-4 backdrop-blur-md sm:px-6">
+            <div className="flex min-w-0 items-center gap-3">
               <Sheet onOpenChange={setMobileOpen} open={mobileOpen}>
                 <SheetTrigger asChild>
                   <Button
                     aria-label="Buka menu navigasi"
                     className="lg:hidden"
-                    size="icon-sm"
+                    size="icon"
                     type="button"
                     variant="ghost"
                   >
@@ -384,7 +384,7 @@ export function AppShellLayout({ mode = "standard" }: AppShellLayoutProps) {
                   </Button>
                 </SheetTrigger>
                 <SheetContent
-                  className="flex flex-col bg-sidebar p-0 text-sidebar-foreground"
+                  className="flex flex-col gap-0 bg-sidebar p-0 text-sidebar-foreground"
                   side="left"
                 >
                   <div className="flex h-14 shrink-0 items-center gap-2 border-b px-4">
@@ -406,7 +406,7 @@ export function AppShellLayout({ mode = "standard" }: AppShellLayoutProps) {
                   </div>
 
                   <Separator />
-                  <div className="space-y-1.5 p-3">
+                  <div className="space-y-2 p-3">
                     <Button
                       asChild
                       className="w-full bg-primary text-primary-foreground hover:bg-primary/90"

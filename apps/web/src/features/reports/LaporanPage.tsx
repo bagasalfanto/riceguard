@@ -55,7 +55,7 @@ interface TahunSelectorProps {
 
 function TahunSelector({ activeYear, setTahun, years, isLoading }: TahunSelectorProps) {
   return (
-    <div className="flex flex-wrap items-center gap-2 rounded-lg border bg-card px-3 py-1.5 text-xs">
+    <div className="flex flex-wrap items-center gap-2 rounded-lg border bg-card px-3 py-1 text-xs">
       <CalendarDays aria-hidden="true" className="size-4 text-muted-foreground" />
       <span className="font-medium text-muted-foreground">Tahun:</span>
       {isLoading ? (
@@ -65,7 +65,7 @@ function TahunSelector({ activeYear, setTahun, years, isLoading }: TahunSelector
           <span className="sr-only">Pilih tahun dataset</span>
           <select
             aria-label="Pilih tahun dataset"
-            className="h-7 rounded-md border bg-background px-2 text-xs font-medium text-foreground focus-visible:outline-2 focus-visible:outline-ring"
+            className="h-9 rounded-md border bg-background px-2.5 text-xs font-medium text-foreground focus-visible:outline-2 focus-visible:outline-ring"
             onChange={(e) => setTahun(Number(e.target.value))}
             value={activeYear ?? ""}
           >
@@ -116,7 +116,7 @@ function KartuPilihLaporan({ config, dipilih, onPilih }: KartuPilihLaporanProps)
       onClick={onPilih}
       type="button"
     >
-      <div className="space-y-2.5">
+      <div className="space-y-2">
         <div className="flex items-start justify-between gap-2">
           <div className="space-y-1">
             <p className="font-display text-sm font-semibold leading-snug text-foreground">
@@ -129,7 +129,7 @@ function KartuPilihLaporan({ config, dipilih, onPilih }: KartuPilihLaporanProps)
           ) : null}
         </div>
 
-        <ul className="space-y-1 border-t pt-2.5 text-[11px] text-muted-foreground">
+        <ul className="space-y-1 border-t pt-3 text-[11px] text-muted-foreground">
           {config.seksi.slice(0, 3).map((item) => (
             <li className="flex items-start gap-1.5" key={item}>
               <CheckCircle2
@@ -223,111 +223,113 @@ function PencariProvinsi({ provinces, nilai, onChange, disabled }: PencariProvin
   }
 
   return (
-    <div className="relative w-full max-w-md" ref={containerRef}>
-      <label className="mb-1.5 block text-xs font-medium text-foreground" htmlFor="provinsi-trigger">
+    <div className="w-full max-w-md space-y-1.5" ref={containerRef}>
+      <label className="block text-xs font-medium text-foreground" htmlFor="provinsi-trigger">
         Provinsi untuk Laporan Analisis Wilayah{" "}
         <span aria-hidden="true" className="text-destructive">
           *
         </span>
       </label>
 
-      <button
-        aria-expanded={terbuka}
-        aria-haspopup="listbox"
-        aria-required="true"
-        className={cn(
-          "flex h-9 w-full items-center justify-between gap-2 rounded-md border bg-background px-3 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-ring",
-          disabled ? "cursor-not-allowed opacity-50" : "cursor-pointer hover:border-primary/50",
-          terpilih ? "text-foreground" : "text-muted-foreground",
-        )}
-        disabled={disabled}
-        id="provinsi-trigger"
-        onClick={() => setTerbuka((prev) => !prev)}
-        ref={triggerRef}
-        title={terpilih ? `${terpilih.provinsi} (${terpilih.kode_bps})` : "Pilih provinsi..."}
-        type="button"
-      >
-        <span className="min-w-0 truncate">
-          {terpilih ? (
-            <>
-              {terpilih.provinsi}{" "}
-              <span className="font-mono text-xs text-muted-foreground">({terpilih.kode_bps})</span>
-            </>
-          ) : (
-            "Pilih provinsi..."
-          )}
-        </span>
-        <ChevronDown
-          aria-hidden="true"
+      <div className="relative">
+        <button
+          aria-expanded={terbuka}
+          aria-haspopup="listbox"
+          aria-required="true"
           className={cn(
-            "size-4 shrink-0 text-muted-foreground transition-transform",
-            terbuka && "rotate-180",
+            "flex h-9 w-full items-center justify-between gap-2 rounded-md border bg-background px-3 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-ring",
+            disabled ? "cursor-not-allowed opacity-50" : "cursor-pointer hover:border-primary/50",
+            terpilih ? "text-foreground" : "text-muted-foreground",
           )}
-        />
-      </button>
-
-      {terbuka && !disabled ? (
-        <div className="absolute z-50 mt-1 w-full rounded-lg border bg-popover shadow-(--hud-shadow)">
-          <div className="flex items-center gap-2 border-b px-2.5 py-2">
-            <Search aria-hidden="true" className="size-3.5 shrink-0 text-muted-foreground" />
-            <input
-              aria-label="Cari nama provinsi atau kode BPS"
-              autoFocus
-              className="flex-1 bg-transparent text-xs text-foreground placeholder:text-muted-foreground focus:outline-none"
-              onChange={(e) => setCari(e.target.value)}
-              placeholder="Ketik nama provinsi atau kode BPS..."
-              type="text"
-              value={cari}
-            />
-          </div>
-          <ul aria-label="Daftar provinsi" className="max-h-60 overflow-y-auto py-1" role="listbox">
-            {filtered.length === 0 ? (
-              <li className="px-3 py-2 text-xs text-muted-foreground">
-                Tidak ada provinsi yang cocok.
-              </li>
-            ) : (
+          disabled={disabled}
+          id="provinsi-trigger"
+          onClick={() => setTerbuka((prev) => !prev)}
+          ref={triggerRef}
+          title={terpilih ? `${terpilih.provinsi} (${terpilih.kode_bps})` : "Pilih provinsi..."}
+          type="button"
+        >
+          <span className="min-w-0 truncate">
+            {terpilih ? (
               <>
-                {visibleOptions.map((p) => {
-                  const statusView = tampilanStatus(p.status)
-                  const selected = p.kode_bps === nilai
-                  const optionLabel = `${p.provinsi} (${p.kode_bps})`
-                  return (
-                    <li key={p.kode_bps} role="presentation">
-                      <button
-                        aria-selected={selected}
-                        className={cn(
-                          "flex w-full items-center justify-between gap-2 px-3 py-2 text-left text-sm transition-colors hover:bg-accent focus-visible:bg-accent focus-visible:outline-none",
-                          selected && "bg-accent font-medium",
-                        )}
-                        onClick={() => pilihProvinsi(p.kode_bps)}
-                        role="option"
-                        title={optionLabel}
-                        type="button"
-                      >
-                        <span className="min-w-0 truncate">
-                          {p.provinsi}{" "}
-                          <span className="font-mono text-xs text-muted-foreground">
-                            ({p.kode_bps})
-                          </span>
-                        </span>
-                        <Badge className={cn("shrink-0 text-[10px]", statusView.kelas)} variant="outline">
-                          {statusView.label}
-                        </Badge>
-                      </button>
-                    </li>
-                  )
-                })}
-                {remainingCount > 0 ? (
-                  <li className="border-t px-3 py-2 text-[11px] text-muted-foreground">
-                    Menampilkan {MAX_PROVINCE_OPTIONS} dari {filtered.length} provinsi. Ketik nama
-                    atau kode BPS untuk menyaring lebih lanjut.
-                  </li>
-                ) : null}
+                {terpilih.provinsi}{" "}
+                <span className="font-mono text-xs text-muted-foreground">({terpilih.kode_bps})</span>
               </>
+            ) : (
+              "Pilih provinsi..."
             )}
-          </ul>
-        </div>
-      ) : null}
+          </span>
+          <ChevronDown
+            aria-hidden="true"
+            className={cn(
+              "size-4 shrink-0 text-muted-foreground transition-transform",
+              terbuka && "rotate-180",
+            )}
+          />
+        </button>
+
+        {terbuka && !disabled ? (
+          <div className="absolute z-50 mt-1 w-full rounded-lg border bg-popover shadow-(--hud-shadow)">
+            <div className="flex items-center gap-2 border-b px-3 py-2">
+              <Search aria-hidden="true" className="size-3.5 shrink-0 text-muted-foreground" />
+              <input
+                aria-label="Cari nama provinsi atau kode BPS"
+                autoFocus
+                className="flex-1 bg-transparent text-xs text-foreground placeholder:text-muted-foreground focus:outline-none"
+                onChange={(e) => setCari(e.target.value)}
+                placeholder="Ketik nama provinsi atau kode BPS..."
+                type="text"
+                value={cari}
+              />
+            </div>
+            <ul aria-label="Daftar provinsi" className="max-h-60 overflow-y-auto py-1" role="listbox">
+              {filtered.length === 0 ? (
+                <li className="px-3 py-2 text-xs text-muted-foreground">
+                  Tidak ada provinsi yang cocok.
+                </li>
+              ) : (
+                <>
+                  {visibleOptions.map((p) => {
+                    const statusView = tampilanStatus(p.status)
+                    const selected = p.kode_bps === nilai
+                    const optionLabel = `${p.provinsi} (${p.kode_bps})`
+                    return (
+                      <li key={p.kode_bps} role="presentation">
+                        <button
+                          aria-selected={selected}
+                          className={cn(
+                            "flex w-full items-center justify-between gap-2 px-3 py-2 text-left text-sm transition-colors hover:bg-accent focus-visible:bg-accent focus-visible:outline-none",
+                            selected && "bg-accent font-medium",
+                          )}
+                          onClick={() => pilihProvinsi(p.kode_bps)}
+                          role="option"
+                          title={optionLabel}
+                          type="button"
+                        >
+                          <span className="min-w-0 truncate">
+                            {p.provinsi}{" "}
+                            <span className="font-mono text-xs text-muted-foreground">
+                              ({p.kode_bps})
+                            </span>
+                          </span>
+                          <Badge className={cn("shrink-0 text-[10px]", statusView.kelas)} variant="outline">
+                            {statusView.label}
+                          </Badge>
+                        </button>
+                      </li>
+                    )
+                  })}
+                  {remainingCount > 0 ? (
+                    <li className="border-t px-3 py-2 text-[11px] text-muted-foreground">
+                      Menampilkan {MAX_PROVINCE_OPTIONS} dari {filtered.length} provinsi. Ketik nama
+                      atau kode BPS untuk menyaring lebih lanjut.
+                    </li>
+                  ) : null}
+                </>
+              )}
+            </ul>
+          </div>
+        ) : null}
+      </div>
     </div>
   )
 }
@@ -367,12 +369,12 @@ function BannerVersiDataset({
       <Alert variant="destructive">
         <AlertCircle className="size-4" />
         <AlertTitle>Metadata versi dataset belum tersedia</AlertTitle>
-        <AlertDescription className="mt-1 flex flex-wrap items-center justify-between gap-2">
+        <AlertDescription className="flex flex-wrap items-center justify-between gap-2">
           <span className="min-w-0 [overflow-wrap:anywhere]">
             Tombol unduh dinonaktifkan sampai versi dataset yang akan dicetak berhasil dimuat.
           </span>
           <Button
-            className="h-7 gap-1.5 text-xs"
+            className="gap-1.5 text-xs"
             onClick={onRetry}
             size="sm"
             type="button"
@@ -387,7 +389,7 @@ function BannerVersiDataset({
   }
 
   return (
-    <div className="rounded-xl border bg-card px-4 py-3.5">
+    <div className="rounded-xl border bg-card p-4">
       <div className="flex flex-wrap items-center gap-2">
         <ShieldCheck aria-hidden="true" className="size-4 shrink-0 text-status-surplus-fg" />
         <span className="text-sm font-semibold">Konfirmasi Versi Dataset pada Laporan</span>
@@ -406,7 +408,7 @@ function BannerVersiDataset({
           </Badge>
         ) : null}
       </div>
-      <dl className="mt-2.5 grid grid-cols-1 gap-x-6 gap-y-1.5 text-xs text-muted-foreground sm:grid-cols-2">
+      <dl className="mt-3 grid grid-cols-1 gap-x-6 gap-y-2 text-xs text-muted-foreground sm:grid-cols-2">
         <div className="min-w-0">
           <dt className="inline font-medium text-foreground">Dipublikasikan:</dt>{" "}
           <dd className="inline tabular-nums">{formatTanggalWaktuId(publishedAt)}</dd>
@@ -555,7 +557,7 @@ function PanelUnduhan({
         </Alert>
       ) : null}
 
-      <div className="flex flex-wrap gap-2.5">
+      <div className="flex flex-wrap gap-3">
         {config.formatTersedia.includes("pdf") ? (
           <TombolUnduh
             disabled={baseDisabled}
@@ -617,7 +619,7 @@ function KartuPreviewLaporan({
   const tanggalCetak = useMemo(() => formatTanggalId(new Date().toISOString()), [])
 
   return (
-    <Card className="max-h-[calc(100vh-6rem)] overflow-y-auto shadow-none lg:sticky lg:top-20">
+    <Card className="max-h-[calc(100svh-6rem)] overflow-y-auto shadow-none lg:sticky lg:top-20">
       <CardHeader>
         <div className="flex items-center gap-2">
           <ClipboardList aria-hidden="true" className="size-4 shrink-0 text-primary" />
@@ -652,7 +654,7 @@ function KartuPreviewLaporan({
 
         <div className="space-y-2">
           <p className="text-xs font-medium text-foreground">Metadata Footer Laporan:</p>
-          <dl className="space-y-1.5 rounded-lg border bg-muted/35 p-3 text-xs text-muted-foreground">
+          <dl className="space-y-2 rounded-xl bg-muted/25 p-3 text-xs text-muted-foreground">
             <div className="flex justify-between gap-3">
               <dt className="font-medium text-foreground">Versi Dataset</dt>
               <dd className="text-right tabular-nums">
@@ -683,7 +685,7 @@ function KartuPreviewLaporan({
           </dl>
         </div>
 
-        <div className="flex items-start gap-2 rounded-lg border border-dashed px-3 py-2.5 text-xs text-muted-foreground">
+        <div className="flex items-start gap-2 rounded-xl border border-dashed px-3 py-3 text-xs text-muted-foreground">
           <Printer aria-hidden="true" className="mt-0.5 size-3.5 shrink-0 text-foreground" />
           <p className="leading-relaxed">
             Output laporan dibuka di tab baru sebagai halaman A4 potret; simpan sebagai PDF lewat
@@ -759,8 +761,8 @@ export function LaporanPage() {
   return (
     <div className="mx-auto w-full max-w-7xl space-y-6 px-4 py-6 sm:px-6">
       <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div className="space-y-1.5">
-          <h1 className="font-display text-[1.75rem] leading-[1.2] font-bold tracking-[-0.02em] text-foreground">
+        <div className="space-y-1">
+          <h1 className="font-display text-2xl leading-[1.2] font-bold tracking-[-0.02em] text-foreground sm:text-[1.75rem]">
             Pusat Laporan &amp; Ekspor Data
           </h1>
           <p className="max-w-[70ch] text-sm leading-relaxed text-muted-foreground">
@@ -821,12 +823,12 @@ export function LaporanPage() {
                 <Alert variant="destructive">
                   <AlertCircle className="size-4" />
                   <AlertTitle>Gagal memuat daftar provinsi</AlertTitle>
-                  <AlertDescription className="mt-1 flex flex-wrap items-center gap-2">
+                  <AlertDescription className="flex flex-wrap items-center gap-2">
                     <span className="min-w-0 [overflow-wrap:anywhere]">
                       Daftar provinsi tidak dapat dimuat dari API.
                     </span>
                     <Button
-                      className="h-7 gap-1.5 text-xs"
+                      className="gap-1.5 text-xs"
                       onClick={() => void provincesQuery.refetch()}
                       size="sm"
                       type="button"

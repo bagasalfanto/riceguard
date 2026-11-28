@@ -147,6 +147,10 @@
 }
 
 @layer base {
+  html {
+    scroll-padding-top: 7rem;
+  }
+
   * {
     border-color: var(--border);
   }
@@ -222,6 +226,11 @@
   background-color: var(--muted);
 }
 
+.leaflet-container .leaflet-top,
+.leaflet-container .leaflet-bottom {
+  z-index: 440;
+}
+
 .leaflet-container .leaflet-interactive:focus,
 .leaflet-container .leaflet-interactive:focus-visible {
   outline: none;
@@ -251,7 +260,7 @@
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
   box-shadow: var(--hud-shadow);
-  padding: 5px 9px;
+  padding: 4px 8px;
   font-size: 12px;
   font-variant-numeric: tabular-nums;
 }
@@ -302,7 +311,7 @@
   color: var(--foreground);
   border: 1px solid var(--hud-border);
   border-radius: 9999px;
-  padding: 1px 6px;
+  padding: 2px 8px;
   font-size: 10px;
   font-weight: 600;
   font-variant-numeric: tabular-nums;

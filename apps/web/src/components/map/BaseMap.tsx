@@ -164,7 +164,7 @@ function ResetViewControl({ onReset }: { onReset?: () => void }) {
     <div className="pointer-events-auto absolute top-3 right-3 z-[450]">
       <Button
         aria-label="Reset tampilan peta ke seluruh Indonesia"
-        className="h-8 gap-1.5 rounded-full border-(--hud-border) bg-(--hud-bg) px-3 text-xs font-medium text-foreground shadow-(--hud-shadow) backdrop-blur-md hover:bg-card"
+        className="h-9 gap-1.5 rounded-full border-(--hud-border) bg-(--hud-bg) px-3 text-xs font-medium text-foreground shadow-(--hud-shadow) backdrop-blur-md hover:bg-card"
         onClick={() => {
           map.setView(INDONESIA_CENTER, INDONESIA_ZOOM, {
             animate: !prefersReducedMotion(),

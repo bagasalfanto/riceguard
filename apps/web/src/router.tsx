@@ -73,7 +73,7 @@ const AdminAuditLogPage = lazy(() =>
 
 function Fallback() {
   return (
-    <div className="mx-auto w-full max-w-7xl space-y-3 px-4 py-8">
+    <div className="mx-auto w-full max-w-7xl space-y-4 px-4 py-6 sm:px-6">
       <Skeleton className="h-8 w-64" />
       <Skeleton className="h-4 w-full max-w-xl" />
       <Skeleton className="h-64 w-full" />
@@ -91,11 +91,11 @@ function AdminSessionBoundary() {
 
 function PublicNotFound() {
   return (
-    <div className="mx-auto flex max-w-xl flex-col items-center px-4 py-20 text-center">
+    <div className="mx-auto flex max-w-xl flex-col items-center px-4 py-20 text-center sm:px-6">
       <h1 className="font-display text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
         Halaman Tidak Ditemukan
       </h1>
-      <p className="mt-2.5 text-sm leading-relaxed text-muted-foreground">
+      <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
         Periksa kembali alamat halaman, atau kembali ke dasbor utama.
       </p>
       <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
@@ -112,11 +112,11 @@ function PublicNotFound() {
 
 function AdminNotFound() {
   return (
-    <div className="mx-auto flex max-w-xl flex-col items-center px-4 py-20 text-center">
+    <div className="mx-auto flex max-w-xl flex-col items-center px-4 py-20 text-center sm:px-6">
       <h1 className="font-display text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
         Halaman Admin Tidak Ditemukan
       </h1>
-      <p className="mt-2.5 text-sm leading-relaxed text-muted-foreground">
+      <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
         Periksa kembali alamat panel admin atau pilih menu di sebelah kiri.
       </p>
       <div className="mt-6">

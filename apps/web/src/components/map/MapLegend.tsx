@@ -22,7 +22,15 @@ function swatchPatternClass(pola?: "solid" | "garis" | "titik"): string {
   return "riceguard-pattern-solid"
 }
 
-export function MapLegend({ layerData }: { layerData?: MapLayerResponse }) {
+export function MapLegend({
+  layerData,
+  inline = false,
+  className,
+}: {
+  layerData?: MapLayerResponse
+  inline?: boolean
+  className?: string
+}) {
   const [collapsed, setCollapsed] = useState(false)
 
   const statusCounts = useMemo(() => {
@@ -46,14 +54,20 @@ export function MapLegend({ layerData }: { layerData?: MapLayerResponse }) {
         : "Legenda Kebutuhan (Kuantil)"
 
   return (
-    <div className="pointer-events-auto absolute bottom-3 left-3 z-[450] w-64 max-w-[calc(100%-5rem)] overflow-hidden rounded-2xl border border-(--hud-border) bg-(--hud-bg) text-card-foreground shadow-(--hud-shadow) backdrop-blur-md">
+    <div
+      className={cn(
+        "pointer-events-auto w-64 max-w-[calc(100%-3rem)] overflow-hidden rounded-2xl border border-(--hud-border) bg-(--hud-bg) text-card-foreground shadow-(--hud-shadow) backdrop-blur-md",
+        !inline && "absolute bottom-3 left-3 z-[450] max-w-[calc(100%-5rem)]",
+        className,
+      )}
+    >
       <button
         aria-expanded={!collapsed}
-        className="flex w-full items-center justify-between gap-2 px-3.5 py-2.5 text-left text-xs font-semibold transition-colors hover:bg-accent/60"
+        className="flex w-full items-center justify-between gap-2 px-3 py-2 text-left text-xs font-semibold transition-colors hover:bg-accent/60"
         onClick={() => setCollapsed((c) => !c)}
         type="button"
       >
-        <span className="flex min-w-0 items-center gap-1.5">
+        <span className="flex min-w-0 items-center gap-2">
           <Info aria-hidden="true" className="size-3.5 shrink-0 text-primary" />
           <span className="min-w-0 truncate" title={title}>
             {title}
@@ -67,7 +81,7 @@ export function MapLegend({ layerData }: { layerData?: MapLayerResponse }) {
       </button>
 
       {!collapsed ? (
-        <div className="max-h-52 space-y-1.5 overflow-y-auto border-t border-(--hud-border) px-3.5 py-2.5 text-xs">
+        <div className="max-h-52 space-y-2 overflow-y-auto border-t border-(--hud-border) p-3 text-xs">
           {layerData.classes.map((cls, idx) => {
             const statusLabel =
               layerData.layer === "status" && cls.key

@@ -433,12 +433,12 @@ export function AnalisisListView() {
 
   return (
     <div className="mx-auto w-full max-w-7xl space-y-6 px-4 py-6 sm:px-6">
-      <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
-        <div className="min-w-0">
-          <h1 className="font-display text-2xl font-bold tracking-[-0.02em] sm:text-[1.75rem]">
+      <header className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div className="min-w-0 space-y-1">
+          <h1 className="font-display text-2xl leading-[1.2] font-bold tracking-[-0.02em] sm:text-[1.75rem]">
             Analisis Wilayah {labelJumlah}
           </h1>
-          <p className="mt-1 text-sm text-muted-foreground">
+          <p className="text-sm text-muted-foreground">
             Perbandingan produksi, konsumsi, estimasi kebutuhan, dan neraca beras {labelSemua} tahun{" "}
             {activeYear}. Klik baris provinsi untuk melihat pembuktian rumus terisi.
           </p>
@@ -448,9 +448,10 @@ export function AnalisisListView() {
             {provincesQuery.data.total} provinsi &middot; v{provincesQuery.data.version.version_no}
           </Badge>
         ) : null}
-      </div>
+      </header>
 
       <Tabs
+        className="gap-4"
         onValueChange={(val) => updateParams({ tab: val === "tabel" ? null : val })}
         value={activeTab}
       >
@@ -471,17 +472,17 @@ export function AnalisisListView() {
           </TabsList>
         </div>
 
-        <TabsContent className="mt-4 space-y-4" value="tabel">
+        <TabsContent className="space-y-4" value="tabel">
           {/* Bilah Filter */}
-          <div className="flex flex-wrap items-center gap-3 rounded-xl border bg-card p-3.5 text-xs">
+          <div className="flex flex-wrap items-center gap-3 rounded-xl border bg-card p-4 text-xs">
             <div className="relative w-full sm:w-72">
               <Search
                 aria-hidden="true"
-                className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground"
+                className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
               />
               <Input
                 aria-label="Cari nama provinsi atau kode BPS"
-                className="h-8 pr-8 pl-8 text-xs"
+                className="h-9 pr-9 pl-9 text-xs"
                 onChange={(e) => setSearchInput(e.target.value)}
                 placeholder="Cari nama atau kode BPS (mis: 31)..."
                 type="text"
@@ -490,12 +491,12 @@ export function AnalisisListView() {
               {searchInput ? (
                 <Button
                   aria-label="Hapus pencarian"
-                  className="absolute top-1/2 right-1 size-6 -translate-y-1/2"
+                  className="absolute top-1/2 right-1 -translate-y-1/2 rounded-full"
                   onClick={() => {
                     setSearchInput("")
                     updateParams({ q: null })
                   }}
-                  size="icon-xs"
+                  size="icon-sm"
                   type="button"
                   variant="ghost"
                 >
@@ -504,11 +505,11 @@ export function AnalisisListView() {
               ) : null}
             </div>
 
-            <label className="flex min-w-0 max-w-full items-center gap-1.5">
+            <label className="flex min-w-0 max-w-full items-center gap-2">
               <span className="text-muted-foreground">Status:</span>
               <select
                 aria-label="Filter status"
-                className="h-8 min-w-0 max-w-full rounded-lg border bg-background px-2.5 text-xs font-medium text-foreground focus-visible:outline-2 focus-visible:outline-ring"
+                className="h-9 min-w-0 max-w-full rounded-lg border bg-background px-3 text-xs font-medium text-foreground focus-visible:outline-2 focus-visible:outline-ring"
                 onChange={(e) => updateParams({ status: e.target.value || null })}
                 value={statusFilter}
               >
@@ -521,11 +522,11 @@ export function AnalisisListView() {
               </select>
             </label>
 
-            <label className="flex min-w-0 max-w-full items-center gap-1.5">
+            <label className="flex min-w-0 max-w-full items-center gap-2">
               <span className="text-muted-foreground">Pulau:</span>
               <select
                 aria-label="Filter pulau"
-                className="h-8 min-w-0 max-w-full rounded-lg border bg-background px-2.5 text-xs font-medium text-foreground focus-visible:outline-2 focus-visible:outline-ring"
+                className="h-9 min-w-0 max-w-full rounded-lg border bg-background px-3 text-xs font-medium text-foreground focus-visible:outline-2 focus-visible:outline-ring"
                 onChange={(e) => updateParams({ pulau: e.target.value || null })}
                 value={pulauFilter}
               >
@@ -540,7 +541,7 @@ export function AnalisisListView() {
 
             {hasFilters ? (
               <Button
-                className="h-8 gap-1 rounded-lg text-xs"
+                className="h-9 gap-1.5 rounded-lg text-xs"
                 onClick={() => {
                   setSearchInput("")
                   updateParams({ status: null, pulau: null, q: null })
@@ -549,7 +550,7 @@ export function AnalisisListView() {
                 type="button"
                 variant="ghost"
               >
-                <RotateCcw aria-hidden="true" className="size-3" />
+                <RotateCcw aria-hidden="true" className="size-3.5" />
                 Reset filter
               </Button>
             ) : null}
@@ -605,7 +606,7 @@ export function AnalisisListView() {
               </CardContent>
             </Card>
           ) : (
-            <div className="overflow-hidden rounded-xl border bg-card">
+            <div className="isolate z-0 overflow-hidden rounded-xl border bg-card">
               <div className="overflow-x-auto">
               <Table>
                 <TableHeader className="bg-muted/50">
@@ -614,6 +615,7 @@ export function AnalisisListView() {
                       {hg.headers.map((header) => (
                         <TableHead
                           className={cn(
+                            "first:pl-4 last:pr-4 sm:first:pl-5 sm:last:pr-5",
                             header.id === "provinsi" &&
                               "sticky left-0 z-10 bg-muted/95 backdrop-blur-xs lg:static lg:bg-transparent",
                           )}
@@ -637,6 +639,7 @@ export function AnalisisListView() {
                       {row.getVisibleCells().map((cell) => (
                         <TableCell
                           className={cn(
+                            "first:pl-4 last:pr-4 sm:first:pl-5 sm:last:pr-5",
                             cell.column.id === "provinsi" &&
                               "sticky left-0 z-10 max-w-[140px] whitespace-normal bg-card/95 backdrop-blur-xs sm:max-w-none lg:static lg:bg-transparent",
                           )}
@@ -652,15 +655,16 @@ export function AnalisisListView() {
               </div>
               <TablePager
                 {...tabelPager}
+                className="flex flex-wrap items-center justify-between gap-2 border-t px-4 py-3 text-xs text-muted-foreground sm:px-5"
                 onPageChange={tabelPager.setPage}
               />
             </div>
           )}
         </TabsContent>
 
-        <TabsContent className="mt-4 space-y-4" value="ranking">
-          <Card className="shadow-none">
-            <CardHeader className="pb-3">
+        <TabsContent className="space-y-4" value="ranking">
+          <Card className="gap-4 py-5 shadow-none">
+            <CardHeader>
               <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <div>
                   <CardTitle className="font-display text-base font-bold">
@@ -789,7 +793,7 @@ export function AnalisisListView() {
                   })}
                   <TablePager
                     {...rankingPager}
-                    className="flex flex-wrap items-center justify-between gap-2 pt-3 text-xs text-muted-foreground"
+                    className="mt-2 flex flex-wrap items-center justify-between gap-2 border-t pt-3 text-xs text-muted-foreground"
                     onPageChange={rankingPager.setPage}
                   />
                 </div>

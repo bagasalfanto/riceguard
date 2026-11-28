@@ -86,7 +86,7 @@ function ToggleTemaButton() {
       aria-label={gelap ? "Aktifkan tema terang" : "Aktifkan tema gelap"}
       className="rounded-full"
       onClick={toggle}
-      size="icon-sm"
+      size="icon"
       type="button"
       variant="ghost"
     >
@@ -107,7 +107,7 @@ export function AdminLayout() {
 
   if (status === "loading" || status === "checking") {
     return (
-      <div className="mx-auto flex min-h-svh max-w-5xl flex-col justify-center gap-4 px-4 py-12">
+      <div className="mx-auto flex min-h-svh max-w-6xl flex-col justify-center gap-4 px-4 py-8 sm:px-6 lg:px-8">
         <Skeleton className="h-8 w-56" />
         <Skeleton className="h-4 w-80 max-w-full" />
         <div className="grid gap-4 sm:grid-cols-3">
@@ -135,7 +135,7 @@ export function AdminLayout() {
         <Alert variant="destructive">
           <ShieldAlert aria-hidden="true" />
           <AlertTitle>Akses Ditolak (403 Forbidden)</AlertTitle>
-          <AlertDescription className="space-y-3">
+          <AlertDescription className="gap-3">
             <p>
               {authError ||
                 "Akun Supabase yang sedang masuk tidak memiliki hak akses admin RiceGuard."}
@@ -146,7 +146,7 @@ export function AdminLayout() {
                 <span className="font-medium [overflow-wrap:anywhere]">{session.user.email}</span>
               </p>
             ) : null}
-            <div className="flex flex-wrap gap-2 pt-1">
+            <div className="flex flex-wrap gap-2">
               <Button onClick={() => void signOut()} size="sm" variant="destructive">
                 <LogOut aria-hidden="true" className="size-4" />
                 Keluar Akun
@@ -167,9 +167,9 @@ export function AdminLayout() {
         <Alert variant="destructive">
           <AlertTriangle aria-hidden="true" />
           <AlertTitle>Gagal Memverifikasi Sesi Admin</AlertTitle>
-          <AlertDescription className="space-y-3">
+          <AlertDescription className="gap-3">
             <p>{authError || "Terjadi gangguan saat menghubungi API admin."}</p>
-            <div className="flex flex-wrap gap-2 pt-1">
+            <div className="flex flex-wrap gap-2">
               <Button onClick={() => void retryVerify()} size="sm" variant="outline">
                 Coba Lagi
               </Button>
@@ -195,7 +195,7 @@ export function AdminLayout() {
               <Sprout aria-hidden="true" className="size-4" />
             </span>
             <span>RiceGuard</span>
-            <Badge className="ml-0.5 border-transparent bg-accent-lime font-semibold text-accent-lime-foreground">
+            <Badge className="border-transparent bg-accent-lime font-semibold text-accent-lime-foreground">
               Admin
             </Badge>
           </Link>
@@ -207,7 +207,7 @@ export function AdminLayout() {
         </div>
 
         <div className="space-y-3 border-t p-4">
-          <div className="flex items-start gap-2.5 rounded-xl border bg-card p-2.5">
+          <div className="flex items-start gap-2.5 rounded-xl border bg-card p-3">
             <UserCheck aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-primary" />
             <div className="min-w-0 flex-1">
               <p className="truncate text-sm font-medium text-card-foreground" title={namaAdmin}>
@@ -240,16 +240,16 @@ export function AdminLayout() {
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b bg-background/90 px-4 backdrop-blur-md lg:hidden">
+        <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b bg-background/90 px-4 backdrop-blur-md sm:px-6 lg:hidden">
           <div className="flex items-center gap-2">
             <Sheet onOpenChange={setMobileOpen} open={mobileOpen}>
               <SheetTrigger asChild>
-                <Button aria-label="Buka menu admin" size="icon-sm" variant="ghost">
+                <Button aria-label="Buka menu admin" size="icon" variant="ghost">
                   <Menu aria-hidden="true" className="size-5" />
                 </Button>
               </SheetTrigger>
               <SheetContent
-                className="flex flex-col bg-sidebar p-0 text-sidebar-foreground"
+                className="flex flex-col gap-0 bg-sidebar p-0 text-sidebar-foreground"
                 side="left"
               >
                 <div className="flex h-14 items-center gap-2 border-b px-4">
@@ -266,7 +266,7 @@ export function AdminLayout() {
                 </div>
                 <Separator />
                 <div className="space-y-3 p-4">
-                  <div className="rounded-xl border bg-card p-2.5">
+                  <div className="rounded-xl border bg-card p-3">
                     <p className="truncate text-sm font-medium text-card-foreground" title={namaAdmin}>
                       {namaAdmin}
                     </p>

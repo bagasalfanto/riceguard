@@ -6,7 +6,7 @@ import { Link, NavLink } from "react-router-dom"
 import { YearSelect } from "@/components/layout/YearSelect"
 import { Button } from "@/components/ui/button"
 import { Separator } from "@/components/ui/separator"
-import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet"
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet"
 import { useForecastStatus } from "@/features/forecast/forecastData"
 import { useTahun } from "@/hooks/useTahun"
 import { useTema } from "@/hooks/useTema"
@@ -97,7 +97,7 @@ export function Header() {
 
   return (
     <header className="sticky top-0 z-40 border-b bg-background/90 backdrop-blur-md">
-      <div className="mx-auto flex min-h-14 max-w-7xl items-center gap-2 px-4">
+      <div className="mx-auto flex min-h-14 max-w-7xl items-center gap-2 px-4 sm:px-6">
         <Link className="flex shrink-0 items-center gap-2 font-display font-bold tracking-tight" to={`/${suffix}`}>
           <Sprout aria-hidden="true" className="size-5 text-primary" />
           RiceGuard
@@ -105,16 +105,15 @@ export function Header() {
 
         <Separator className="mx-2 hidden h-6 xl:block" orientation="vertical" />
 
-        <nav aria-label="Navigasi utama" className="hidden min-w-0 flex-1 items-center gap-0.5 overflow-x-auto xl:flex">
+        <nav aria-label="Navigasi utama" className="hidden min-w-0 flex-1 items-center gap-1 overflow-x-auto xl:flex">
           <TautanMenu items={visibleMenu} />
         </nav>
 
-        <div className="ml-auto flex shrink-0 items-center gap-1.5">
+        <div className="ml-auto flex shrink-0 items-center gap-2">
           <YearSelect />
           <Button
             asChild
             className="bg-accent-lime font-semibold text-accent-lime-foreground hover:bg-accent-lime hover:brightness-95"
-            size="sm"
           >
             <Link aria-label="Unduh Laporan" to={`/laporan${suffix}`}>
               <FileDown aria-hidden="true" />
@@ -129,8 +128,10 @@ export function Header() {
               </Button>
             </SheetTrigger>
             <SheetContent side="right">
-              <SheetTitle className="font-display">Menu</SheetTitle>
-              <nav aria-label="Navigasi utama (seluler)" className="mt-4 flex flex-col gap-1">
+              <SheetHeader className="border-b">
+                <SheetTitle className="font-display">Menu</SheetTitle>
+              </SheetHeader>
+              <nav aria-label="Navigasi utama (seluler)" className="flex flex-col gap-1 p-4">
                 <TautanMenu items={visibleMenu} onKlik={() => setMenuTerbuka(false)} />
               </nav>
             </SheetContent>

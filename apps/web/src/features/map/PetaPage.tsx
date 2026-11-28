@@ -124,11 +124,11 @@ function LayerRadioPills({
   return (
     <div
       aria-label="Pilih layer peta"
-      className="flex flex-wrap items-center gap-1"
+      className="flex flex-wrap items-center gap-2"
       role="radiogroup"
     >
       {!compact ? (
-        <span className="mr-1 inline-flex items-center gap-1 pl-1 text-[11px] font-medium text-muted-foreground">
+        <span className="inline-flex items-center gap-1.5 pl-1 text-[11px] font-medium text-muted-foreground">
           <Layers aria-hidden="true" className="size-3.5 text-primary" />
           Layer
         </span>
@@ -197,7 +197,7 @@ function BasemapAndLabelControls({
         <span className="sr-only">Pilih gaya basemap</span>
         <select
           aria-label="Pilih gaya basemap"
-          className="h-8 rounded-full border border-(--hud-border) bg-card px-3 text-xs font-medium text-foreground focus-visible:outline-2 focus-visible:outline-ring"
+          className="h-9 rounded-full border border-(--hud-border) bg-card px-3 text-xs font-medium text-foreground focus-visible:outline-2 focus-visible:outline-ring"
           onChange={(e) => onChangeBasemap(e.target.value as BasemapId)}
           value={basemap}
         >
@@ -213,7 +213,7 @@ function BasemapAndLabelControls({
       <button
         aria-checked={showCentroidLabels}
         className={cn(
-          "inline-flex h-8 items-center gap-1.5 rounded-full border px-3 text-xs font-medium transition-colors duration-150",
+          "inline-flex h-9 items-center gap-1.5 rounded-full border px-3 text-xs font-medium transition-colors duration-150",
           showCentroidLabels
             ? "border-transparent bg-accent-lime font-semibold text-accent-lime-foreground"
             : "border-(--hud-border) bg-card text-muted-foreground hover:bg-accent hover:text-accent-foreground",
@@ -290,7 +290,7 @@ function CompareMapPanel({
 
   return (
     <div className="flex flex-col overflow-hidden rounded-xl border bg-card">
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b px-3.5 py-2.5">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b px-4 py-3">
         <div className="flex items-center gap-2">
           <Badge className="text-xs" variant={panelId === "a" ? "secondary" : "default"}>
             {label}
@@ -520,14 +520,14 @@ export function PetaPage() {
 
       {/* Mode Banding 2 Tahun (?compare=1) */}
       {compareMode ? (
-        <div className="flex-1 space-y-4 p-4 sm:p-5">
+        <div className="mx-auto w-full max-w-7xl flex-1 space-y-6 px-4 py-6 sm:px-6">
           <div className="flex flex-col gap-3 rounded-2xl border bg-card p-4">
             <div className="flex flex-col gap-2 lg:flex-row lg:items-center lg:justify-between">
-              <div>
-                <h1 className="font-display text-xl font-bold tracking-tight">
+              <div className="min-w-0 space-y-1">
+                <h1 className="font-display text-2xl leading-[1.2] font-bold tracking-[-0.02em] sm:text-[1.75rem]">
                   Peta Interaktif Keseimbangan Beras
                 </h1>
-                <p className="mt-0.5 text-xs text-muted-foreground">
+                <p className="text-xs text-muted-foreground sm:text-sm">
                   Perbandingan peta neraca beras tahun {tahunA} dan {tahunB} dengan sinkronisasi
                   zoom &amp; geser.
                 </p>
@@ -675,7 +675,7 @@ export function PetaPage() {
           ) : null}
         </div>
       ) : error ? (
-        <div className="mx-auto w-full max-w-3xl px-4 py-8">
+        <div className="mx-auto w-full max-w-3xl px-4 py-8 sm:px-6">
           <Alert variant="destructive">
             <AlertCircle aria-hidden="true" />
             <AlertTitle>Gagal memuat data peta</AlertTitle>
@@ -699,13 +699,13 @@ export function PetaPage() {
           </Alert>
         </div>
       ) : isLoading || !geoQuery.data ? (
-        <div className="relative flex-1 p-4">
-          <Skeleton className="h-[72svh] w-full rounded-2xl lg:h-[calc(100svh-3.5rem-2.5rem-2rem)]" />
+        <div className="relative flex flex-1 p-4 sm:p-6">
+          <Skeleton className="h-[72svh] w-full flex-1 rounded-2xl lg:h-full lg:min-h-[480px]" />
         </div>
       ) : (
         /* Mode Kanvas Penuh dengan 4 Zona Frosted-Light HUD */
         <div className="flex min-h-0 flex-1 flex-col">
-          <div className="relative h-[72svh] min-h-[440px] w-full flex-1 overflow-hidden lg:h-[calc(100svh-3.5rem-2.5rem)]">
+          <div className="relative h-[72svh] min-h-[480px] w-full flex-1 overflow-hidden lg:h-full">
             <BaseMap
               ariaLabel={`Peta sebaran surplus, seimbang, dan defisit beras ${provinces.length} provinsi tahun ${activeYear}`}
               basemap={basemap}
@@ -716,7 +716,7 @@ export function PetaPage() {
               overlay={
                 <>
                   {/* Zona 1: Top-Left HUD — Judul, Pencarian, Filter Status/Pulau & Mode Banding */}
-                  <div className="pointer-events-auto absolute top-3 left-3 z-[460] w-[calc(100%-4.25rem)] max-w-[356px] space-y-2 overflow-y-auto rounded-2xl border border-(--hud-border) bg-(--hud-bg) p-3 shadow-(--hud-shadow) backdrop-blur-md max-h-[calc(100%-1.5rem)] lg:w-[min(356px,calc(60%-1.5rem))]">
+                  <div className="pointer-events-auto absolute top-3 left-3 z-[460] w-[calc(100%-4.25rem)] max-w-[356px] space-y-2 rounded-2xl border border-(--hud-border) bg-(--hud-bg) p-3 shadow-(--hud-shadow) backdrop-blur-md lg:w-[min(356px,calc(58%-1.5rem))]">
                     <div className="flex min-w-0 items-center justify-between gap-2">
                       <h1
                         className="min-w-0 truncate font-display text-sm font-bold tracking-tight text-foreground"
@@ -739,10 +739,10 @@ export function PetaPage() {
                       selectedCode={selectedCode}
                     />
 
-                    <div className="flex flex-wrap items-center gap-1.5">
+                    <div className="flex flex-wrap items-center gap-2">
                       <select
                         aria-label="Filter status provinsi"
-                        className="h-8 min-w-0 flex-1 rounded-lg border border-(--hud-border) bg-card px-2.5 text-xs font-medium text-foreground focus-visible:outline-2 focus-visible:outline-ring"
+                        className="h-9 min-w-0 flex-1 rounded-lg border border-(--hud-border) bg-card px-2.5 text-xs font-medium text-foreground focus-visible:outline-2 focus-visible:outline-ring lg:h-8"
                         onChange={(e) => updateParam({ status: e.target.value || null })}
                         value={statusFilter}
                       >
@@ -756,7 +756,7 @@ export function PetaPage() {
 
                       <select
                         aria-label="Filter pulau"
-                        className="h-8 min-w-0 flex-1 rounded-lg border border-(--hud-border) bg-card px-2.5 text-xs font-medium text-foreground focus-visible:outline-2 focus-visible:outline-ring"
+                        className="h-9 min-w-0 flex-1 rounded-lg border border-(--hud-border) bg-card px-2.5 text-xs font-medium text-foreground focus-visible:outline-2 focus-visible:outline-ring lg:h-8"
                         onChange={(e) => updateParam({ pulau: e.target.value || null })}
                         value={pulauFilter}
                       >
@@ -771,7 +771,7 @@ export function PetaPage() {
                       {hasFilter ? (
                         <Button
                           aria-label="Reset filter peta"
-                          className="h-8 gap-1 rounded-lg px-2 text-xs"
+                          className="gap-1 rounded-lg px-2 text-xs"
                           onClick={() => updateParam({ status: null, pulau: null })}
                           size="sm"
                           type="button"
@@ -786,7 +786,7 @@ export function PetaPage() {
                     {canCompare ? (
                       <Button
                         aria-pressed={compareMode}
-                        className="h-8 w-full justify-center gap-1.5 rounded-xl text-xs"
+                        className="w-full justify-center gap-1.5 rounded-xl text-xs"
                         onClick={handleToggleCompare}
                         size="sm"
                         type="button"
@@ -798,8 +798,8 @@ export function PetaPage() {
                     ) : null}
                   </div>
 
-                  {/* Zona 2: Top-Right HUD (Desktop/Tablet) — Basemap & Label Nilai di kiri tombol Seluruh Indonesia */}
-                  <div className="pointer-events-auto absolute top-3 right-[176px] z-[460] hidden rounded-2xl border border-(--hud-border) bg-(--hud-bg) p-1.5 shadow-(--hud-shadow) backdrop-blur-md xl:flex">
+                  {/* Zona 2: Top-Right HUD (Desktop xl+) — Basemap & Label Nilai di kiri tombol Seluruh Indonesia */}
+                  <div className="pointer-events-auto absolute top-3 right-44 z-[460] hidden rounded-2xl border border-(--hud-border) bg-(--hud-bg) p-1.5 shadow-(--hud-shadow) backdrop-blur-md xl:flex">
                     <BasemapAndLabelControls
                       basemap={basemap}
                       onChangeBasemap={setBasemap}
@@ -808,20 +808,22 @@ export function PetaPage() {
                     />
                   </div>
 
-                  {/* Zona 3: Bottom-Left HUD — MapLegend + Pil Layer (desktop) */}
-                  <MapLegend layerData={layerQuery.data} />
+                  {/* Zona 3: Bottom HUD — MapLegend + Pil Layer dalam flex anti-tabrakan */}
+                  <div className="pointer-events-none absolute inset-x-3 bottom-3 z-[460] flex items-end justify-between gap-3 pr-12">
+                    <MapLegend inline layerData={layerQuery.data} />
 
-                  <div className="pointer-events-auto absolute bottom-3 left-[276px] z-[460] hidden rounded-2xl border border-(--hud-border) bg-(--hud-bg) p-1.5 shadow-(--hud-shadow) backdrop-blur-md lg:flex">
-                    <LayerRadioPills
-                      activeLayer={activeLayer}
-                      onSelectLayer={(id) => updateParam({ layer: id === "status" ? null : id })}
-                    />
+                    <div className="pointer-events-auto hidden rounded-2xl border border-(--hud-border) bg-(--hud-bg) p-1.5 shadow-(--hud-shadow) backdrop-blur-md xl:flex">
+                      <LayerRadioPills
+                        activeLayer={activeLayer}
+                        onSelectLayer={(id) => updateParam({ layer: id === "status" ? null : id })}
+                      />
+                    </div>
                   </div>
 
-                  {/* Zona 4: Right Floating Inspector Card (Desktop lg+, w-[360px]) */}
+                  {/* Zona 4: Right Floating Inspector Card (Desktop lg+, aman di atas ZoomControl & bar bawah) */}
                   <aside
                     aria-label="Detail provinsi terpilih"
-                    className="pointer-events-auto absolute top-14 right-3 z-[460] hidden max-h-[calc(100%-6.25rem)] w-[clamp(280px,40%,360px)] overflow-y-auto rounded-2xl lg:block"
+                    className="pointer-events-auto absolute top-14 right-3 bottom-24 z-[460] hidden w-[clamp(280px,36%,360px)] overflow-y-auto rounded-2xl lg:block"
                   >
                     <ProvinceDetailPanel
                       floating

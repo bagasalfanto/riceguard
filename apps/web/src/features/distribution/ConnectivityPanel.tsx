@@ -85,18 +85,18 @@ export function ConnectivityPanel({
   return (
     <div
       className={cn(
-        "flex flex-col gap-3.5 text-card-foreground",
+        "flex flex-col gap-4 text-card-foreground",
         floating
           ? "rounded-2xl border border-(--hud-border) bg-(--hud-bg) p-4 shadow-(--hud-shadow) backdrop-blur-md"
           : "rounded-xl border bg-card p-5",
       )}
     >
-      <div>
+      <div className="space-y-1">
         <h2 className="flex items-center gap-2 font-display text-sm font-bold tracking-tight text-foreground">
           <Compass aria-hidden="true" className="size-4 shrink-0 text-primary" />
           <span>Konektivitas Pulau</span>
         </h2>
-        <p className="mt-0.5 text-xs text-muted-foreground">
+        <p className="text-xs text-muted-foreground">
           Proporsi alur alokasi dalam klaster pulau sama vs lintas pulau.
         </p>
       </div>
@@ -117,13 +117,13 @@ export function ConnectivityPanel({
           </AlertDescription>
         </Alert>
       ) : isLoading ? (
-        <div className="space-y-2.5">
+        <div className="space-y-3">
           <Skeleton className="h-4 w-full" />
           <Skeleton className="h-20 w-full rounded-xl" />
           <Skeleton className="h-20 w-full rounded-xl" />
         </div>
       ) : stats.totalCount === 0 ? (
-        <div className="rounded-xl bg-muted/45 p-3.5 text-xs text-muted-foreground">
+        <div className="rounded-xl bg-muted/45 p-3 text-xs text-muted-foreground">
           Belum ada pasangan rekomendasi distribusi untuk dianalisis konektivitasnya.
         </div>
       ) : (
@@ -157,7 +157,7 @@ export function ConnectivityPanel({
           </div>
 
           {/* Ringkasan Satu Pulau & Lintas Pulau (tanpa nested bordered card) */}
-          <div className={cn("grid grid-cols-1 gap-2.5 border-t pt-3 sm:grid-cols-2 lg:grid-cols-1", dividerBorder)}>
+          <div className={cn("grid grid-cols-1 gap-3 border-t pt-3 sm:grid-cols-2 lg:grid-cols-1", dividerBorder)}>
             <div className="min-w-0 rounded-xl bg-status-surplus/10 p-3">
               <div className="flex flex-wrap items-center justify-between gap-1.5">
                 <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-status-surplus-fg">

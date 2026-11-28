@@ -24,12 +24,12 @@ export function YearSelect() {
     tahunValid || daftar.length === 0 ? (tahun ?? data?.tahun_terbaru ?? undefined) : (data?.tahun_terbaru ?? daftar[0]?.tahun)
 
   if (isLoading) {
-    return <Skeleton aria-label="Memuat tahun data" className="h-8 min-h-8 w-24 rounded-full" />
+    return <Skeleton aria-label="Memuat tahun data" className="h-9 min-h-9 w-24 rounded-full" />
   }
 
   if (isError) {
     return (
-      <span className="inline-flex min-h-8 items-center gap-1.5 rounded-full border border-border/80 bg-card px-3 text-xs font-medium text-muted-foreground">
+      <span className="inline-flex min-h-9 items-center gap-2 rounded-full border border-border/80 bg-card px-3 text-xs font-medium text-muted-foreground">
         <CalendarDays aria-hidden="true" className="size-3.5 shrink-0 text-primary" />
         <span>{tahun ? `Data ${tahun}` : "Tahun tidak termuat"}</span>
       </span>
@@ -38,7 +38,7 @@ export function YearSelect() {
 
   if (daftar.length <= 1) {
     return (
-      <span className="inline-flex min-h-8 items-center gap-1.5 rounded-full border border-border/80 bg-card px-3 text-xs font-medium text-foreground tabular-nums">
+      <span className="inline-flex min-h-9 items-center gap-2 rounded-full border border-border/80 bg-card px-3 text-xs font-medium text-foreground tabular-nums">
         <CalendarDays aria-hidden="true" className="size-3.5 shrink-0 text-primary" />
         <span>{aktif ? `Data ${aktif}` : "Belum ada data"}</span>
       </span>
@@ -46,7 +46,7 @@ export function YearSelect() {
   }
 
   return (
-    <label className="inline-flex min-h-8 items-center gap-1.5 rounded-full border border-input bg-card px-2.5 text-xs font-medium text-foreground transition-colors hover:bg-accent/60">
+    <label className="inline-flex min-h-9 items-center gap-2 rounded-full border border-input bg-card px-3 text-xs font-medium text-foreground transition-colors hover:bg-accent/60">
       <CalendarDays aria-hidden="true" className="size-3.5 shrink-0 text-primary" />
       <span className="sr-only">Pilih tahun data</span>
       <select

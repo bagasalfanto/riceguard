@@ -50,15 +50,15 @@ export function SurplusTable({
   )
 
   return (
-    <Card className="gap-3 overflow-hidden py-4 shadow-none">
-      <CardHeader className="px-4 sm:px-5">
+    <Card className="overflow-hidden shadow-none" density="flush">
+      <CardHeader className="border-b px-4 sm:px-5">
         <div className="flex flex-wrap items-start justify-between gap-2">
-          <div className="min-w-0">
+          <div className="min-w-0 space-y-1">
             <CardTitle className="flex items-center gap-2 font-display text-base font-bold">
               <ArrowUpRight aria-hidden="true" className="size-4 shrink-0 text-status-surplus-fg" />
               Provinsi Pemasok (Surplus)
             </CardTitle>
-            <CardDescription className="mt-1">
+            <CardDescription>
               Urut neraca beras surplus terbesar. Menunjukkan porsi surplus terpakai dibanding sisa
               cadangan.
             </CardDescription>
@@ -72,10 +72,12 @@ export function SurplusTable({
         </div>
       </CardHeader>
 
-      <CardContent className="px-0">
+      <CardContent>
         {items.length === 0 ? (
-          <div className="mx-4 rounded-xl bg-muted/45 p-4 text-xs text-muted-foreground sm:mx-5">
-            Tidak ada provinsi berstatus surplus pada versi dataset ini.
+          <div className="p-4 sm:p-5">
+            <div className="rounded-xl bg-muted/45 p-4 text-xs text-muted-foreground">
+              Tidak ada provinsi berstatus surplus pada versi dataset ini.
+            </div>
           </div>
         ) : (
           <>

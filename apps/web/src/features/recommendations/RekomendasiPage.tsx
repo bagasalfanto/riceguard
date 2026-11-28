@@ -31,8 +31,8 @@ export function RekomendasiPage() {
 
       <div className="mx-auto w-full max-w-7xl space-y-6 px-4 py-6 sm:px-6">
         <header className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-          <div className="min-w-0 space-y-1.5">
-            <h1 className="font-display text-[1.75rem] leading-[1.2] font-bold tracking-[-0.02em] text-foreground">
+          <div className="min-w-0 space-y-1">
+            <h1 className="font-display text-2xl leading-[1.2] font-bold tracking-[-0.02em] text-foreground sm:text-[1.75rem]">
               Rekomendasi Distribusi &amp; Simulasi
             </h1>
             <p className="max-w-[70ch] text-sm leading-relaxed text-muted-foreground">
@@ -52,7 +52,7 @@ export function RekomendasiPage() {
           </div>
         </header>
 
-        <Tabs className="space-y-6" onValueChange={handleTabChange} value={activeTab}>
+        <Tabs className="gap-6" onValueChange={handleTabChange} value={activeTab}>
           <TabsList className="h-auto max-w-full flex-wrap rounded-full border bg-muted/60 p-1">
             <TabsTrigger
               className="rounded-full px-4 py-1.5 text-sm font-medium text-muted-foreground transition-colors data-[state=active]:border-transparent data-[state=active]:bg-accent-lime data-[state=active]:font-semibold data-[state=active]:text-accent-lime-foreground data-[state=active]:shadow-none dark:data-[state=active]:border-transparent dark:data-[state=active]:bg-accent-lime dark:data-[state=active]:text-accent-lime-foreground"

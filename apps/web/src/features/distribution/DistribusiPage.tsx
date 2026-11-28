@@ -40,7 +40,7 @@ function KpiItem({
   accentClass?: string
 }) {
   return (
-    <div className="min-w-0 rounded-xl border bg-background/60 px-3.5 py-2.5">
+    <div className="min-w-0 rounded-xl border bg-background/60 px-4 py-3">
       <div className="text-[11px] font-medium text-muted-foreground">{label}</div>
       <div
         className={cn(
@@ -130,7 +130,7 @@ export function DistribusiPage() {
     return (
       <div className="flex flex-1 flex-col">
         <LimitationBanner />
-        <div className="mx-auto w-full max-w-4xl px-4 py-8">
+        <div className="mx-auto w-full max-w-3xl px-4 py-8 sm:px-6">
           <Alert variant="destructive">
             <AlertCircle aria-hidden="true" />
             <AlertTitle>Gagal memuat analisis distribusi</AlertTitle>
@@ -159,7 +159,7 @@ export function DistribusiPage() {
     return (
       <div className="flex flex-1 flex-col">
         <LimitationBanner />
-        <div className="space-y-5 p-4 sm:p-6">
+        <div className="mx-auto w-full max-w-7xl space-y-6 px-4 py-6 sm:px-6">
           <div className="space-y-2">
             <Skeleton className="h-8 w-72" />
             <Skeleton className="h-4 w-full max-w-xl" />
@@ -200,20 +200,20 @@ export function DistribusiPage() {
       <LimitationBanner />
 
       {/* Header & Ringkasan KPI 5 Kolom */}
-      <section aria-label="Ringkasan analisis pasokan dan distribusi" className="border-b bg-card px-4 py-4 sm:px-6">
-        <div className="mx-auto w-full max-w-7xl space-y-4">
-          <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
-            <div className="min-w-0">
-              <h1 className="font-display text-2xl font-bold tracking-[-0.02em] sm:text-[1.75rem]">
+      <section aria-label="Ringkasan analisis pasokan dan distribusi" className="border-b bg-card px-4 py-6 sm:px-6">
+        <div className="mx-auto w-full max-w-7xl space-y-5">
+          <header className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+            <div className="min-w-0 space-y-1">
+              <h1 className="font-display text-2xl leading-[1.2] font-bold tracking-[-0.02em] sm:text-[1.75rem]">
                 Analisis Pasokan &amp; Distribusi
               </h1>
-              <p className="mt-1 text-sm text-muted-foreground">
+              <p className="text-sm text-muted-foreground">
                 Pemetaan alur alokasi potensial dari {surplus.length} provinsi surplus ke{" "}
                 {defisit.length} provinsi defisit tahun {activeYear} berdasarkan jarak garis lurus
                 (provinsi berstatus Seimbang dikecualikan).
               </p>
             </div>
-            <div className="flex shrink-0 flex-wrap items-center gap-1.5">
+            <div className="flex shrink-0 flex-wrap items-center gap-2">
               <Badge className="rounded-full text-xs tabular-nums" variant="secondary">
                 Tahun {activeYear} &middot; v{version.version_no}
               </Badge>
@@ -221,7 +221,7 @@ export function DistribusiPage() {
                 {surplus.length} surplus &middot; {defisit.length} defisit
               </Badge>
             </div>
-          </div>
+          </header>
 
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
             <KpiItem
@@ -312,7 +312,7 @@ export function DistribusiPage() {
           rightHudOverlay={
             <aside
               aria-label="Ringkasan konektivitas pulau"
-              className="pointer-events-auto absolute top-14 right-3 z-[460] hidden max-h-[calc(100%-6rem)] w-[min(280px,calc(100vw-2rem))] overflow-y-auto rounded-2xl lg:block xl:w-[348px]"
+              className="pointer-events-auto absolute top-14 right-3 bottom-24 z-[460] hidden w-[min(280px,calc(100vw-2rem))] overflow-y-auto rounded-2xl lg:block xl:w-[348px]"
             >
               <ConnectivityPanel
                 error={recommendationsQuery.error}
@@ -348,6 +348,7 @@ export function DistribusiPage() {
         id="dek-analitik"
       >
         <Tabs
+          className="gap-4"
           onValueChange={(val) => setDeckTab(val as "surplus" | "defisit" | "matriks")}
           value={deckTab}
         >
@@ -374,7 +375,7 @@ export function DistribusiPage() {
             </TabsList>
           </div>
 
-          <TabsContent className="mt-4" value="surplus">
+          <TabsContent value="surplus">
             <SurplusTable
               items={surplus}
               tahunParam={tahun}
@@ -384,7 +385,7 @@ export function DistribusiPage() {
             />
           </TabsContent>
 
-          <TabsContent className="mt-4" value="defisit">
+          <TabsContent value="defisit">
             <DeficitTable
               items={defisit}
               onInspectSuppliers={handleInspectSuppliers}
@@ -397,7 +398,7 @@ export function DistribusiPage() {
             />
           </TabsContent>
 
-          <TabsContent className="mt-4" value="matriks">
+          <TabsContent value="matriks">
             <DistanceMatrix
               defisitList={defisit}
               onSelectDeficit={handleSelectDeficit}

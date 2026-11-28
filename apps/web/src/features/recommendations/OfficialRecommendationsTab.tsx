@@ -116,13 +116,13 @@ export function OfficialRecommendationsTab() {
 
   return (
     <div className="space-y-5">
-      <Card className="py-3.5 shadow-none">
-        <CardContent className="flex flex-col gap-3 px-4 sm:flex-row sm:flex-wrap sm:items-center">
+      <Card className="shadow-none" density="compact">
+        <CardContent className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
           <label className="flex items-center gap-2 text-xs">
             <span className="shrink-0 font-medium text-muted-foreground">Pemasok:</span>
             <select
               aria-label="Filter provinsi pemasok"
-              className="h-8 w-full max-w-full min-w-0 flex-1 rounded-md border bg-background px-2.5 text-xs text-foreground focus-visible:outline-2 focus-visible:outline-ring sm:flex-none"
+              className="h-9 w-full max-w-full min-w-0 flex-1 rounded-md border bg-background px-2.5 text-xs text-foreground focus-visible:outline-2 focus-visible:outline-ring sm:flex-none"
               onChange={(e) => updateFilter("dari", e.target.value)}
               value={dariKode}
             >
@@ -139,7 +139,7 @@ export function OfficialRecommendationsTab() {
             <span className="shrink-0 font-medium text-muted-foreground">Penerima:</span>
             <select
               aria-label="Filter provinsi penerima"
-              className="h-8 w-full max-w-full min-w-0 flex-1 rounded-md border bg-background px-2.5 text-xs text-foreground focus-visible:outline-2 focus-visible:outline-ring sm:flex-none"
+              className="h-9 w-full max-w-full min-w-0 flex-1 rounded-md border bg-background px-2.5 text-xs text-foreground focus-visible:outline-2 focus-visible:outline-ring sm:flex-none"
               onChange={(e) => updateFilter("ke", e.target.value)}
               value={keKode}
             >
@@ -154,9 +154,8 @@ export function OfficialRecommendationsTab() {
 
           {hasFilter ? (
             <Button
-              className="h-8 gap-1.5 text-xs"
+              className="h-9 gap-1.5 text-xs"
               onClick={resetFilters}
-              size="sm"
               type="button"
               variant="ghost"
             >
@@ -167,9 +166,9 @@ export function OfficialRecommendationsTab() {
 
           <div className="flex flex-wrap items-center gap-2 sm:ml-auto">
             <Button
+              className="h-9 text-xs"
               disabled={items.length === 0 || recQuery.isLoading}
               onClick={handleDownloadCsv}
-              size="sm"
               type="button"
               variant="outline"
             >
