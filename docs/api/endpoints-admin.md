@@ -2,7 +2,7 @@
 scope: api/endpoints-admin
 canonical-for: ["spesifikasi endpoint admin REST API"]
 sources: ["apps/api/app/routers/admin/versions.py", "apps/api/app/routers/admin/content.py", "apps/api/app/routers/admin/audit.py", "apps/api/app/schemas/admin.py", "apps/api/app/services/ingest.py", "apps/api/app/services/compute.py"]
-last-verified: 2026-11-26
+last-verified: 2026-11-29
 ---
 
 # Endpoint Admin (`/api/v1/admin/*`)
@@ -93,3 +93,5 @@ last-verified: 2026-11-26
 - **`PUT /admin/content/{key}`:** body `{ "title": str, "body_md": str }` (`body_md` boleh string kosong `""`, `title` wajib). Melakukan upsert berdasarkan `key`, mencatat `before`/`after` ke `AuditLog("edit_konten")`, dan memanggil `cache.clear_all()`.
 - **`PUT /admin/sources/{source_id}`:** body `SourceUpdateRequest` (`nama?`, `instansi?`, `tabel_resmi?`, `tahun?`, `diperbarui?`, `url?`). Minimal 1 field dikirim; `nama` dan `instansi` tidak boleh `null`/kosong. Mencatat `AuditLog("edit_sumber")` dan memanggil `cache.clear_all()`.
 - **`GET /admin/audit-log`:** query `action?`, `actor?` (UUID atau pencarian nama admin `ilike`), `page` (`>= 1`, default `1`), `limit` (`1..200`, default `50`). Mengembalikan `{ "items": AuditLogItem[], "total", "page", "limit" }`. Tidak tersedia endpoint `PUT`/`PATCH`/`DELETE` (insert-only).
+
+- **Batas panjang teks (body JSON):** `reason` dan `notes` (edit provinsi, duplikasi) maks 1000 karakter; `title` konten 200, `body_md` 20000; `nama`/`instansi`/`tabel_resmi` sumber 200, `url` 2048. Melebihi batas → `422` dengan envelope error validasi standar (lihat `README.md`).

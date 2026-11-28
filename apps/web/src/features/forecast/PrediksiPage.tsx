@@ -17,6 +17,7 @@ import {
   Bar,
   BarChart,
   CartesianGrid,
+  ReferenceLine,
   ResponsiveContainer,
   Tooltip,
   XAxis,
@@ -38,6 +39,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table"
+import { TablePager, usePaginasi } from "@/components/ui/table-pager"
 import {
   extractForecastUnavailableReason,
   isForecastUnavailableError,
@@ -49,11 +51,21 @@ import { formatAngka, formatTon } from "@/lib/format"
 const NON_OFFICIAL_BANNER_TEXT =
   "Prediksi AI Eksperimental — Berasal dari model eksternal di luar dataset resmi dan tidak memengaruhi KPI, peta, rekomendasi, maupun laporan resmi."
 
-function formatNilaiSatuan(nilai: number, satuan: string): string {
-  if (satuan.trim().toLowerCase() === "ton") {
+const MAX_Y_LABEL_CHARS = 18
+const MAX_VISIBLE_MISSING_CODES = 20
+
+function formatYAxisLabel(nama: string): string {
+  if (nama.length <= MAX_Y_LABEL_CHARS) return nama
+  return `${nama.slice(0, MAX_Y_LABEL_CHARS - 1)}…`
+}
+
+function formatNilaiSatuan(nilai: number | null | undefined, satuan: string): string {
+  if (nilai === null || nilai === undefined || !Number.isFinite(nilai)) return "—"
+  const cleanUnit = satuan.trim()
+  if (cleanUnit.toLowerCase() === "ton") {
     return formatTon(nilai)
   }
-  return `${formatAngka(nilai)} ${satuan}`
+  return cleanUnit ? `${formatAngka(nilai)} ${cleanUnit}` : formatAngka(nilai)
 }
 
 function formatAxisCompact(nilai: number): string {
@@ -64,12 +76,21 @@ function formatAxisCompact(nilai: number): string {
   return formatAngka(nilai, 0)
 }
 
-function formatInterval(bawah: number | null, atas: number | null, satuan: string): string {
-  if (bawah !== null && atas !== null) {
-    return `${formatAngka(bawah)} – ${formatAngka(atas)} ${satuan}`
+function formatInterval(
+  bawah: number | null | undefined,
+  atas: number | null | undefined,
+  satuan: string,
+): string {
+  const validBawah = bawah !== null && bawah !== undefined && Number.isFinite(bawah)
+  const validAtas = atas !== null && atas !== undefined && Number.isFinite(atas)
+  const cleanUnit = satuan.trim()
+  if (validBawah && validAtas) {
+    return cleanUnit
+      ? `${formatAngka(bawah)} – ${formatAngka(atas)} ${cleanUnit}`
+      : `${formatAngka(bawah)} – ${formatAngka(atas)}`
   }
-  if (bawah !== null) return `≥ ${formatNilaiSatuan(bawah, satuan)}`
-  if (atas !== null) return `≤ ${formatNilaiSatuan(atas, satuan)}`
+  if (validBawah) return `≥ ${formatNilaiSatuan(bawah, satuan)}`
+  if (validAtas) return `≤ ${formatNilaiSatuan(atas, satuan)}`
   return "—"
 }
 
@@ -110,14 +131,14 @@ function ForecastUnavailableCard({ reason }: { reason: string | null }) {
     <Card className="border-dashed py-6 shadow-none">
       <CardHeader className="space-y-2">
         <div className="flex items-center gap-2.5">
-          <span className="flex size-9 items-center justify-center rounded-full bg-secondary text-muted-foreground">
+          <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-secondary text-muted-foreground">
             <Sparkles aria-hidden="true" className="size-4" />
           </span>
-          <div>
+          <div className="min-w-0">
             <CardTitle className="font-display text-lg font-semibold tracking-[-0.015em]">
               Prediksi belum tersedia
             </CardTitle>
-            <CardDescription className="mt-0.5">
+            <CardDescription className="mt-0.5 [overflow-wrap:anywhere]">
               {reason ?? "Layanan model prediksi eksternal saat ini belum diaktifkan."}
             </CardDescription>
           </div>
@@ -148,6 +169,7 @@ function ForecastUnavailableCard({ reason }: { reason: string | null }) {
 export function PrediksiPage() {
   const [selectedTahun, setSelectedTahun] = useState<number | undefined>(undefined)
   const [searchQuery, setSearchQuery] = useState("")
+  const [showAllMissingCodes, setShowAllMissingCodes] = useState(false)
 
   const { data, error, isError, isLoading, isFetching, refetch } = useForecast(selectedTahun)
 
@@ -157,12 +179,19 @@ export function PrediksiPage() {
     if (!needle) return items
     return items.filter(
       (item) =>
-        item.provinsi.toLowerCase().includes(needle) || item.kode_bps.toLowerCase().includes(needle),
+        (item.provinsi ?? "").toLowerCase().includes(needle) ||
+        (item.kode_bps ?? "").toLowerCase().includes(needle),
     )
   }, [data?.items, searchQuery])
 
+  const tablePager = usePaginasi(
+    filteredItems,
+    `${data?.tahun ?? ""}-${searchQuery}-${filteredItems.length}`,
+  )
+
   const topChartData = useMemo(() => {
     return [...filteredItems]
+      .filter((item) => Number.isFinite(item.nilai))
       .sort((a, b) => b.nilai - a.nilai)
       .slice(0, 10)
       .map((item) => ({
@@ -172,11 +201,33 @@ export function PrediksiPage() {
       }))
   }, [filteredItems, data?.satuan])
 
+  const maxYLabelLen = useMemo(
+    () =>
+      topChartData.reduce(
+        (max, item) => Math.max(max, Math.min(MAX_Y_LABEL_CHARS, item.provinsi.length)),
+        0,
+      ),
+    [topChartData],
+  )
+  const yAxisWidth = Math.min(156, Math.max(90, maxYLabelLen * 7 + 18))
+  const chartHeight = Math.min(360, Math.max(160, topChartData.length * 28 + 64))
+  const hasNegativeChartValues = useMemo(
+    () => topChartData.some((item) => item.nilai < 0),
+    [topChartData],
+  )
+
   const unavailable = isError && isForecastUnavailableError(error)
   const unavailableReason = unavailable ? extractForecastUnavailableReason(error) : null
   const tahunTersedia = data ? getTahunTersedia(data) : []
   const kodeTanpaPrediksi = data ? getKodeTanpaPrediksi(data) : []
   const activeTahun = selectedTahun ?? data?.tahun
+  const modelLabel = data?.model?.nama
+    ? `${data.model.nama}${data.model.versi ? ` v${data.model.versi}` : ""}`
+    : null
+  const hasMoreMissingCodes = kodeTanpaPrediksi.length > MAX_VISIBLE_MISSING_CODES
+  const visibleMissingCodes = showAllMissingCodes
+    ? kodeTanpaPrediksi
+    : kodeTanpaPrediksi.slice(0, MAX_VISIBLE_MISSING_CODES)
 
   return (
     <div className="mx-auto w-full max-w-7xl space-y-6 px-4 py-6 sm:px-6">
@@ -204,7 +255,7 @@ export function PrediksiPage() {
           Penanda Non-Resmi
         </AlertTitle>
         <AlertDescription className="text-foreground/90">
-          <p className="max-w-[75ch] leading-relaxed whitespace-normal break-words">
+          <p className="max-w-[75ch] leading-relaxed whitespace-normal [overflow-wrap:anywhere]">
             {NON_OFFICIAL_BANNER_TEXT}
           </p>
         </AlertDescription>
@@ -219,7 +270,7 @@ export function PrediksiPage() {
           <AlertCircle aria-hidden="true" />
           <AlertTitle>Gagal memuat prediksi</AlertTitle>
           <AlertDescription className="flex w-full flex-wrap items-center justify-between gap-3">
-            <span>
+            <span className="min-w-0 [overflow-wrap:anywhere]">
               {error instanceof Error
                 ? error.message
                 : "Terjadi gangguan saat menghubungi model prediksi eksternal."}
@@ -245,21 +296,20 @@ export function PrediksiPage() {
             <Card className="shadow-none">
               <CardHeader className="pb-2">
                 <div className="flex flex-wrap items-start justify-between gap-3">
-                  <div>
+                  <div className="min-w-0">
                     <CardTitle className="flex items-center gap-2 font-display text-base font-semibold tracking-[-0.015em]">
-                      <BarChart3 aria-hidden="true" className="size-4 text-primary" />
+                      <BarChart3 aria-hidden="true" className="size-4 shrink-0 text-primary" />
                       Proyeksi Tertinggi Tahun {data.tahun} (Model AI)
                     </CardTitle>
-                    <CardDescription className="mt-0.5">
+                    <CardDescription className="mt-0.5 [overflow-wrap:anywhere]">
                       Menampilkan hingga 10 provinsi dengan nilai prediksi terbesar ({data.satuan}).
                     </CardDescription>
                   </div>
-                  {data.model?.nama ? (
-                    <Badge className="gap-1.5" variant="secondary">
-                      <Cpu aria-hidden="true" className="size-3.5" />
-                      <span>
-                        {data.model.nama}
-                        {data.model.versi ? ` v${data.model.versi}` : ""}
+                  {modelLabel ? (
+                    <Badge className="max-w-full gap-1.5 overflow-hidden" variant="secondary">
+                      <Cpu aria-hidden="true" className="size-3.5 shrink-0" />
+                      <span className="min-w-0 truncate" title={modelLabel}>
+                        {modelLabel}
                       </span>
                     </Badge>
                   ) : null}
@@ -267,7 +317,7 @@ export function PrediksiPage() {
               </CardHeader>
               <CardContent className="px-2 sm:px-4">
                 <ChartContainer
-                  height={300}
+                  height={chartHeight}
                   label={`Grafik 10 provinsi dengan proyeksi produksi AI tertinggi tahun ${data.tahun}`}
                 >
                   <ResponsiveContainer height="100%" width="100%">
@@ -301,10 +351,14 @@ export function PrediksiPage() {
                           fontSize: 11,
                           fontFamily: "var(--font-sans)",
                         }}
+                        tickFormatter={(val) => formatYAxisLabel(String(val ?? ""))}
                         tickLine={false}
                         type="category"
-                        width={132}
+                        width={yAxisWidth}
                       />
+                      {hasNegativeChartValues ? (
+                        <ReferenceLine stroke="var(--muted-foreground)" strokeOpacity={0.6} x={0} />
+                      ) : null}
                       <Tooltip
                         contentStyle={{
                           backgroundColor: "var(--popover)",
@@ -314,9 +368,14 @@ export function PrediksiPage() {
                           color: "var(--popover-foreground)",
                           fontSize: "12px",
                           fontVariantNumeric: "tabular-nums",
+                          maxWidth: "280px",
+                          whiteSpace: "normal",
                         }}
                         formatter={(val) => [
-                          formatNilaiSatuan(Number(val), data.satuan),
+                          formatNilaiSatuan(
+                            val === null || val === undefined ? Number.NaN : Number(val),
+                            data.satuan,
+                          ),
                           "Nilai Prediksi",
                         ]}
                       />
@@ -336,22 +395,21 @@ export function PrediksiPage() {
           <Card className="shadow-none">
             <CardHeader className="space-y-4">
               <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-                <div className="space-y-1">
+                <div className="min-w-0 space-y-1">
                   <CardTitle className="flex flex-wrap items-center gap-2 font-display text-base font-semibold tracking-[-0.015em]">
                     <span className="tabular-nums">Proyeksi Produksi Tahun {data.tahun}</span>
-                    {data.model?.nama ? (
-                      <Badge className="gap-1" variant="secondary">
-                        <Cpu aria-hidden="true" className="size-3.5" />
-                        <span>
-                          {data.model.nama}
-                          {data.model.versi ? ` v${data.model.versi}` : ""}
+                    {modelLabel ? (
+                      <Badge className="max-w-full gap-1 overflow-hidden" variant="secondary">
+                        <Cpu aria-hidden="true" className="size-3.5 shrink-0" />
+                        <span className="min-w-0 truncate" title={modelLabel}>
+                          {modelLabel}
                         </span>
                       </Badge>
                     ) : null}
                   </CardTitle>
-                  <CardDescription className="tabular-nums">
-                    Menampilkan {filteredItems.length} dari {data.items.length} provinsi (satuan:{" "}
-                    {data.satuan}).
+                  <CardDescription className="min-w-0 tabular-nums [overflow-wrap:anywhere]">
+                    Menampilkan {formatAngka(filteredItems.length)} dari{" "}
+                    {formatAngka(data.items.length)} provinsi (satuan: {data.satuan}).
                   </CardDescription>
                 </div>
 
@@ -419,12 +477,26 @@ export function PrediksiPage() {
                 <Alert className="shadow-none">
                   <Info aria-hidden="true" />
                   <AlertTitle>Sebagian provinsi tidak memiliki prediksi</AlertTitle>
-                  <AlertDescription>
-                    <p className="whitespace-normal break-words">
+                  <AlertDescription className="min-w-0 space-y-2 [overflow-wrap:anywhere]">
+                    <p className="whitespace-normal [overflow-wrap:anywhere]">
                       {kodeTanpaPrediksi.length} kode BPS tidak disertakan dalam respons model dan
                       tidak diisi angka nol:{" "}
-                      <span className="font-mono text-xs">{kodeTanpaPrediksi.join(", ")}</span>.
+                      <span className="font-mono text-xs">{visibleMissingCodes.join(", ")}</span>
+                      {!showAllMissingCodes && hasMoreMissingCodes ? ", …" : "."}
                     </p>
+                    {hasMoreMissingCodes ? (
+                      <Button
+                        className="h-7 px-2 text-xs"
+                        onClick={() => setShowAllMissingCodes((prev) => !prev)}
+                        size="xs"
+                        type="button"
+                        variant="outline"
+                      >
+                        {showAllMissingCodes
+                          ? "Tampilkan lebih sedikit"
+                          : `Lihat semua (${kodeTanpaPrediksi.length} kode)`}
+                      </Button>
+                    ) : null}
                   </AlertDescription>
                 </Alert>
               ) : null}
@@ -449,16 +521,23 @@ export function PrediksiPage() {
                         </TableCell>
                       </TableRow>
                     ) : (
-                      filteredItems.map((item) => (
+                      tablePager.pageItems.map((item) => (
                         <TableRow key={item.kode_bps}>
                           <TableCell className="pl-4 font-mono text-xs text-muted-foreground">
                             {item.kode_bps}
                           </TableCell>
-                          <TableCell className="font-medium">{item.provinsi}</TableCell>
-                          <TableCell className="text-right font-semibold tabular-nums">
+                          <TableCell className="max-w-[220px] font-medium whitespace-normal">
+                            <span
+                              className="line-clamp-2 [overflow-wrap:anywhere]"
+                              title={item.provinsi}
+                            >
+                              {item.provinsi}
+                            </span>
+                          </TableCell>
+                          <TableCell className="max-w-[260px] text-right font-semibold whitespace-normal tabular-nums [overflow-wrap:anywhere]">
                             {formatNilaiSatuan(item.nilai, data.satuan)}
                           </TableCell>
-                          <TableCell className="pr-4 text-right text-muted-foreground tabular-nums">
+                          <TableCell className="max-w-[280px] pr-4 text-right whitespace-normal text-muted-foreground tabular-nums [overflow-wrap:anywhere]">
                             {formatInterval(item.interval_bawah, item.interval_atas, data.satuan)}
                           </TableCell>
                         </TableRow>
@@ -466,6 +545,10 @@ export function PrediksiPage() {
                     )}
                   </TableBody>
                 </Table>
+                <TablePager
+                  {...tablePager}
+                  onPageChange={tablePager.setPage}
+                />
               </div>
             </CardContent>
           </Card>

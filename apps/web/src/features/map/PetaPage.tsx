@@ -90,7 +90,9 @@ function buildMatchingCodes(
 function countByStatus(provinces: ProvinceRecord[]) {
   const counts = { surplus: 0, balanced: 0, defisit: 0 }
   for (const p of provinces) {
-    counts[p.status] += 1
+    if (p.status === "surplus" || p.status === "balanced" || p.status === "defisit") {
+      counts[p.status] += 1
+    }
   }
   return counts
 }
@@ -542,7 +544,7 @@ export function PetaPage() {
                   Mode Banding Tahun
                 </Button>
                 <Badge className="rounded-full text-xs tabular-nums" variant="secondary">
-                  {matchingCodes.size}/{provinces.length || 38} provinsi
+                  {matchingCodes.size}/{provinces.length} provinsi
                 </Badge>
               </div>
             </div>
@@ -667,7 +669,7 @@ export function PetaPage() {
                 province={selectedProvince}
                 summaryCounts={detailSummaryCounts}
                 tahun={detailYear}
-                totalProvinces={(detailSource.data ?? []).length || 38}
+                totalProvinces={(detailSource.data ?? []).length}
               />
             </div>
           ) : null}
@@ -685,6 +687,7 @@ export function PetaPage() {
                 onClick={() => {
                   void geoQuery.refetch()
                   void provincesQuery.refetch()
+                  void layerQuery.refetch()
                 }}
                 size="sm"
                 type="button"
@@ -704,7 +707,7 @@ export function PetaPage() {
         <div className="flex min-h-0 flex-1 flex-col">
           <div className="relative h-[72svh] min-h-[440px] w-full flex-1 overflow-hidden lg:h-[calc(100svh-3.5rem-2.5rem)]">
             <BaseMap
-              ariaLabel={`Peta sebaran surplus, seimbang, dan defisit beras ${provinces.length || 38} provinsi tahun ${activeYear}`}
+              ariaLabel={`Peta sebaran surplus, seimbang, dan defisit beras ${provinces.length} provinsi tahun ${activeYear}`}
               basemap={basemap}
               className="h-full w-full"
               focusTarget={focusTarget}
@@ -713,16 +716,19 @@ export function PetaPage() {
               overlay={
                 <>
                   {/* Zona 1: Top-Left HUD — Judul, Pencarian, Filter Status/Pulau & Mode Banding */}
-                  <div className="pointer-events-auto absolute top-3 left-3 z-[460] w-[calc(100%-4.25rem)] max-w-[356px] space-y-2 rounded-2xl border border-(--hud-border) bg-(--hud-bg) p-3 shadow-(--hud-shadow) backdrop-blur-md">
-                    <div className="flex items-center justify-between gap-2">
-                      <h1 className="truncate font-display text-sm font-bold tracking-tight text-foreground">
+                  <div className="pointer-events-auto absolute top-3 left-3 z-[460] w-[calc(100%-4.25rem)] max-w-[356px] space-y-2 overflow-y-auto rounded-2xl border border-(--hud-border) bg-(--hud-bg) p-3 shadow-(--hud-shadow) backdrop-blur-md max-h-[calc(100%-1.5rem)] lg:w-[min(356px,calc(60%-1.5rem))]">
+                    <div className="flex min-w-0 items-center justify-between gap-2">
+                      <h1
+                        className="min-w-0 truncate font-display text-sm font-bold tracking-tight text-foreground"
+                        title="Peta Interaktif Keseimbangan Beras"
+                      >
                         Peta Interaktif Keseimbangan Beras
                       </h1>
                       <Badge
                         className="shrink-0 rounded-full px-2 py-0.5 text-[11px] tabular-nums"
                         variant="secondary"
                       >
-                        {matchingCodes.size}/{provinces.length || 38}
+                        {matchingCodes.size}/{provinces.length}
                       </Badge>
                     </div>
 
@@ -736,7 +742,7 @@ export function PetaPage() {
                     <div className="flex flex-wrap items-center gap-1.5">
                       <select
                         aria-label="Filter status provinsi"
-                        className="h-8 flex-1 rounded-lg border border-(--hud-border) bg-card px-2.5 text-xs font-medium text-foreground focus-visible:outline-2 focus-visible:outline-ring"
+                        className="h-8 min-w-0 flex-1 rounded-lg border border-(--hud-border) bg-card px-2.5 text-xs font-medium text-foreground focus-visible:outline-2 focus-visible:outline-ring"
                         onChange={(e) => updateParam({ status: e.target.value || null })}
                         value={statusFilter}
                       >
@@ -750,7 +756,7 @@ export function PetaPage() {
 
                       <select
                         aria-label="Filter pulau"
-                        className="h-8 flex-1 rounded-lg border border-(--hud-border) bg-card px-2.5 text-xs font-medium text-foreground focus-visible:outline-2 focus-visible:outline-ring"
+                        className="h-8 min-w-0 flex-1 rounded-lg border border-(--hud-border) bg-card px-2.5 text-xs font-medium text-foreground focus-visible:outline-2 focus-visible:outline-ring"
                         onChange={(e) => updateParam({ pulau: e.target.value || null })}
                         value={pulauFilter}
                       >
@@ -793,7 +799,7 @@ export function PetaPage() {
                   </div>
 
                   {/* Zona 2: Top-Right HUD (Desktop/Tablet) — Basemap & Label Nilai di kiri tombol Seluruh Indonesia */}
-                  <div className="pointer-events-auto absolute top-3 right-[176px] z-[460] hidden rounded-2xl border border-(--hud-border) bg-(--hud-bg) p-1.5 shadow-(--hud-shadow) backdrop-blur-md md:flex">
+                  <div className="pointer-events-auto absolute top-3 right-[176px] z-[460] hidden rounded-2xl border border-(--hud-border) bg-(--hud-bg) p-1.5 shadow-(--hud-shadow) backdrop-blur-md xl:flex">
                     <BasemapAndLabelControls
                       basemap={basemap}
                       onChangeBasemap={setBasemap}
@@ -815,7 +821,7 @@ export function PetaPage() {
                   {/* Zona 4: Right Floating Inspector Card (Desktop lg+, w-[360px]) */}
                   <aside
                     aria-label="Detail provinsi terpilih"
-                    className="pointer-events-auto absolute top-14 right-3 z-[460] hidden max-h-[calc(100%-6.25rem)] w-[360px] overflow-y-auto rounded-2xl lg:block"
+                    className="pointer-events-auto absolute top-14 right-3 z-[460] hidden max-h-[calc(100%-6.25rem)] w-[clamp(280px,40%,360px)] overflow-y-auto rounded-2xl lg:block"
                   >
                     <ProvinceDetailPanel
                       floating
@@ -842,7 +848,7 @@ export function PetaPage() {
           </div>
 
           {/* Kontrol Layer & Basemap untuk layar < lg agar kanvas peta mobile tetap lega */}
-          <div className="space-y-2.5 border-t bg-card px-4 py-3 lg:hidden">
+          <div className="space-y-2.5 border-t bg-card px-4 py-3 xl:hidden">
             <div className="overflow-x-auto pb-0.5">
               <LayerRadioPills
                 activeLayer={activeLayer}
@@ -850,7 +856,7 @@ export function PetaPage() {
                 onSelectLayer={(id) => updateParam({ layer: id === "status" ? null : id })}
               />
             </div>
-            <div className="flex flex-wrap items-center justify-between gap-2 border-t pt-2.5 md:hidden">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-t pt-2.5">
               <BasemapAndLabelControls
                 basemap={basemap}
                 onChangeBasemap={setBasemap}
@@ -880,7 +886,7 @@ export function PetaPage() {
             province={selectedProvince}
             summaryCounts={detailSummaryCounts}
             tahun={detailYear}
-            totalProvinces={(detailSource.data ?? []).length || 38}
+            totalProvinces={(detailSource.data ?? []).length}
           />
         </SheetContent>
       </Sheet>

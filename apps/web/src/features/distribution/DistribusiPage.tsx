@@ -23,6 +23,11 @@ import { useTahun } from "@/hooks/useTahun"
 import { formatAngka, formatPersen, formatTon } from "@/lib/format"
 import { cn } from "@/lib/utils"
 
+function clampPct(nilai: number): number {
+  if (!Number.isFinite(nilai)) return 0
+  return Math.min(100, Math.max(0, nilai))
+}
+
 function KpiItem({
   label,
   value,
@@ -35,12 +40,22 @@ function KpiItem({
   accentClass?: string
 }) {
   return (
-    <div className="rounded-xl border bg-background/60 px-3.5 py-2.5">
+    <div className="min-w-0 rounded-xl border bg-background/60 px-3.5 py-2.5">
       <div className="text-[11px] font-medium text-muted-foreground">{label}</div>
-      <div className={cn("mt-0.5 text-base font-bold tracking-tight tabular-nums sm:text-lg", accentClass)}>
+      <div
+        className={cn(
+          "mt-0.5 text-base font-bold tracking-tight [overflow-wrap:anywhere] tabular-nums sm:text-lg",
+          accentClass,
+        )}
+      >
         {value}
       </div>
-      <div className="mt-0.5 truncate text-[11px] text-muted-foreground tabular-nums">{hint}</div>
+      <div
+        className="mt-0.5 truncate text-[11px] text-muted-foreground tabular-nums"
+        title={hint}
+      >
+        {hint}
+      </div>
     </div>
   )
 }
@@ -162,18 +177,23 @@ export function DistribusiPage() {
   }
 
   const { ringkasan, surplus, defisit, version } = overview
-  const surplusUsedPct =
-    ringkasan.total_surplus_ton > 0
+  const surplusUsedPct = clampPct(
+    Number.isFinite(ringkasan.total_surplus_ton) &&
+      ringkasan.total_surplus_ton > 0 &&
+      Number.isFinite(ringkasan.total_terpakai_ton)
       ? (ringkasan.total_terpakai_ton / ringkasan.total_surplus_ton) * 100
-      : 0
-  const surplusRemainingPct =
-    ringkasan.total_surplus_ton > 0
+      : 0,
+  )
+  const surplusRemainingPct = clampPct(
+    Number.isFinite(ringkasan.total_surplus_ton) &&
+      ringkasan.total_surplus_ton > 0 &&
+      Number.isFinite(ringkasan.total_sisa_ton)
       ? (ringkasan.total_sisa_ton / ringkasan.total_surplus_ton) * 100
-      : 0
+      : 0,
+  )
 
-  const mapError = geoQuery.error ?? mapProvincesQuery.error ?? recommendationsQuery.error
-  const mapLoading =
-    geoQuery.isLoading || mapProvincesQuery.isLoading || recommendationsQuery.isLoading
+  const mapError = geoQuery.error ?? mapProvincesQuery.error
+  const mapLoading = geoQuery.isLoading || mapProvincesQuery.isLoading
 
   return (
     <div className="flex flex-1 flex-col">
@@ -183,7 +203,7 @@ export function DistribusiPage() {
       <section aria-label="Ringkasan analisis pasokan dan distribusi" className="border-b bg-card px-4 py-4 sm:px-6">
         <div className="mx-auto w-full max-w-7xl space-y-4">
           <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
-            <div>
+            <div className="min-w-0">
               <h1 className="font-display text-2xl font-bold tracking-[-0.02em] sm:text-[1.75rem]">
                 Analisis Pasokan &amp; Distribusi
               </h1>
@@ -193,7 +213,7 @@ export function DistribusiPage() {
                 (provinsi berstatus Seimbang dikecualikan).
               </p>
             </div>
-            <div className="flex flex-wrap items-center gap-1.5">
+            <div className="flex shrink-0 flex-wrap items-center gap-1.5">
               <Badge className="rounded-full text-xs tabular-nums" variant="secondary">
                 Tahun {activeYear} &middot; v{version.version_no}
               </Badge>
@@ -222,6 +242,7 @@ export function DistribusiPage() {
             />
             <KpiItem
               accentClass={
+                Number.isFinite(ringkasan.persen_defisit_tertutup) &&
                 ringkasan.persen_defisit_tertutup >= 100
                   ? "text-status-surplus-fg"
                   : "text-status-balanced-fg"
@@ -245,6 +266,32 @@ export function DistribusiPage() {
 
       {/* Kanvas Peta Alur Alokasi Penuh + Overlay Frosted HUD Konektivitas (lg+) */}
       <section aria-label="Peta alur alokasi dan konektivitas pulau">
+        {recommendationsQuery.error && !mapError ? (
+          <div className="border-b bg-card px-4 py-3 sm:px-6">
+            <div className="mx-auto w-full max-w-7xl">
+              <Alert variant="destructive">
+                <AlertCircle aria-hidden="true" />
+                <AlertTitle>Alur rekomendasi distribusi gagal dimuat</AlertTitle>
+                <AlertDescription className="flex flex-wrap items-center justify-between gap-2">
+                  <span>
+                    {recommendationsQuery.error instanceof Error
+                      ? recommendationsQuery.error.message
+                      : "Peta provinsi tetap ditampilkan, namun alur alokasi gagal dimuat."}
+                  </span>
+                  <Button
+                    onClick={() => void recommendationsQuery.refetch()}
+                    size="sm"
+                    type="button"
+                    variant="outline"
+                  >
+                    Coba lagi
+                  </Button>
+                </AlertDescription>
+              </Alert>
+            </div>
+          </div>
+        ) : null}
+
         <SupplyDemandMap
           deficitCodes={deficitCodes}
           error={mapError}
@@ -255,7 +302,9 @@ export function DistribusiPage() {
           onRetry={() => {
             void geoQuery.refetch()
             void mapProvincesQuery.refetch()
-            void recommendationsQuery.refetch()
+            if (recommendationsQuery.error) {
+              void recommendationsQuery.refetch()
+            }
           }}
           onSelectDeficitProvince={handleSelectDeficit}
           provinces={mapProvincesQuery.data ?? []}
@@ -263,7 +312,7 @@ export function DistribusiPage() {
           rightHudOverlay={
             <aside
               aria-label="Ringkasan konektivitas pulau"
-              className="pointer-events-auto absolute top-14 right-3 z-[460] hidden max-h-[calc(100%-6rem)] w-[348px] overflow-y-auto rounded-2xl lg:block"
+              className="pointer-events-auto absolute top-14 right-3 z-[460] hidden max-h-[calc(100%-6rem)] w-[min(280px,calc(100vw-2rem))] overflow-y-auto rounded-2xl lg:block xl:w-[348px]"
             >
               <ConnectivityPanel
                 error={recommendationsQuery.error}
@@ -303,7 +352,7 @@ export function DistribusiPage() {
           value={deckTab}
         >
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <TabsList className="w-fit flex-wrap rounded-full bg-secondary p-1">
+            <TabsList className="h-auto w-fit max-w-full flex-wrap rounded-full bg-secondary p-1">
               <TabsTrigger
                 className="rounded-full px-4 text-xs font-medium data-[state=active]:bg-accent-lime data-[state=active]:font-semibold data-[state=active]:text-accent-lime-foreground data-[state=active]:shadow-none"
                 value="surplus"

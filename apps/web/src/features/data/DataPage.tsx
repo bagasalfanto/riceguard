@@ -35,6 +35,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table"
+import { TablePager, usePaginasi } from "@/components/ui/table-pager"
 import {
   describeDownloadError,
   downloadExportFile,
@@ -134,7 +135,7 @@ function SectionRetryAlert({
       <AlertCircle aria-hidden="true" />
       <AlertTitle>{title}</AlertTitle>
       <AlertDescription className="flex flex-wrap items-center justify-between gap-2">
-        <span>{formatErrorMessage(error, fallback)}</span>
+        <span className="min-w-0 [overflow-wrap:anywhere]">{formatErrorMessage(error, fallback)}</span>
         <Button onClick={onRetry} size="sm" type="button" variant="outline">
           Coba lagi
         </Button>
@@ -282,6 +283,8 @@ export function DataPage() {
 
   const methodologyItem = contentMap.get("methodology")
   const limitationsItem = contentMap.get("limitations")
+  const sourcesList = sourcesQuery.data ?? []
+  const sourcesPager = usePaginasi(sourcesList, String(sourcesList.length))
 
   useEffect(() => {
     if (!location.hash) return
@@ -386,14 +389,14 @@ export function DataPage() {
         aria-label="Navigasi bagian halaman data"
         className="sticky top-14 z-20 -mx-4 border-y bg-background/90 px-4 py-2.5 backdrop-blur-md sm:-mx-6 sm:px-6"
       >
-        <div className="flex flex-wrap items-center gap-1.5">
+        <div className="flex flex-nowrap items-center gap-1.5 overflow-x-auto sm:flex-wrap sm:overflow-x-visible">
           {SECTION_LINKS.map((item) => {
             const isActive = activeSection === item.id
             return (
               <Link
                 aria-current={isActive ? "location" : undefined}
                 className={cn(
-                  "rounded-full border px-3.5 py-1.5 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-ring",
+                  "shrink-0 whitespace-nowrap rounded-full border px-3.5 py-1.5 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-ring",
                   isActive
                     ? "border-transparent bg-accent-lime font-semibold text-accent-lime-foreground"
                     : "border-border bg-card text-muted-foreground hover:bg-accent hover:text-accent-foreground",
@@ -461,7 +464,7 @@ export function DataPage() {
               </div>
             </CardHeader>
             <CardContent className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-              <div className="rounded-lg border bg-muted/20 p-3.5">
+              <div className="min-w-0 rounded-lg border bg-muted/20 p-3.5">
                 <p className="text-xs font-medium text-muted-foreground">Versi Dipublikasikan</p>
                 <p className="mt-1 text-lg font-bold tabular-nums">
                   v{versionNo ?? 1}{" "}
@@ -471,28 +474,28 @@ export function DataPage() {
                 </p>
               </div>
 
-              <div className="rounded-lg border bg-muted/20 p-3.5">
+              <div className="min-w-0 rounded-lg border bg-muted/20 p-3.5">
                 <p className="text-xs font-medium text-muted-foreground">Tanggal Publikasi</p>
                 <p className="mt-1 text-sm font-semibold tabular-nums">
                   {formatTanggalWaktuId(validationData.published_at)}
                 </p>
               </div>
 
-              <div className="rounded-lg border bg-muted/20 p-3.5">
+              <div className="min-w-0 rounded-lg border bg-muted/20 p-3.5">
                 <p className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
-                  <UserCheck aria-hidden="true" className="size-3.5" />
+                  <UserCheck aria-hidden="true" className="size-3.5 shrink-0" />
                   Dipublikasikan Oleh
                 </p>
-                <p className="mt-1 text-sm font-semibold">
+                <p className="mt-1 min-w-0 text-sm font-semibold [overflow-wrap:anywhere]">
                   {validationData.published_by_nama ??
                     validationData.published_by ??
                     "Sistem (Seed awal)"}
                 </p>
               </div>
 
-              <div className="rounded-lg border bg-muted/20 p-3.5">
+              <div className="min-w-0 rounded-lg border bg-muted/20 p-3.5">
                 <p className="text-xs font-medium text-muted-foreground">Catatan Perubahan</p>
-                <p className="mt-1 text-sm text-foreground">
+                <p className="mt-1 min-w-0 text-sm whitespace-pre-line text-foreground [overflow-wrap:anywhere]">
                   {validationData.notes?.trim()
                     ? validationData.notes
                     : "Tidak ada catatan perubahan."}
@@ -538,7 +541,7 @@ export function DataPage() {
           <Alert variant="destructive">
             <AlertCircle aria-hidden="true" />
             <AlertTitle>Panel validasi tidak tersedia</AlertTitle>
-            <AlertDescription>
+            <AlertDescription className="min-w-0 [overflow-wrap:anywhere]">
               {formatErrorMessage(
                 validationQuery.error,
                 "Gagal mengambil detail aturan validasi.",
@@ -579,35 +582,41 @@ export function DataPage() {
                       const formatted = formatValidationDetail(rule)
                       return (
                         <TableRow className={style.rowClass} key={rule.kode}>
-                          <TableCell className="min-w-[180px] pl-6 align-top whitespace-normal">
-                            <div className="font-semibold text-foreground">{rule.label}</div>
-                            <code className="mt-1 inline-block rounded bg-muted px-1.5 py-0.5 font-mono text-[11px] text-muted-foreground">
+                          <TableCell className="min-w-[180px] max-w-[260px] pl-6 align-top whitespace-normal">
+                            <div className="font-semibold text-foreground [overflow-wrap:anywhere]">
+                              {rule.label}
+                            </div>
+                            <code className="mt-1 inline-block max-w-full rounded bg-muted px-1.5 py-0.5 font-mono text-[11px] text-muted-foreground [overflow-wrap:anywhere]">
                               {rule.kode}
                             </code>
                           </TableCell>
-                          <TableCell className="max-w-sm align-top leading-relaxed whitespace-normal text-muted-foreground">
+                          <TableCell className="max-w-sm align-top leading-relaxed whitespace-normal text-muted-foreground [overflow-wrap:anywhere]">
                             {formatted.summary}
                           </TableCell>
-                          <TableCell className="min-w-[220px] align-top whitespace-normal">
+                          <TableCell className="min-w-[220px] max-w-md align-top whitespace-normal">
                             {formatted.rows.length > 0 ? (
-                              <dl className="space-y-1">
-                                {formatted.rows.map((row) => (
-                                  <div
-                                    className="flex flex-wrap items-baseline justify-between gap-2"
-                                    key={row.label}
-                                  >
-                                    <dt className="text-muted-foreground">{row.label}:</dt>
-                                    <dd
-                                      className={cn(
-                                        "font-medium text-foreground",
-                                        row.mono && "tabular-nums",
-                                      )}
+                              <div className="max-h-36 overflow-y-auto pr-1">
+                                <dl className="space-y-1">
+                                  {formatted.rows.map((row) => (
+                                    <div
+                                      className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5"
+                                      key={row.label}
                                     >
-                                      {row.value}
-                                    </dd>
-                                  </div>
-                                ))}
-                              </dl>
+                                      <dt className="min-w-0 text-muted-foreground [overflow-wrap:anywhere]">
+                                        {row.label}:
+                                      </dt>
+                                      <dd
+                                        className={cn(
+                                          "min-w-0 font-medium text-foreground [overflow-wrap:anywhere]",
+                                          row.mono && "tabular-nums",
+                                        )}
+                                      >
+                                        {row.value}
+                                      </dd>
+                                    </div>
+                                  ))}
+                                </dl>
+                              </div>
                             ) : (
                               <span className="text-muted-foreground">—</span>
                             )}
@@ -661,10 +670,12 @@ export function DataPage() {
               <AlertCircle aria-hidden="true" />
             )}
             <AlertTitle className="flex items-center justify-between gap-2">
-              <span>Gagal mengunduh {downloadError.label}</span>
+              <span className="min-w-0 [overflow-wrap:anywhere]">
+                Gagal mengunduh {downloadError.label}
+              </span>
               <Button
                 aria-label="Tutup pesan unduhan"
-                className="h-6 px-2 text-xs"
+                className="h-6 shrink-0 px-2 text-xs"
                 onClick={() => setDownloadError(null)}
                 size="xs"
                 type="button"
@@ -674,7 +685,9 @@ export function DataPage() {
                 Tutup
               </Button>
             </AlertTitle>
-            <AlertDescription>{downloadError.info.message}</AlertDescription>
+            <AlertDescription className="min-w-0 [overflow-wrap:anywhere]">
+              {downloadError.info.message}
+            </AlertDescription>
           </Alert>
         ) : null}
 
@@ -779,25 +792,33 @@ export function DataPage() {
                 </p>
               ) : (
                 <ul className="space-y-2">
-                  {validationData.source_files.map((file) => {
+                  {validationData.source_files.map((file, idx) => {
                     const keyId = `raw:${file.nama_file}`
                     const busy = downloadingKey === keyId
+                    const sourceTitle = RAW_SOURCE_LABELS[file.key] ?? file.key
                     return (
                       <li
                         className="flex items-center justify-between gap-2 rounded-md border bg-muted/20 px-3 py-2"
-                        key={`${file.key}-${file.nama_file}`}
+                        key={`${file.key ?? idx}-${file.nama_file}`}
                       >
                         <div className="min-w-0">
-                          <p className="truncate text-xs font-medium text-foreground">
-                            {RAW_SOURCE_LABELS[file.key] ?? file.key}
+                          <p
+                            className="truncate text-xs font-medium text-foreground"
+                            title={sourceTitle}
+                          >
+                            {sourceTitle}
                           </p>
-                          <p className="truncate font-mono text-[11px] text-muted-foreground">
+                          <p
+                            className="truncate font-mono text-[11px] text-muted-foreground"
+                            title={file.nama_file}
+                          >
                             {file.nama_file}
                           </p>
                         </div>
                         <Button
                           aria-busy={busy}
                           aria-label={`Unduh berkas mentah ${file.nama_file}`}
+                          className="shrink-0"
                           disabled={downloadingKey !== null}
                           onClick={() =>
                             void handleDownload(
@@ -853,7 +874,7 @@ export function DataPage() {
             onRetry={() => void sourcesQuery.refetch()}
             title="Gagal memuat daftar sumber data"
           />
-        ) : !sourcesQuery.data || sourcesQuery.data.length === 0 ? (
+        ) : sourcesList.length === 0 ? (
           <Card className="shadow-none">
             <CardContent className="text-sm text-muted-foreground">
               Belum ada sumber data yang tercatat.
@@ -875,29 +896,35 @@ export function DataPage() {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {sourcesQuery.data.map((source) => {
+                  {sourcesPager.pageItems.map((source) => {
                     const safeUrl = getSafeExternalUrl(source.url)
                     return (
                       <TableRow key={source.id}>
-                        <TableCell className="pl-6">
-                          <Badge className="font-mono text-[11px]" variant="secondary">
-                            {source.key}
+                        <TableCell className="pl-6 align-top">
+                          <Badge
+                            className="max-w-[160px] justify-start overflow-hidden font-mono text-[11px]"
+                            title={source.key}
+                            variant="secondary"
+                          >
+                            <span className="truncate">{source.key}</span>
                           </Badge>
                         </TableCell>
-                        <TableCell className="min-w-[220px] font-medium whitespace-normal">
+                        <TableCell className="min-w-[200px] max-w-[280px] align-top font-medium whitespace-normal [overflow-wrap:anywhere]">
                           {source.nama}
                         </TableCell>
-                        <TableCell>{source.instansi}</TableCell>
-                        <TableCell className="min-w-[180px] whitespace-normal text-muted-foreground">
+                        <TableCell className="min-w-[150px] max-w-[220px] align-top whitespace-normal [overflow-wrap:anywhere]">
+                          {source.instansi}
+                        </TableCell>
+                        <TableCell className="min-w-[170px] max-w-[240px] align-top whitespace-normal text-muted-foreground [overflow-wrap:anywhere]">
                           {source.tabel_resmi ?? "—"}
                         </TableCell>
-                        <TableCell className="text-right tabular-nums">
+                        <TableCell className="text-right align-top tabular-nums">
                           {source.tahun ?? "—"}
                         </TableCell>
-                        <TableCell className="text-muted-foreground tabular-nums">
+                        <TableCell className="align-top text-muted-foreground tabular-nums">
                           {formatTanggalId(source.diperbarui)}
                         </TableCell>
-                        <TableCell className="pr-6 text-right">
+                        <TableCell className="pr-6 text-right align-top">
                           {safeUrl ? (
                             <a
                               className="inline-flex items-center gap-1 text-xs font-medium text-primary underline underline-offset-2 hover:opacity-80"
@@ -917,6 +944,10 @@ export function DataPage() {
                   })}
                 </TableBody>
               </Table>
+              <TablePager
+                {...sourcesPager}
+                onPageChange={sourcesPager.setPage}
+              />
             </CardContent>
           </Card>
         )}
@@ -963,15 +994,15 @@ export function DataPage() {
             {methodologyItem ? (
               <Card className="shadow-none">
                 <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2">
-                  <CardTitle className="font-display text-base font-semibold tracking-[-0.015em]">
+                  <CardTitle className="min-w-0 font-display text-base font-semibold tracking-[-0.015em] [overflow-wrap:anywhere]">
                     {methodologyItem.title}
                   </CardTitle>
-                  <span className="text-xs text-muted-foreground tabular-nums">
+                  <span className="shrink-0 text-xs text-muted-foreground tabular-nums">
                     Diperbarui: {formatTanggalWaktuId(methodologyItem.updated_at)}
                   </span>
                 </CardHeader>
                 <CardContent>
-                  <p className="max-w-[70ch] text-sm leading-relaxed whitespace-pre-line text-muted-foreground">
+                  <p className="max-w-[70ch] text-sm leading-relaxed whitespace-pre-line text-muted-foreground [overflow-wrap:anywhere]">
                     {methodologyItem.body_md}
                   </p>
                 </CardContent>
@@ -981,15 +1012,15 @@ export function DataPage() {
             {/* Rumus Utama */}
             <div className="grid gap-4 md:grid-cols-3">
               {FORMULA_CARDS.map((card) => (
-                <Card className="gap-2 py-4 shadow-none" key={card.step}>
+                <Card className="min-w-0 gap-2 py-4 shadow-none" key={card.step}>
                   <CardHeader className="px-4">
                     <CardDescription className="text-xs font-medium">{card.step}</CardDescription>
                     <CardTitle className="font-display text-sm font-semibold">
                       {card.title}
                     </CardTitle>
                   </CardHeader>
-                  <CardContent className="px-4 text-xs leading-relaxed text-muted-foreground">
-                    <code className="block rounded-md bg-muted px-2.5 py-2 font-mono text-[11px] text-foreground">
+                  <CardContent className="min-w-0 px-4 text-xs leading-relaxed text-muted-foreground">
+                    <code className="block overflow-x-auto rounded-md bg-muted px-2.5 py-2 font-mono text-[11px] text-foreground [overflow-wrap:anywhere]">
                       {card.formula}
                     </code>
                   </CardContent>
@@ -1082,26 +1113,26 @@ export function DataPage() {
             )}
           >
             <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-2">
+              <div className="flex min-w-0 items-center gap-2">
                 <AlertTriangle
                   aria-hidden="true"
                   className="size-5 shrink-0 text-status-balanced-fg"
                 />
                 <CardTitle
-                  className="font-display text-base font-semibold tracking-[-0.015em] text-foreground"
+                  className="min-w-0 font-display text-base font-semibold tracking-[-0.015em] text-foreground [overflow-wrap:anywhere]"
                   id="batasan-heading"
                 >
                   {limitationsItem?.title ?? "Batasan Klaim"}
                 </CardTitle>
               </div>
               {limitationsItem?.updated_at ? (
-                <span className="text-xs text-muted-foreground tabular-nums">
+                <span className="shrink-0 text-xs text-muted-foreground tabular-nums">
                   Diperbarui: {formatTanggalWaktuId(limitationsItem.updated_at)}
                 </span>
               ) : null}
             </CardHeader>
             <CardContent className="space-y-3">
-              <p className="max-w-[70ch] text-sm leading-relaxed whitespace-pre-line text-foreground">
+              <p className="max-w-[70ch] text-sm leading-relaxed whitespace-pre-line text-foreground [overflow-wrap:anywhere]">
                 {limitationsItem?.body_md ??
                   "Neraca Beras = produksi beras dikurangi estimasi konsumsi, bukan stok beras aktual. Jarak diukur sebagai garis lurus antar-titik pusat provinsi. Rekomendasi bersifat potensial berbasis data tahunan dan bukan rencana logistik."}
               </p>

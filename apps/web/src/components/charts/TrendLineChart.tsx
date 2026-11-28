@@ -16,10 +16,10 @@ import { formatAngka, formatPersen, formatTon } from "@/lib/format"
 
 export const TREND_LINE_COLORS = [
   "var(--primary)",
-  "oklch(0.62 0.16 248)",
   "var(--status-balanced)",
-  "oklch(0.64 0.16 305)",
   "var(--status-defisit)",
+  "var(--seq-4)",
+  "var(--muted-foreground)",
 ] as const
 
 export interface TrendLineSeries {
@@ -46,7 +46,7 @@ export function formatTrendMetricValue(
   nilai: number | null | undefined,
   metric: TrendMetric,
 ): string {
-  if (nilai === null || nilai === undefined || Number.isNaN(nilai)) return "—"
+  if (nilai === null || nilai === undefined || !Number.isFinite(nilai)) return "—"
   if (metric === "rasio") {
     return formatPersen(nilai * 100, 1)
   }
@@ -64,6 +64,12 @@ function formatAxisTick(nilai: number, metric: TrendMetric): string {
   }
   const abs = Math.abs(nilai)
   const sign = nilai < 0 ? "−" : ""
+  if (abs >= 1_000_000_000_000) {
+    return `${sign}${formatAngka(abs / 1_000_000_000_000, 1)} T`
+  }
+  if (abs >= 1_000_000_000) {
+    return `${sign}${formatAngka(abs / 1_000_000_000, 1)} mi`
+  }
   if (abs >= 1_000_000) {
     return `${sign}${formatAngka(abs / 1_000_000, 1)} jt`
   }
@@ -82,6 +88,30 @@ export function TrendLineChart({
   showLegend = true,
 }: TrendLineChartProps) {
   const axisUnit = metric === "rasio" ? "rasio (%)" : "ton"
+
+  let hasValidPoint = false
+  let maxTickLen = 4
+  for (const row of data) {
+    for (const s of series) {
+      const val = row[s.key]
+      if (typeof val === "number" && Number.isFinite(val)) {
+        hasValidPoint = true
+        maxTickLen = Math.max(maxTickLen, formatAxisTick(val, metric).length)
+      }
+    }
+  }
+
+  if (data.length === 0 || series.length === 0 || !hasValidPoint) {
+    return (
+      <ChartContainer height={height} label={ariaLabel}>
+        <div className="flex h-full items-center justify-center rounded-xl border border-dashed bg-muted/35 p-6 text-center text-xs text-muted-foreground">
+          Belum ada data deret waktu yang valid untuk ditampilkan pada grafik ini.
+        </div>
+      </ChartContainer>
+    )
+  }
+
+  const yAxisWidth = Math.max(84, Math.min(112, maxTickLen * 7 + 28))
 
   return (
     <ChartContainer height={height} label={ariaLabel}>
@@ -111,6 +141,7 @@ export function TrendLineChart({
               fill: "var(--muted-foreground)",
               fontSize: 11,
               position: "insideLeft",
+              style: { textAnchor: "middle" },
               value: axisUnit,
             }}
             tick={{
@@ -120,7 +151,7 @@ export function TrendLineChart({
             }}
             tickFormatter={(val) => formatAxisTick(Number(val), metric)}
             tickLine={false}
-            width={76}
+            width={yAxisWidth}
           />
           <Tooltip
             contentStyle={{
@@ -131,9 +162,12 @@ export function TrendLineChart({
               color: "var(--popover-foreground)",
               fontSize: "12px",
               fontVariantNumeric: "tabular-nums",
+              maxWidth: "min(280px, 85vw)",
+              whiteSpace: "normal",
+              overflowWrap: "anywhere",
             }}
             formatter={(nilai, nama) => {
-              if (nilai === null || nilai === undefined || Number.isNaN(Number(nilai))) {
+              if (nilai === null || nilai === undefined || !Number.isFinite(Number(nilai))) {
                 return ["Data tidak tersedia", String(nama ?? "")]
               }
               return [formatTrendMetricValue(Number(nilai), metric), String(nama ?? "")]
@@ -148,9 +182,20 @@ export function TrendLineChart({
           />
           {showLegend ? (
             <Legend
+              formatter={(value) => (
+                <span
+                  className="inline-block max-w-[180px] truncate align-bottom text-foreground"
+                  title={String(value)}
+                >
+                  {String(value)}
+                </span>
+              )}
               wrapperStyle={{
                 fontSize: "12px",
                 paddingTop: "8px",
+                maxHeight: "76px",
+                overflowY: "auto",
+                width: "100%",
               }}
             />
           ) : null}

@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query"
 import { FileDown, Menu, Moon, Sprout, Sun } from "lucide-react"
+import { useState } from "react"
 import { Link, NavLink } from "react-router-dom"
 
 import { YearSelect } from "@/components/layout/YearSelect"
@@ -84,6 +85,7 @@ export function Header() {
     staleTime: 5 * 60 * 1000,
   })
   const forecastStatus = useForecastStatus()
+  const [menuTerbuka, setMenuTerbuka] = useState(false)
   const { tahun } = useTahun()
   const suffix = tahun ? `?tahun=${tahun}` : ""
 
@@ -95,19 +97,19 @@ export function Header() {
 
   return (
     <header className="sticky top-0 z-40 border-b bg-background/90 backdrop-blur-md">
-      <div className="mx-auto flex h-14 max-w-7xl items-center gap-2 px-4">
-        <Link className="flex items-center gap-2 font-display font-bold tracking-tight" to={`/${suffix}`}>
+      <div className="mx-auto flex min-h-14 max-w-7xl items-center gap-2 px-4">
+        <Link className="flex shrink-0 items-center gap-2 font-display font-bold tracking-tight" to={`/${suffix}`}>
           <Sprout aria-hidden="true" className="size-5 text-primary" />
           RiceGuard
         </Link>
 
         <Separator className="mx-2 hidden h-6 xl:block" orientation="vertical" />
 
-        <nav aria-label="Navigasi utama" className="hidden flex-1 items-center gap-0.5 xl:flex">
+        <nav aria-label="Navigasi utama" className="hidden min-w-0 flex-1 items-center gap-0.5 overflow-x-auto xl:flex">
           <TautanMenu items={visibleMenu} />
         </nav>
 
-        <div className="ml-auto flex items-center gap-1.5">
+        <div className="ml-auto flex shrink-0 items-center gap-1.5">
           <YearSelect />
           <Button
             asChild
@@ -120,7 +122,7 @@ export function Header() {
             </Link>
           </Button>
           <ToggleTema />
-          <Sheet>
+          <Sheet onOpenChange={setMenuTerbuka} open={menuTerbuka}>
             <SheetTrigger asChild>
               <Button aria-label="Buka menu" className="xl:hidden" size="icon" variant="ghost">
                 <Menu aria-hidden="true" />
@@ -129,7 +131,7 @@ export function Header() {
             <SheetContent side="right">
               <SheetTitle className="font-display">Menu</SheetTitle>
               <nav aria-label="Navigasi utama (seluler)" className="mt-4 flex flex-col gap-1">
-                <TautanMenu items={visibleMenu} />
+                <TautanMenu items={visibleMenu} onKlik={() => setMenuTerbuka(false)} />
               </nav>
             </SheetContent>
           </Sheet>

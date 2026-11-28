@@ -86,7 +86,11 @@ function MapFlyController({ focusTarget }: { focusTarget: MapFocusTarget | null 
 
   useEffect(() => {
     if (!focusTarget) return
-    const targetZoom = focusTarget.zoom ?? 6.5
+    if (!Number.isFinite(focusTarget.lat) || !Number.isFinite(focusTarget.lng)) return
+    const targetZoom =
+      typeof focusTarget.zoom === "number" && Number.isFinite(focusTarget.zoom)
+        ? focusTarget.zoom
+        : 6.5
     if (prefersReducedMotion()) {
       map.setView([focusTarget.lat, focusTarget.lng], targetZoom, { animate: false })
       return
@@ -196,7 +200,7 @@ export function BaseMap({
   focusTarget = null,
   syncView = null,
   onViewChange,
-  ariaLabel = "Peta interaktif keseimbangan beras 38 provinsi Indonesia",
+  ariaLabel = "Peta interaktif keseimbangan beras Indonesia",
   className = "h-[520px] w-full",
   hideDefaultBorder = false,
   overlay,

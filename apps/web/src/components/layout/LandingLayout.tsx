@@ -94,7 +94,7 @@ export function LandingLayout() {
   return (
     <div className="flex min-h-svh flex-col bg-background text-foreground">
       <header className="sticky top-3 z-40 mx-auto w-full max-w-6xl px-4">
-        <div className="flex items-center justify-between gap-2 rounded-full border border-(--hud-border) bg-(--hud-bg) px-3 py-1.5 shadow-(--hud-shadow) backdrop-blur-md">
+        <div className="flex min-w-0 items-center justify-between gap-2 rounded-full border border-(--hud-border) bg-(--hud-bg) px-3 py-1.5 shadow-(--hud-shadow) backdrop-blur-md">
           <Link
             className="flex shrink-0 items-center gap-2 rounded-full px-2 py-1 font-display text-sm font-bold tracking-tight text-foreground transition-colors hover:text-primary"
             to={`/${suffix}`}
@@ -107,13 +107,13 @@ export function LandingLayout() {
 
           <nav
             aria-label="Navigasi utama"
-            className="hidden items-center gap-0.5 lg:flex"
+            className="hidden min-w-0 items-center gap-0 lg:flex xl:gap-0.5"
           >
             {PRIMARY_LINKS.map((item) => (
               <NavLink
                 className={({ isActive }) =>
                   cn(
-                    "rounded-full px-3 py-1.5 text-[13px] font-medium whitespace-nowrap transition-colors duration-150",
+                    "rounded-full px-2 py-1.5 text-[13px] font-medium whitespace-nowrap transition-colors duration-150 xl:px-3",
                     isActive
                       ? "bg-primary/12 font-semibold text-primary"
                       : "text-muted-foreground hover:bg-accent hover:text-accent-foreground",
@@ -131,7 +131,7 @@ export function LandingLayout() {
               <DropdownMenuTrigger asChild>
                 <button
                   className={cn(
-                    "inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-[13px] font-medium whitespace-nowrap transition-colors duration-150 outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                    "inline-flex items-center gap-1 rounded-full px-2 py-1.5 xl:px-3 text-[13px] font-medium whitespace-nowrap transition-colors duration-150 outline-none focus-visible:ring-2 focus-visible:ring-ring",
                     isExtraActive
                       ? "bg-primary/12 font-semibold text-primary"
                       : "text-muted-foreground hover:bg-accent hover:text-accent-foreground",
@@ -185,14 +185,14 @@ export function LandingLayout() {
                 </Button>
               </SheetTrigger>
               <SheetContent className="flex flex-col p-0" side="right">
-                <div className="flex h-14 items-center gap-2 border-b px-4">
+                <div className="flex h-14 shrink-0 items-center gap-2 border-b px-4">
                   <span className="flex size-7 items-center justify-center rounded-full bg-primary text-primary-foreground">
                     <Sprout aria-hidden="true" className="size-4" />
                   </span>
                   <SheetTitle className="font-display text-base font-bold">RiceGuard</SheetTitle>
                 </div>
 
-                <div className="border-b px-4 py-3">
+                <div className="shrink-0 border-b px-4 py-3">
                   <YearSelect />
                 </div>
 
@@ -221,7 +221,7 @@ export function LandingLayout() {
                 </nav>
 
                 <Separator />
-                <div className="p-4">
+                <div className="shrink-0 p-4">
                   <Button
                     asChild
                     className="w-full rounded-full bg-accent-lime font-semibold text-accent-lime-foreground hover:bg-accent-lime hover:brightness-95"

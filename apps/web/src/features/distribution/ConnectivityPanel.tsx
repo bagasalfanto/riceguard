@@ -12,6 +12,11 @@ import type {
 import { formatAngka, formatKm, formatPersen, formatTon } from "@/lib/format"
 import { cn } from "@/lib/utils"
 
+function clampPct(nilai: number): number {
+  if (!Number.isFinite(nilai)) return 0
+  return Math.min(100, Math.max(0, nilai))
+}
+
 export interface ConnectivityPanelProps {
   items: RecommendationItem[]
   summary?: RecommendationSummary
@@ -36,26 +41,27 @@ export function ConnectivityPanel({
     let lintasTon = 0
 
     for (const item of items) {
+      const ton = Number.isFinite(item.ton) ? Math.max(0, item.ton) : 0
       if (item.satu_pulau) {
         satuCount += 1
-        satuTon += item.ton
+        satuTon += ton
       } else {
         lintasCount += 1
-        lintasTon += item.ton
+        lintasTon += ton
       }
     }
 
     const totalCount = items.length
     const totalTon = satuTon + lintasTon
-    const satuTonShare = totalTon > 0 ? (satuTon / totalTon) * 100 : 0
-    const lintasTonShare = totalTon > 0 ? (lintasTon / totalTon) * 100 : 0
-    const satuCountShare = totalCount > 0 ? (satuCount / totalCount) * 100 : 0
-    const lintasCountShare = totalCount > 0 ? (lintasCount / totalCount) * 100 : 0
+    const satuTonShare = clampPct(totalTon > 0 ? (satuTon / totalTon) * 100 : 0)
+    const lintasTonShare = clampPct(totalTon > 0 ? (lintasTon / totalTon) * 100 : 0)
+    const satuCountShare = clampPct(totalCount > 0 ? (satuCount / totalCount) * 100 : 0)
+    const lintasCountShare = clampPct(totalCount > 0 ? (lintasCount / totalCount) * 100 : 0)
 
     const lintasPreview = items
       .filter((item) => !item.satu_pulau)
       .slice()
-      .sort((a, b) => b.ton - a.ton)
+      .sort((a, b) => (Number.isFinite(b.ton) ? b.ton : 0) - (Number.isFinite(a.ton) ? a.ton : 0))
       .slice(0, 4)
 
     return {
@@ -73,6 +79,9 @@ export function ConnectivityPanel({
     }
   }, [items])
 
+  const dividerBorder = floating ? "border-(--hud-border)" : "border-border"
+  const dividerDivide = floating ? "divide-(--hud-border)" : "divide-border"
+
   return (
     <div
       className={cn(
@@ -84,7 +93,7 @@ export function ConnectivityPanel({
     >
       <div>
         <h2 className="flex items-center gap-2 font-display text-sm font-bold tracking-tight text-foreground">
-          <Compass aria-hidden="true" className="size-4 text-primary" />
+          <Compass aria-hidden="true" className="size-4 shrink-0 text-primary" />
           <span>Konektivitas Pulau</span>
         </h2>
         <p className="mt-0.5 text-xs text-muted-foreground">
@@ -121,9 +130,9 @@ export function ConnectivityPanel({
         <>
           {/* Proporsi volume ton 100% bertumpuk */}
           <div className="space-y-1.5">
-            <div className="flex items-center justify-between text-xs">
+            <div className="flex flex-wrap items-center justify-between gap-1.5 text-xs">
               <span className="font-medium text-foreground">Porsi Volume Alokasi</span>
-              <span className="text-muted-foreground tabular-nums">
+              <span className="text-muted-foreground [overflow-wrap:anywhere] tabular-nums">
                 {formatTon(stats.totalTon)}
               </span>
             </div>
@@ -141,45 +150,45 @@ export function ConnectivityPanel({
                 style={{ width: `${stats.lintasTonShare}%` }}
               />
             </div>
-            <div className="flex items-center justify-between text-[11px] text-muted-foreground tabular-nums">
+            <div className="flex flex-wrap items-center justify-between gap-1.5 text-[11px] text-muted-foreground tabular-nums">
               <span>Satu pulau {formatPersen(stats.satuTonShare, 1)}</span>
               <span>Lintas pulau {formatPersen(stats.lintasTonShare, 1)}</span>
             </div>
           </div>
 
           {/* Ringkasan Satu Pulau & Lintas Pulau (tanpa nested bordered card) */}
-          <div className="grid grid-cols-1 gap-2.5 border-t border-(--hud-border) pt-3 sm:grid-cols-2 lg:grid-cols-1">
-            <div className="rounded-xl bg-status-surplus/10 p-3">
-              <div className="flex items-center justify-between gap-2">
+          <div className={cn("grid grid-cols-1 gap-2.5 border-t pt-3 sm:grid-cols-2 lg:grid-cols-1", dividerBorder)}>
+            <div className="min-w-0 rounded-xl bg-status-surplus/10 p-3">
+              <div className="flex flex-wrap items-center justify-between gap-1.5">
                 <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-status-surplus-fg">
-                  <MapPin aria-hidden="true" className="size-3.5" />
+                  <MapPin aria-hidden="true" className="size-3.5 shrink-0" />
                   Satu Pulau
                 </span>
                 <Badge className="rounded-full text-[10px] tabular-nums" variant="secondary">
                   {formatAngka(stats.satuCount)} alur ({formatPersen(stats.satuCountShare, 1)})
                 </Badge>
               </div>
-              <div className="mt-1.5 flex items-baseline justify-between gap-2">
+              <div className="mt-1.5 flex flex-wrap items-baseline justify-between gap-1.5">
                 <span className="text-[11px] text-muted-foreground">Total volume</span>
-                <span className="text-sm font-bold text-foreground tabular-nums">
+                <span className="text-sm font-bold text-foreground [overflow-wrap:anywhere] tabular-nums">
                   {formatTon(stats.satuTon)}
                 </span>
               </div>
             </div>
 
-            <div className="rounded-xl bg-status-balanced/14 p-3">
-              <div className="flex items-center justify-between gap-2">
+            <div className="min-w-0 rounded-xl bg-status-balanced/14 p-3">
+              <div className="flex flex-wrap items-center justify-between gap-1.5">
                 <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-status-balanced-fg">
-                  <Anchor aria-hidden="true" className="size-3.5" />
+                  <Anchor aria-hidden="true" className="size-3.5 shrink-0" />
                   Lintas Pulau
                 </span>
                 <Badge className="rounded-full text-[10px] tabular-nums" variant="outline">
                   {formatAngka(stats.lintasCount)} alur ({formatPersen(stats.lintasCountShare, 1)})
                 </Badge>
               </div>
-              <div className="mt-1.5 flex items-baseline justify-between gap-2">
+              <div className="mt-1.5 flex flex-wrap items-baseline justify-between gap-1.5">
                 <span className="text-[11px] text-muted-foreground">Total volume</span>
-                <span className="text-sm font-bold text-foreground tabular-nums">
+                <span className="text-sm font-bold text-foreground [overflow-wrap:anywhere] tabular-nums">
                   {formatTon(stats.lintasTon)}
                 </span>
               </div>
@@ -188,20 +197,23 @@ export function ConnectivityPanel({
 
           {/* Alur Lintas Pulau Terbesar */}
           {stats.lintasPreview.length > 0 ? (
-            <div className="space-y-1.5 border-t border-(--hud-border) pt-3">
+            <div className={cn("space-y-1.5 border-t pt-3", dividerBorder)}>
               <div className="text-xs font-semibold text-foreground">
                 Alur Lintas Pulau Terbesar
               </div>
-              <ul className="divide-y divide-(--hud-border) text-xs">
-                {stats.lintasPreview.map((item) => (
+              <ul className={cn("divide-y text-xs", dividerDivide)}>
+                {stats.lintasPreview.map((item, idx) => (
                   <li
-                    className="flex items-center justify-between gap-2 py-1.5"
-                    key={item.urutan}
+                    className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5 py-1.5"
+                    key={`${item.urutan}-${idx}`}
                   >
-                    <span className="truncate font-medium text-foreground">
+                    <span
+                      className="min-w-[120px] max-w-full flex-1 truncate font-medium text-foreground"
+                      title={`${item.dari} → ${item.ke}`}
+                    >
                       {item.dari} &rarr; {item.ke}
                     </span>
-                    <span className="shrink-0 text-[11px] text-muted-foreground tabular-nums">
+                    <span className="shrink-0 max-w-full text-[11px] text-muted-foreground [overflow-wrap:anywhere] tabular-nums">
                       {formatTon(item.ton)} &middot; {formatKm(item.jarak_km)}
                     </span>
                   </li>
@@ -212,8 +224,8 @@ export function ConnectivityPanel({
 
           {summary?.rata_jarak_tertimbang_ton !== null &&
           summary?.rata_jarak_tertimbang_ton !== undefined ? (
-            <div className="border-t border-(--hud-border) pt-3 text-xs text-muted-foreground">
-              <div className="flex items-center justify-between gap-2">
+            <div className={cn("border-t pt-3 text-xs text-muted-foreground", dividerBorder)}>
+              <div className="flex flex-wrap items-center justify-between gap-1.5">
                 <span>Rata-rata jarak tertimbang</span>
                 <strong className="font-semibold text-foreground tabular-nums">
                   {formatKm(summary.rata_jarak_tertimbang_ton)}

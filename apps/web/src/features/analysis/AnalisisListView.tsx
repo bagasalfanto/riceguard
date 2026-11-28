@@ -42,6 +42,7 @@ import {
   type AnalysisSortField,
   type SortOrder,
 } from "@/features/analysis/analysisData"
+import { TablePager, usePaginasi } from "@/components/ui/table-pager"
 import { useTahun } from "@/hooks/useTahun"
 import { formatAngka, formatJiwa, formatPersen, formatTon } from "@/lib/format"
 import { SEMUA_STATUS, tampilanStatus, type StatusProvinsi } from "@/lib/status"
@@ -187,10 +188,18 @@ export function AnalisisListView() {
     sort: sortField,
     order: sortOrder,
   })
-  const rankingsQuery = useAnalysisRankings(rankingBy, tahun, 38)
+  const rankingsQuery = useAnalysisRankings(rankingBy, tahun, 100)
 
   const tahunSuffix = tahun ? `?tahun=${tahun}` : ""
-  const items = provincesQuery.data?.items ?? []
+  const items = useMemo(() => provincesQuery.data?.items ?? [], [provincesQuery.data])
+  const rankingItems = useMemo(() => rankingsQuery.data?.items ?? [], [rankingsQuery.data])
+
+  const tabelPager = usePaginasi(
+    items,
+    `${statusFilter}|${pulauFilter}|${qParam}|${sortField}|${sortOrder}`,
+  )
+  const rankingPager = usePaginasi(rankingItems, rankingBy)
+  const tabelOffset = tabelPager.offset
 
   const handleSortToggle = useCallback(
     (field: AnalysisSortField) => {
@@ -211,7 +220,7 @@ export function AnalisisListView() {
         header: "Peringkat",
         cell: (info) => (
           <span className="text-xs font-medium text-muted-foreground tabular-nums">
-            {info.row.index + 1}
+            {tabelOffset + info.row.index + 1}
           </span>
         ),
       }),
@@ -229,11 +238,12 @@ export function AnalisisListView() {
           const row = info.row.original
           return (
             <Link
-              className="group inline-flex flex-col hover:underline"
+              className="group inline-flex min-w-0 max-w-[140px] flex-col hover:underline sm:max-w-[240px]"
               onClick={(e) => e.stopPropagation()}
+              title={row.provinsi}
               to={`/analisis/${row.kode_bps}${tahunSuffix}`}
             >
-              <span className="font-semibold text-foreground group-hover:text-primary">
+              <span className="line-clamp-2 min-w-0 whitespace-normal break-words font-semibold text-foreground group-hover:text-primary">
                 {row.provinsi}
               </span>
               <span className="font-mono text-[11px] text-muted-foreground">
@@ -245,7 +255,14 @@ export function AnalisisListView() {
       }),
       columnHelper.accessor("pulau", {
         header: "Pulau",
-        cell: (info) => <span className="text-xs text-muted-foreground">{info.getValue()}</span>,
+        cell: (info) => (
+          <span
+            className="block max-w-[120px] truncate text-xs text-muted-foreground"
+            title={info.getValue()}
+          >
+            {info.getValue()}
+          </span>
+        ),
       }),
       columnHelper.accessor("penduduk_jiwa", {
         header: () => (
@@ -323,6 +340,9 @@ export function AnalisisListView() {
         ),
         cell: (info) => {
           const val = info.getValue()
+          if (!Number.isFinite(val)) {
+            return <div className="text-right text-muted-foreground tabular-nums">—</div>
+          }
           const sign = val > 0 ? "+" : ""
           return (
             <div
@@ -353,7 +373,8 @@ export function AnalisisListView() {
         cell: (info) => {
           const rasio = info.getValue()
           const rowStatus = info.row.original.status
-          const pctWidth = Math.max(2, Math.min(100, (rasio / 2) * 100))
+          const rasioValid = typeof rasio === "number" && Number.isFinite(rasio)
+          const pctWidth = rasioValid ? Math.max(2, Math.min(100, (rasio / 2) * 100)) : 0
           const barColor =
             rowStatus === "surplus"
               ? "bg-status-surplus"
@@ -363,7 +384,7 @@ export function AnalisisListView() {
           return (
             <div className="ml-auto flex w-28 flex-col items-end gap-1">
               <span className="text-xs font-medium tabular-nums">
-                {formatPersen(rasio * 100, 1)}
+                {rasioValid ? formatPersen(rasio * 100, 1) : "—"}
               </span>
               <div className="h-1.5 w-20 overflow-hidden rounded-full bg-muted">
                 <div
@@ -389,11 +410,11 @@ export function AnalisisListView() {
         },
       }),
     ],
-    [sortField, sortOrder, handleSortToggle, tahunSuffix],
+    [sortField, sortOrder, handleSortToggle, tahunSuffix, tabelOffset],
   )
 
   const table = useReactTable({
-    data: items,
+    data: tabelPager.pageItems,
     columns,
     getCoreRowModel: getCoreRowModel(),
   })
@@ -401,18 +422,24 @@ export function AnalisisListView() {
   const hasFilters = Boolean(statusFilter || pulauFilter || qParam)
   const activeYear = provincesQuery.data?.tahun ?? tahun ?? 2025
 
-  const rankingItems = rankingsQuery.data?.items ?? []
-  const maxAbsRanking = rankingItems.reduce((acc, item) => Math.max(acc, Math.abs(item.nilai)), 0)
+  const maxAbsRanking = rankingItems.reduce(
+    (acc, item) => (Number.isFinite(item.nilai) ? Math.max(acc, Math.abs(item.nilai)) : acc),
+    0,
+  )
+  const jumlahProv =
+    rankingsQuery.data?.items.length || (!hasFilters ? provincesQuery.data?.total : undefined) || 0
+  const labelJumlah = jumlahProv > 0 ? `${jumlahProv} Provinsi` : "Provinsi"
+  const labelSemua = jumlahProv > 0 ? `seluruh ${jumlahProv} provinsi` : "seluruh provinsi"
 
   return (
     <div className="mx-auto w-full max-w-7xl space-y-6 px-4 py-6 sm:px-6">
       <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
-        <div>
+        <div className="min-w-0">
           <h1 className="font-display text-2xl font-bold tracking-[-0.02em] sm:text-[1.75rem]">
-            Analisis Wilayah 38 Provinsi
+            Analisis Wilayah {labelJumlah}
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            Perbandingan produksi, konsumsi, estimasi kebutuhan, dan neraca beras 38 provinsi tahun{" "}
+            Perbandingan produksi, konsumsi, estimasi kebutuhan, dan neraca beras {labelSemua} tahun{" "}
             {activeYear}. Klik baris provinsi untuk melihat pembuktian rumus terisi.
           </p>
         </div>
@@ -428,12 +455,12 @@ export function AnalisisListView() {
         value={activeTab}
       >
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <TabsList className="rounded-full bg-secondary p-1">
+          <TabsList className="h-auto flex-wrap rounded-full bg-secondary p-1">
             <TabsTrigger
               className="rounded-full px-4 text-xs font-medium data-[state=active]:bg-accent-lime data-[state=active]:font-semibold data-[state=active]:text-accent-lime-foreground data-[state=active]:shadow-none"
               value="tabel"
             >
-              Tabel 38 Provinsi
+              Tabel {labelJumlah}
             </TabsTrigger>
             <TabsTrigger
               className="rounded-full px-4 text-xs font-medium data-[state=active]:bg-accent-lime data-[state=active]:font-semibold data-[state=active]:text-accent-lime-foreground data-[state=active]:shadow-none"
@@ -477,11 +504,11 @@ export function AnalisisListView() {
               ) : null}
             </div>
 
-            <label className="flex items-center gap-1.5">
+            <label className="flex min-w-0 max-w-full items-center gap-1.5">
               <span className="text-muted-foreground">Status:</span>
               <select
                 aria-label="Filter status"
-                className="h-8 rounded-lg border bg-background px-2.5 text-xs font-medium text-foreground focus-visible:outline-2 focus-visible:outline-ring"
+                className="h-8 min-w-0 max-w-full rounded-lg border bg-background px-2.5 text-xs font-medium text-foreground focus-visible:outline-2 focus-visible:outline-ring"
                 onChange={(e) => updateParams({ status: e.target.value || null })}
                 value={statusFilter}
               >
@@ -494,11 +521,11 @@ export function AnalisisListView() {
               </select>
             </label>
 
-            <label className="flex items-center gap-1.5">
+            <label className="flex min-w-0 max-w-full items-center gap-1.5">
               <span className="text-muted-foreground">Pulau:</span>
               <select
                 aria-label="Filter pulau"
-                className="h-8 rounded-lg border bg-background px-2.5 text-xs font-medium text-foreground focus-visible:outline-2 focus-visible:outline-ring"
+                className="h-8 min-w-0 max-w-full rounded-lg border bg-background px-2.5 text-xs font-medium text-foreground focus-visible:outline-2 focus-visible:outline-ring"
                 onChange={(e) => updateParams({ pulau: e.target.value || null })}
                 value={pulauFilter}
               >
@@ -560,7 +587,7 @@ export function AnalisisListView() {
                   Tidak ada provinsi yang cocok
                 </CardTitle>
                 <CardDescription>
-                  Ubah kata kunci pencarian atau reset filter untuk melihat seluruh 38 provinsi.
+                  Ubah kata kunci pencarian atau reset filter untuk melihat {labelSemua}.
                 </CardDescription>
               </CardHeader>
               <CardContent>
@@ -578,7 +605,8 @@ export function AnalisisListView() {
               </CardContent>
             </Card>
           ) : (
-            <div className="overflow-x-auto rounded-xl border bg-card">
+            <div className="overflow-hidden rounded-xl border bg-card">
+              <div className="overflow-x-auto">
               <Table>
                 <TableHeader className="bg-muted/50">
                   {table.getHeaderGroups().map((hg) => (
@@ -610,7 +638,7 @@ export function AnalisisListView() {
                         <TableCell
                           className={cn(
                             cell.column.id === "provinsi" &&
-                              "sticky left-0 z-10 bg-card/95 backdrop-blur-xs lg:static lg:bg-transparent",
+                              "sticky left-0 z-10 max-w-[140px] whitespace-normal bg-card/95 backdrop-blur-xs sm:max-w-none lg:static lg:bg-transparent",
                           )}
                           key={cell.id}
                         >
@@ -621,6 +649,11 @@ export function AnalisisListView() {
                   ))}
                 </TableBody>
               </Table>
+              </div>
+              <TablePager
+                {...tabelPager}
+                onPageChange={tabelPager.setPage}
+              />
             </div>
           )}
         </TabsContent>
@@ -631,7 +664,7 @@ export function AnalisisListView() {
               <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <div>
                   <CardTitle className="font-display text-base font-bold">
-                    Peringkat 38 Provinsi
+                    Peringkat {labelJumlah}
                   </CardTitle>
                   <CardDescription>
                     Urutan seluruh provinsi berdasarkan indikator yang dipilih.
@@ -693,15 +726,20 @@ export function AnalisisListView() {
                   <Skeleton className="h-9 w-full" />
                   <Skeleton className="h-9 w-full" />
                 </div>
+              ) : rankingItems.length === 0 ? (
+                <div className="rounded-xl bg-muted/45 p-4 text-sm text-muted-foreground">
+                  Belum ada data peringkat untuk tahun ini.
+                </div>
               ) : (
                 <div className="divide-y">
-                  {rankingItems.map((item) => {
+                  {rankingPager.pageItems.map((item) => {
+                    const nilaiValid = Number.isFinite(item.nilai)
                     const widthPct =
-                      maxAbsRanking > 0
-                        ? Math.max(2, Math.round((Math.abs(item.nilai) / maxAbsRanking) * 100))
+                      nilaiValid && maxAbsRanking > 0
+                        ? Math.max(2, Math.min(100, Math.round((Math.abs(item.nilai) / maxAbsRanking) * 100)))
                         : 0
-                    const isNegative = item.nilai < 0
-                    const sign = rankingBy === "balance" && item.nilai > 0 ? "+" : ""
+                    const isNegative = nilaiValid && item.nilai < 0
+                    const sign = rankingBy === "balance" && nilaiValid && item.nilai > 0 ? "+" : ""
 
                     return (
                       <Link
@@ -710,16 +748,16 @@ export function AnalisisListView() {
                         to={`/analisis/${item.kode_bps}${tahunSuffix}`}
                       >
                         <div className="flex min-w-0 shrink-0 items-center gap-3 sm:w-64">
-                          <span className="inline-flex size-6 shrink-0 items-center justify-center rounded-full bg-secondary text-xs font-semibold tabular-nums">
+                          <span className="inline-flex h-6 min-w-6 shrink-0 items-center justify-center rounded-full bg-secondary px-1.5 text-xs font-semibold tabular-nums">
                             {item.peringkat}
                           </span>
-                          <span className="truncate font-medium text-foreground">
+                          <span className="truncate font-medium text-foreground" title={item.provinsi}>
                             {item.provinsi}
                           </span>
                         </div>
 
-                        <div className="flex flex-1 items-center gap-3">
-                          <div className="h-2.5 flex-1 overflow-hidden rounded-full bg-muted">
+                        <div className="flex min-w-0 flex-1 items-center gap-3">
+                          <div className="h-2.5 min-w-8 flex-1 overflow-hidden rounded-full bg-muted">
                             <div
                               className={cn(
                                 "h-full rounded-full transition-all",
@@ -730,18 +768,30 @@ export function AnalisisListView() {
                           </div>
                           <span
                             className={cn(
-                              "w-36 shrink-0 text-right text-xs font-semibold tabular-nums",
+                              "min-w-0 max-w-[55%] break-words text-right text-xs font-semibold tabular-nums sm:min-w-[7rem]",
                               rankingBy === "balance" &&
+                                nilaiValid &&
                                 (isNegative ? "text-status-defisit-fg" : "text-status-surplus-fg"),
                             )}
                           >
-                            {sign}
-                            {formatTon(item.nilai)}
+                            {nilaiValid ? (
+                              <>
+                                {sign}
+                                {formatTon(item.nilai)}
+                              </>
+                            ) : (
+                              "—"
+                            )}
                           </span>
                         </div>
                       </Link>
                     )
                   })}
+                  <TablePager
+                    {...rankingPager}
+                    className="flex flex-wrap items-center justify-between gap-2 pt-3 text-xs text-muted-foreground"
+                    onPageChange={rankingPager.setPage}
+                  />
                 </div>
               )}
             </CardContent>

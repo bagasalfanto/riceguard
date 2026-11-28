@@ -33,6 +33,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table"
+import { TablePager, usePaginasi } from "@/components/ui/table-pager"
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip"
 import type { ProvinceRecord } from "@/features/map/mapData"
 import { AllocationExplorer } from "@/features/recommendations/AllocationExplorer"
@@ -58,19 +59,22 @@ interface ProductionAdjustmentRow {
   persen: number
 }
 
-function formatSignedPercent(value: number): string {
+function formatSignedPercent(value: number | null | undefined): string {
+  if (value === null || value === undefined || !Number.isFinite(value)) return "—"
   if (value > 0) return `+${formatAngka(value, 0)}%`
   if (value < 0) return `−${formatAngka(Math.abs(value), 0)}%`
   return "0%"
 }
 
-function formatSignedTon(value: number): string {
+function formatSignedTon(value: number | null | undefined): string {
+  if (value === null || value === undefined || !Number.isFinite(value)) return "—"
   if (value > 0) return `+${formatTon(value, 2)}`
   if (value < 0) return `−${formatTon(Math.abs(value), 2)}`
   return "0 ton"
 }
 
-function formatSignedTonKm(value: number): string {
+function formatSignedTonKm(value: number | null | undefined): string {
+  if (value === null || value === undefined || !Number.isFinite(value)) return "—"
   if (value > 0) return `+${formatAngka(value, 0)} ton·km`
   if (value < 0) return `−${formatAngka(Math.abs(value), 0)} ton·km`
   return "0 ton·km"
@@ -154,7 +158,9 @@ function ProvinceCheckboxList({
                     onChange={() => onToggle(prov.kode_bps)}
                     type="checkbox"
                   />
-                  <span className="truncate">{prov.provinsi}</span>
+                  <span className="truncate" title={prov.provinsi}>
+                    {prov.provinsi}
+                  </span>
                 </span>
                 <span
                   className={cn(
@@ -162,7 +168,9 @@ function ProvinceCheckboxList({
                     tone === "surplus" ? "text-status-surplus-fg" : "text-status-defisit-fg",
                   )}
                 >
-                  {formatTon(Math.abs(prov.rice_balance_ton))}
+                  {Number.isFinite(prov.rice_balance_ton)
+                    ? formatTon(Math.abs(prov.rice_balance_ton))
+                    : "—"}
                 </span>
               </label>
             )
@@ -175,13 +183,22 @@ function ProvinceCheckboxList({
 
 function SimulationComparisonCard({ data }: { data: SimulationResponse }) {
   const { delta_ton, delta_ton_km, status_berubah, defisit_tidak_tertutup } = data.banding_resmi
-  const isIdenticalTon = Math.abs(delta_ton) < 0.01
+  const isIdenticalResult =
+    Number.isFinite(delta_ton) &&
+    Number.isFinite(delta_ton_km) &&
+    Math.abs(delta_ton) < 0.01 &&
+    Math.abs(delta_ton_km) < 0.01
+
+  const unmetPager = usePaginasi(
+    defisit_tidak_tertutup,
+    `${data.tahun}-${data.version.id}-${defisit_tidak_tertutup.length}-${delta_ton}-${delta_ton_km}`,
+  )
 
   return (
     <Card className="gap-4 py-4 shadow-none">
       <CardHeader className="px-4">
         <div className="flex flex-wrap items-start justify-between gap-2">
-          <div>
+          <div className="min-w-0">
             <CardTitle className="font-display text-base font-semibold tracking-[-0.015em]">
               Perbandingan dengan Rekomendasi Resmi
             </CardTitle>
@@ -190,7 +207,7 @@ function SimulationComparisonCard({ data }: { data: SimulationResponse }) {
               {data.version.version_no}).
             </CardDescription>
           </div>
-          {isIdenticalTon && status_berubah.length === 0 && defisit_tidak_tertutup.length === 0 ? (
+          {isIdenticalResult && status_berubah.length === 0 && defisit_tidak_tertutup.length === 0 ? (
             <Badge
               className="border-status-surplus/35 bg-status-surplus/12 text-status-surplus-fg"
               variant="outline"
@@ -204,46 +221,46 @@ function SimulationComparisonCard({ data }: { data: SimulationResponse }) {
 
       <CardContent className="space-y-4 px-4">
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          <div className="rounded-lg border bg-muted/30 p-3">
+          <div className="min-w-0 rounded-lg border bg-muted/30 p-3">
             <div className="text-xs text-muted-foreground">Selisih Volume (Delta Ton)</div>
             <div
               className={cn(
-                "mt-1 flex items-center gap-1 text-base font-bold tabular-nums",
-                delta_ton > 0.01
+                "mt-1 flex min-w-0 items-center gap-1 text-base font-bold tabular-nums",
+                Number.isFinite(delta_ton) && delta_ton > 0.01
                   ? "text-status-surplus-fg"
-                  : delta_ton < -0.01
+                  : Number.isFinite(delta_ton) && delta_ton < -0.01
                     ? "text-status-defisit-fg"
                     : "text-foreground",
               )}
             >
-              {delta_ton > 0.01 ? (
+              {Number.isFinite(delta_ton) && delta_ton > 0.01 ? (
                 <ArrowUpRight aria-hidden="true" className="size-4 shrink-0" />
-              ) : delta_ton < -0.01 ? (
+              ) : Number.isFinite(delta_ton) && delta_ton < -0.01 ? (
                 <ArrowDownRight aria-hidden="true" className="size-4 shrink-0" />
               ) : null}
-              <span>{formatSignedTon(delta_ton)}</span>
+              <span className="min-w-0 [overflow-wrap:anywhere]">{formatSignedTon(delta_ton)}</span>
             </div>
           </div>
 
-          <div className="rounded-lg border bg-muted/30 p-3">
+          <div className="min-w-0 rounded-lg border bg-muted/30 p-3">
             <div className="text-xs text-muted-foreground">Selisih Ton·Km</div>
-            <div className="mt-1 text-base font-bold tabular-nums">
+            <div className="mt-1 min-w-0 text-base font-bold tabular-nums [overflow-wrap:anywhere]">
               {formatSignedTonKm(delta_ton_km)}
             </div>
           </div>
 
-          <div className="rounded-lg border bg-muted/30 p-3">
+          <div className="min-w-0 rounded-lg border bg-muted/30 p-3">
             <div className="text-xs text-muted-foreground">Provinsi Berubah Status</div>
-            <div className="mt-1 text-base font-bold tabular-nums">
+            <div className="mt-1 min-w-0 text-base font-bold tabular-nums [overflow-wrap:anywhere]">
               {formatAngka(status_berubah.length)} provinsi
             </div>
           </div>
 
-          <div className="rounded-lg border bg-muted/30 p-3">
+          <div className="min-w-0 rounded-lg border bg-muted/30 p-3">
             <div className="text-xs text-muted-foreground">Defisit Belum Tertutup</div>
             <div
               className={cn(
-                "mt-1 text-base font-bold tabular-nums",
+                "mt-1 min-w-0 text-base font-bold tabular-nums [overflow-wrap:anywhere]",
                 defisit_tidak_tertutup.length > 0
                   ? "text-status-defisit-fg"
                   : "text-status-surplus-fg",
@@ -255,7 +272,7 @@ function SimulationComparisonCard({ data }: { data: SimulationResponse }) {
         </div>
 
         <div className="grid gap-4 lg:grid-cols-2">
-          <div className="space-y-2 rounded-lg border p-3.5">
+          <div className="min-w-0 space-y-2 rounded-lg border p-3.5">
             <div className="flex items-center justify-between gap-2">
               <h3 className="text-xs font-semibold">Perubahan Status Provinsi</h3>
               <Badge className="tabular-nums" variant="secondary">
@@ -267,21 +284,26 @@ function SimulationComparisonCard({ data }: { data: SimulationResponse }) {
                 Tidak ada provinsi yang berubah kategori status pada skenario ini.
               </p>
             ) : (
-              <div className="flex flex-wrap gap-2">
+              <div className="flex max-h-56 flex-wrap gap-2 overflow-y-auto pr-1">
                 {status_berubah.map((chg) => {
                   const fromInfo = tampilanStatus(chg.dari)
                   const toInfo = tampilanStatus(chg.ke)
                   return (
                     <div
-                      className="flex items-center gap-1.5 rounded-md border bg-muted/25 px-2.5 py-1.5 text-xs"
+                      className="flex max-w-full min-w-0 flex-wrap items-center gap-1.5 rounded-md border bg-muted/25 px-2.5 py-1.5 text-xs"
                       key={chg.kode_bps}
                     >
-                      <span className="font-medium">{chg.provinsi}</span>
-                      <Badge className={cn("text-[10px]", fromInfo.kelas)} variant="outline">
+                      <span className="min-w-0 font-medium [overflow-wrap:anywhere]">
+                        {chg.provinsi}
+                      </span>
+                      <Badge className={cn("shrink-0 text-[10px]", fromInfo.kelas)} variant="outline">
                         {fromInfo.label}
                       </Badge>
-                      <ArrowRight aria-hidden="true" className="size-3 text-muted-foreground" />
-                      <Badge className={cn("text-[10px]", toInfo.kelas)} variant="outline">
+                      <ArrowRight
+                        aria-hidden="true"
+                        className="size-3 shrink-0 text-muted-foreground"
+                      />
+                      <Badge className={cn("shrink-0 text-[10px]", toInfo.kelas)} variant="outline">
                         {toInfo.label}
                       </Badge>
                     </div>
@@ -291,7 +313,7 @@ function SimulationComparisonCard({ data }: { data: SimulationResponse }) {
             )}
           </div>
 
-          <div className="space-y-2 rounded-lg border p-3.5">
+          <div className="min-w-0 space-y-2 rounded-lg border p-3.5">
             <div className="flex items-center justify-between gap-2">
               <h3 className="text-xs font-semibold">Defisit Tidak Tertutup</h3>
               <Badge className="tabular-nums" variant="secondary">
@@ -303,7 +325,7 @@ function SimulationComparisonCard({ data }: { data: SimulationResponse }) {
                 Semua defisit provinsi penerima tertutup oleh alokasi skenario ini.
               </p>
             ) : (
-              <div className="max-h-56 overflow-y-auto">
+              <div>
                 <Table className="text-xs">
                   <TableHeader>
                     <TableRow>
@@ -314,9 +336,16 @@ function SimulationComparisonCard({ data }: { data: SimulationResponse }) {
                     </TableRow>
                   </TableHeader>
                   <TableBody>
-                    {defisit_tidak_tertutup.map((item) => (
+                    {unmetPager.pageItems.map((item) => (
                       <TableRow key={item.kode_bps}>
-                        <TableCell className="font-medium">{item.provinsi}</TableCell>
+                        <TableCell className="max-w-[220px] font-medium whitespace-normal">
+                          <span
+                            className="line-clamp-2 [overflow-wrap:anywhere]"
+                            title={item.provinsi}
+                          >
+                            {item.provinsi}
+                          </span>
+                        </TableCell>
                         <TableCell className="text-right tabular-nums">
                           {formatTon(item.defisit_ton)}
                         </TableCell>
@@ -330,6 +359,11 @@ function SimulationComparisonCard({ data }: { data: SimulationResponse }) {
                     ))}
                   </TableBody>
                 </Table>
+                <TablePager
+                  {...unmetPager}
+                  className="flex flex-wrap items-center justify-between gap-2 pt-2 text-xs text-muted-foreground"
+                  onPageChange={unmetPager.setPage}
+                />
               </div>
             )}
           </div>
@@ -505,7 +539,7 @@ export function SimulationTab() {
   return (
     <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-[400px_1fr]">
       {/* Kolom Kiri: Panel Kontrol Parameter Simulasi */}
-      <aside className="xl:sticky xl:top-20">
+      <aside className="min-w-0 xl:sticky xl:top-20 xl:max-h-[calc(100vh-6rem)] xl:overflow-y-auto">
         <Card className="gap-4 py-4 shadow-none">
           <CardHeader className="px-4">
             <div className="flex flex-wrap items-start justify-between gap-2">
@@ -733,10 +767,10 @@ export function SimulationTab() {
                       className="space-y-2 rounded-md border bg-background p-2.5"
                       key={`${row.kode_bps}-${idx}`}
                     >
-                      <div className="flex items-center gap-1.5">
+                      <div className="flex min-w-0 items-center gap-1.5">
                         <select
                           aria-label={`Pilih provinsi penyesuaian produksi baris ${idx + 1}`}
-                          className="h-7 min-w-0 flex-1 rounded-md border bg-background px-2 text-xs text-foreground focus-visible:outline-2 focus-visible:outline-ring"
+                          className="h-7 w-full max-w-full min-w-0 flex-1 rounded-md border bg-background px-2 text-xs text-foreground focus-visible:outline-2 focus-visible:outline-ring"
                           onChange={(e) => updateProductionRow(idx, { kode_bps: e.target.value })}
                           value={row.kode_bps}
                         >
@@ -777,7 +811,7 @@ export function SimulationTab() {
                         />
                         <Badge
                           className={cn(
-                            "w-12 shrink-0 justify-center text-[11px] tabular-nums",
+                            "min-w-12 shrink-0 justify-center px-1.5 text-[11px] tabular-nums",
                             row.persen > 0
                               ? "border-status-surplus/35 bg-status-surplus/12 text-status-surplus-fg"
                               : row.persen < 0
@@ -889,7 +923,9 @@ export function SimulationTab() {
             <AlertCircle aria-hidden="true" />
             <AlertTitle>Gagal menjalankan simulasi</AlertTitle>
             <AlertDescription className="flex flex-wrap items-center justify-between gap-2">
-              <span>{extractApiErrorMessage(simulationMutation.error)}</span>
+              <span className="min-w-0 [overflow-wrap:anywhere]">
+                {extractApiErrorMessage(simulationMutation.error)}
+              </span>
               <Button onClick={handleRunSimulation} size="sm" type="button" variant="outline">
                 Coba lagi
               </Button>

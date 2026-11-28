@@ -119,10 +119,10 @@ export function OfficialRecommendationsTab() {
       <Card className="py-3.5 shadow-none">
         <CardContent className="flex flex-col gap-3 px-4 sm:flex-row sm:flex-wrap sm:items-center">
           <label className="flex items-center gap-2 text-xs">
-            <span className="font-medium text-muted-foreground">Pemasok:</span>
+            <span className="shrink-0 font-medium text-muted-foreground">Pemasok:</span>
             <select
               aria-label="Filter provinsi pemasok"
-              className="h-8 flex-1 rounded-md border bg-background px-2.5 text-xs text-foreground focus-visible:outline-2 focus-visible:outline-ring sm:flex-none"
+              className="h-8 w-full max-w-full min-w-0 flex-1 rounded-md border bg-background px-2.5 text-xs text-foreground focus-visible:outline-2 focus-visible:outline-ring sm:flex-none"
               onChange={(e) => updateFilter("dari", e.target.value)}
               value={dariKode}
             >
@@ -136,10 +136,10 @@ export function OfficialRecommendationsTab() {
           </label>
 
           <label className="flex items-center gap-2 text-xs">
-            <span className="font-medium text-muted-foreground">Penerima:</span>
+            <span className="shrink-0 font-medium text-muted-foreground">Penerima:</span>
             <select
               aria-label="Filter provinsi penerima"
-              className="h-8 flex-1 rounded-md border bg-background px-2.5 text-xs text-foreground focus-visible:outline-2 focus-visible:outline-ring sm:flex-none"
+              className="h-8 w-full max-w-full min-w-0 flex-1 rounded-md border bg-background px-2.5 text-xs text-foreground focus-visible:outline-2 focus-visible:outline-ring sm:flex-none"
               onChange={(e) => updateFilter("ke", e.target.value)}
               value={keKode}
             >
@@ -200,7 +200,7 @@ export function OfficialRecommendationsTab() {
           <AlertCircle aria-hidden="true" />
           <AlertTitle>Gagal memuat rekomendasi resmi</AlertTitle>
           <AlertDescription className="flex flex-wrap items-center justify-between gap-2">
-            <span>
+            <span className="min-w-0 [overflow-wrap:anywhere]">
               {recQuery.error instanceof Error
                 ? recQuery.error.message
                 : "Terjadi kesalahan saat mengambil rekomendasi dari API."}

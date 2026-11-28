@@ -53,6 +53,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table"
+import { TablePager, usePaginasi } from "@/components/ui/table-pager"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Textarea } from "@/components/ui/textarea"
 import {
@@ -115,6 +116,17 @@ interface EditDraftValues {
   produksi_padi_ton_gkg: string
   produksi_beras_ton: string
   reason: string
+}
+
+function formatEditValue(nilai: number | string | null | undefined): string {
+  if (nilai === null || nilai === undefined || nilai === "") return "—"
+  const num = typeof nilai === "number" ? nilai : Number(nilai)
+  if (!Number.isFinite(num)) return String(nilai)
+  if (Number.isInteger(num)) return formatAngka(num, 0)
+  const str = String(num)
+  const dotIdx = str.indexOf(".")
+  const dec = dotIdx >= 0 && !/[eE]/.test(str) ? Math.min(4, str.length - dotIdx - 1) : 2
+  return formatAngka(num, dec)
 }
 
 export function AdminVersionDetailPage() {
@@ -181,6 +193,9 @@ export function AdminVersionDetailPage() {
       )
     })
   }, [provincesQuery.data?.items, provinceSearch, provinceStatusFilter])
+
+  const edits = detailQuery.data?.edits ?? []
+  const editsPager = usePaginasi(edits, id ?? "")
 
   function openEditDialog(row: AdminProvinceRow) {
     setEditingRow(row)
@@ -407,7 +422,7 @@ export function AdminVersionDetailPage() {
     )
   }
 
-  const { validasi, ringkasan, source_files, edits } = detailQuery.data
+  const { validasi, ringkasan, source_files } = detailQuery.data
   const statusMeta = VERSION_STATUS_META[version.status]
   const isDraft = version.status === "draft"
   const sourceList = parseSourceFiles(source_files)
@@ -424,7 +439,7 @@ export function AdminVersionDetailPage() {
         </Button>
 
         <div className="flex flex-wrap items-start justify-between gap-4">
-          <div className="space-y-2">
+          <div className="min-w-0 space-y-2 [overflow-wrap:anywhere]">
             <div className="flex flex-wrap items-center gap-2.5">
               <h1 className="font-display text-[1.625rem] font-bold leading-tight tracking-[-0.02em] sm:text-[1.75rem]">
                 Detail Versi {version.tahun} (v{version.version_no})
@@ -444,18 +459,18 @@ export function AdminVersionDetailPage() {
                 </Badge>
               )}
             </div>
-            <p className="text-sm text-muted-foreground">
+            <p className="min-w-0 text-sm text-muted-foreground [overflow-wrap:anywhere]">
               {version.notes || "Tanpa catatan perubahan."}
             </p>
-            <div className="flex flex-wrap gap-x-5 gap-y-1 text-xs text-muted-foreground tabular-nums">
+            <div className="flex min-w-0 flex-wrap gap-x-5 gap-y-1 text-xs text-muted-foreground tabular-nums">
               <span>Dibuat: {formatTanggalWaktuId(version.created_at)}</span>
               {version.published_at ? (
-                <span>
+                <span className="min-w-0 [overflow-wrap:anywhere]">
                   Dipublikasikan: {formatTanggalWaktuId(version.published_at)}
                   {version.published_by_nama ? ` oleh ${version.published_by_nama}` : ""}
                 </span>
               ) : null}
-              <span className="font-mono">ID: {version.id}</span>
+              <span className="min-w-0 font-mono [overflow-wrap:anywhere]">ID: {version.id}</span>
             </div>
           </div>
         </div>
@@ -591,14 +606,18 @@ export function AdminVersionDetailPage() {
 
       <Tabs defaultValue="provinces">
         <TabsList className="flex-wrap">
-          <TabsTrigger value="provinces">
-            Data Provinsi ({provincesQuery.data?.items.length ?? 0})
+          <TabsTrigger className="tabular-nums" value="provinces">
+            Data Provinsi ({formatAngka(provincesQuery.data?.items.length ?? 0)})
           </TabsTrigger>
-          <TabsTrigger value="recommendations">
-            Rekomendasi ({recommendations.length})
+          <TabsTrigger className="tabular-nums" value="recommendations">
+            Rekomendasi ({formatAngka(recommendations.length)})
           </TabsTrigger>
-          <TabsTrigger value="validation">Validasi ({validasi.aturan.length})</TabsTrigger>
-          <TabsTrigger value="history">Riwayat Edit ({edits.length})</TabsTrigger>
+          <TabsTrigger className="tabular-nums" value="validation">
+            Validasi ({formatAngka(validasi.aturan.length)})
+          </TabsTrigger>
+          <TabsTrigger className="tabular-nums" value="history">
+            Riwayat Edit ({formatAngka(edits.length)})
+          </TabsTrigger>
         </TabsList>
 
         <TabsContent className="mt-4 space-y-4" value="provinces">
@@ -680,11 +699,13 @@ export function AdminVersionDetailPage() {
                       <TableRow key={row.kode_bps}>
                         <TableCell className="font-mono text-xs">{row.kode_bps}</TableCell>
                         <TableCell>
-                          <div className="flex items-center gap-2">
-                            <span className="font-medium">{row.provinsi}</span>
+                          <div className="flex max-w-[220px] items-center gap-2">
+                            <span className="truncate font-medium" title={row.provinsi}>
+                              {row.provinsi}
+                            </span>
                             {row.is_edited ? (
                               <Badge
-                                className="border-status-balanced/40 bg-status-balanced/15 text-[10px] text-status-balanced-fg"
+                                className="shrink-0 border-status-balanced/40 bg-status-balanced/15 text-[10px] text-status-balanced-fg"
                                 variant="outline"
                               >
                                 Diedit
@@ -783,9 +804,23 @@ export function AdminVersionDetailPage() {
                 <TableBody>
                   {recommendations.map((rec) => (
                     <TableRow key={`${rec.urutan}-${rec.dari_kode}-${rec.ke_kode}`}>
-                      <TableCell className="font-mono text-xs">{rec.urutan}</TableCell>
-                      <TableCell className="font-medium">{rec.dari}</TableCell>
-                      <TableCell className="font-medium">{rec.ke}</TableCell>
+                      <TableCell className="font-mono text-xs tabular-nums">{rec.urutan}</TableCell>
+                      <TableCell className="font-medium">
+                        <div
+                          className="max-w-[200px] whitespace-normal line-clamp-2 [overflow-wrap:anywhere]"
+                          title={rec.dari}
+                        >
+                          {rec.dari}
+                        </div>
+                      </TableCell>
+                      <TableCell className="font-medium">
+                        <div
+                          className="max-w-[200px] whitespace-normal line-clamp-2 [overflow-wrap:anywhere]"
+                          title={rec.ke}
+                        >
+                          {rec.ke}
+                        </div>
+                      </TableCell>
                       <TableCell className="text-right tabular-nums">
                         {formatTon(rec.ton, 1)}
                       </TableCell>
@@ -795,8 +830,10 @@ export function AdminVersionDetailPage() {
                       <TableCell className="text-right tabular-nums">
                         {formatPersen(rec.persen_kebutuhan_penerima, 1)}
                       </TableCell>
-                      <TableCell className="max-w-md whitespace-normal text-xs text-muted-foreground">
-                        {rec.explanation}
+                      <TableCell className="min-w-0 max-w-md whitespace-normal text-xs text-muted-foreground [overflow-wrap:anywhere]">
+                        <div className="min-w-0 max-w-md whitespace-normal [overflow-wrap:anywhere]">
+                          {rec.explanation}
+                        </div>
                       </TableCell>
                     </TableRow>
                   ))}
@@ -819,17 +856,21 @@ export function AdminVersionDetailPage() {
                     </div>
                     <RuleBadge status={rule.status} />
                   </div>
-                  <p className="text-sm text-muted-foreground">{formatted.summary}</p>
+                  <p className="text-sm text-muted-foreground [overflow-wrap:anywhere]">
+                    {formatted.summary}
+                  </p>
                   {formatted.rows.length > 0 ? (
                     <dl className="grid gap-1.5 rounded-lg bg-muted/40 p-2.5 text-xs sm:grid-cols-2">
                       {formatted.rows.map((item) => (
-                        <div key={item.label} className="flex justify-between gap-2">
-                          <dt className="text-muted-foreground">{item.label}</dt>
+                        <div key={item.label} className="flex min-w-0 justify-between gap-2">
+                          <dt className="min-w-0 text-muted-foreground [overflow-wrap:anywhere]">
+                            {item.label}
+                          </dt>
                           <dd
                             className={
                               item.mono
-                                ? "font-mono tabular-nums"
-                                : "font-medium tabular-nums"
+                                ? "min-w-0 text-right font-mono tabular-nums [overflow-wrap:anywhere]"
+                                : "min-w-0 text-right font-medium tabular-nums [overflow-wrap:anywhere]"
                             }
                           >
                             {item.value}
@@ -864,8 +905,10 @@ export function AdminVersionDetailPage() {
                       key={`${sf.key}-${sf.nama_file}`}
                       className="flex flex-wrap items-center justify-between gap-2 px-5 py-3 text-sm"
                     >
-                      <span className="font-medium">{RAW_SOURCE_LABELS[sf.key] ?? sf.key}</span>
-                      <span className="font-mono text-xs text-muted-foreground">
+                      <span className="min-w-0 font-medium [overflow-wrap:anywhere]">
+                        {RAW_SOURCE_LABELS[sf.key] ?? sf.key}
+                      </span>
+                      <span className="min-w-0 font-mono text-xs text-muted-foreground [overflow-wrap:anywhere]">
                         {sf.nama_file}
                       </span>
                     </li>
@@ -886,49 +929,65 @@ export function AdminVersionDetailPage() {
               </p>
             </div>
           ) : (
-            <div className="overflow-x-auto rounded-xl border bg-card">
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Waktu</TableHead>
-                    <TableHead>Provinsi</TableHead>
-                    <TableHead>Kolom</TableHead>
-                    <TableHead className="text-right">Nilai Lama</TableHead>
-                    <TableHead className="text-right">Nilai Baru</TableHead>
-                    <TableHead>Alasan</TableHead>
-                    <TableHead>Admin</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {edits.map((edit, idx) => (
-                    <TableRow key={String(edit.id ?? `${edit.kode_bps}-${edit.field}-${idx}`)}>
-                      <TableCell className="whitespace-nowrap text-xs text-muted-foreground tabular-nums">
-                        {formatTanggalWaktuId(edit.edited_at ?? edit.created_at)}
-                      </TableCell>
-                      <TableCell className="font-medium">
-                        {edit.provinsi ? `${edit.provinsi} (${edit.kode_bps})` : edit.kode_bps}
-                      </TableCell>
-                      <TableCell className="font-mono text-xs">{edit.field}</TableCell>
-                      <TableCell className="text-right font-mono text-xs tabular-nums">
-                        {edit.old_value ?? "—"}
-                      </TableCell>
-                      <TableCell className="text-right font-mono text-xs font-semibold tabular-nums">
-                        {edit.new_value ?? "—"}
-                      </TableCell>
-                      <TableCell className="max-w-xs whitespace-normal text-sm">
-                        {edit.reason}
-                      </TableCell>
-                      <TableCell className="text-xs text-muted-foreground">
-                        {edit.edited_by_nama ||
-                          edit.actor_nama ||
-                          edit.edited_by ||
-                          edit.actor ||
-                          "Admin"}
-                      </TableCell>
+            <div className="overflow-hidden rounded-xl border bg-card">
+              <div className="overflow-x-auto">
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Waktu</TableHead>
+                      <TableHead>Provinsi</TableHead>
+                      <TableHead>Kolom</TableHead>
+                      <TableHead className="text-right">Nilai Lama</TableHead>
+                      <TableHead className="text-right">Nilai Baru</TableHead>
+                      <TableHead>Alasan</TableHead>
+                      <TableHead>Admin</TableHead>
                     </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
+                  </TableHeader>
+                  <TableBody>
+                    {editsPager.pageItems.map((edit, idx) => {
+                      const provLabel = edit.provinsi
+                        ? `${edit.provinsi} (${edit.kode_bps})`
+                        : edit.kode_bps
+                      const adminLabel =
+                        edit.edited_by_nama ||
+                        edit.actor_nama ||
+                        edit.edited_by ||
+                        edit.actor ||
+                        "Admin"
+                      return (
+                        <TableRow key={String(edit.id ?? `${edit.kode_bps}-${edit.field}-${idx}`)}>
+                          <TableCell className="whitespace-nowrap text-xs text-muted-foreground tabular-nums">
+                            {formatTanggalWaktuId(edit.edited_at ?? edit.created_at)}
+                          </TableCell>
+                          <TableCell className="font-medium" title={provLabel}>
+                            <div className="max-w-[200px] truncate">{provLabel}</div>
+                          </TableCell>
+                          <TableCell className="font-mono text-xs">{edit.field}</TableCell>
+                          <TableCell className="text-right font-mono text-xs tabular-nums">
+                            {formatEditValue(edit.old_value)}
+                          </TableCell>
+                          <TableCell className="text-right font-mono text-xs font-semibold tabular-nums">
+                            {formatEditValue(edit.new_value)}
+                          </TableCell>
+                          <TableCell className="min-w-0 max-w-xs whitespace-normal text-sm [overflow-wrap:anywhere]">
+                            <div className="min-w-0 max-w-xs whitespace-normal [overflow-wrap:anywhere]">
+                              {edit.reason}
+                            </div>
+                          </TableCell>
+                          <TableCell className="text-xs text-muted-foreground" title={adminLabel}>
+                            <div className="max-w-[200px] truncate">{adminLabel}</div>
+                          </TableCell>
+                        </TableRow>
+                      )
+                    })}
+                  </TableBody>
+                </Table>
+              </div>
+              <TablePager
+                {...editsPager}
+                className="flex flex-wrap items-center justify-between gap-2 border-t px-4 py-3 text-xs text-muted-foreground sm:px-5"
+                onPageChange={editsPager.setPage}
+              />
             </div>
           )}
         </TabsContent>
@@ -942,7 +1001,7 @@ export function AdminVersionDetailPage() {
       >
         <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-xl">
           <DialogHeader>
-            <DialogTitle>
+            <DialogTitle className="min-w-0 [overflow-wrap:anywhere]">
               Edit Data {editingRow?.provinsi} ({editingRow?.kode_bps})
             </DialogTitle>
             <DialogDescription>
@@ -1037,7 +1096,7 @@ export function AdminVersionDetailPage() {
                 <p className="mb-2 text-xs font-medium text-muted-foreground">
                   Kolom Turunan Saat Ini (Baca-Saja · Dihitung Ulang oleh Server)
                 </p>
-                <div className="grid grid-cols-2 gap-2 text-xs">
+                <div className="grid grid-cols-1 gap-2 text-xs sm:grid-cols-2">
                   <div>
                     <span className="text-muted-foreground">Kebutuhan Beras:</span>{" "}
                     <span className="font-medium tabular-nums">
@@ -1068,6 +1127,7 @@ export function AdminVersionDetailPage() {
               <Label htmlFor="edit-reason">Alasan Perubahan (Wajib)</Label>
               <Textarea
                 id="edit-reason"
+                maxLength={1000}
                 onChange={(e) => setEditValues((prev) => ({ ...prev, reason: e.target.value }))}
                 placeholder="Contoh: Koreksi angka rilis tetap BPS provinsi"
                 required
@@ -1190,6 +1250,7 @@ export function AdminVersionDetailPage() {
               <Label htmlFor="duplicate-notes">Catatan Draf Baru (Wajib)</Label>
               <Textarea
                 id="duplicate-notes"
+                maxLength={1000}
                 onChange={(e) => setDuplicateNotes(e.target.value)}
                 required
                 rows={3}

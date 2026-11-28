@@ -47,6 +47,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table"
+import { TablePager, usePaginasi } from "@/components/ui/table-pager"
 import { useMapLayer, useMapProvinces, useProvincesGeoJSON } from "@/features/map/mapData"
 import {
   formatApiErrorDetail,
@@ -123,19 +124,19 @@ function parseYearParam(raw: string | null): number | undefined {
 }
 
 function formatSignedTon(nilai: number | null | undefined): string {
-  if (nilai === null || nilai === undefined || Number.isNaN(nilai)) return "—"
+  if (nilai === null || nilai === undefined || !Number.isFinite(nilai)) return "—"
   const prefix = nilai > 0 ? "+" : ""
   return `${prefix}${formatTon(nilai)}`
 }
 
 function formatSignedPercent(nilai: number | null | undefined): string {
-  if (nilai === null || nilai === undefined || Number.isNaN(nilai)) return "—"
+  if (nilai === null || nilai === undefined || !Number.isFinite(nilai)) return "—"
   const prefix = nilai > 0 ? "+" : ""
   return `${prefix}${formatPersen(nilai, 1)}`
 }
 
 function formatSignedRatioPoints(nilai: number | null | undefined): string {
-  if (nilai === null || nilai === undefined || Number.isNaN(nilai)) return "—"
+  if (nilai === null || nilai === undefined || !Number.isFinite(nilai)) return "—"
   const points = nilai * 100
   const prefix = points > 0 ? "+" : points < 0 ? "−" : ""
   return `${prefix}${formatAngka(Math.abs(points), 1)} pp`
@@ -171,7 +172,7 @@ function DeltaPill({
   value: number | null | undefined
   text: string
 }) {
-  if (value === null || value === undefined || Number.isNaN(value)) {
+  if (value === null || value === undefined || !Number.isFinite(value)) {
     return <span className="text-xs text-muted-foreground tabular-nums">—</span>
   }
   const positive = value > 0
@@ -179,7 +180,7 @@ function DeltaPill({
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-0.5 text-xs font-medium tabular-nums",
+        "inline-flex min-w-0 items-center gap-0.5 text-xs font-medium tabular-nums [overflow-wrap:anywhere]",
         positive
           ? "text-status-surplus-fg"
           : negative
@@ -188,13 +189,13 @@ function DeltaPill({
       )}
     >
       {positive ? (
-        <ArrowUpRight aria-hidden="true" className="size-3.5" />
+        <ArrowUpRight aria-hidden="true" className="size-3.5 shrink-0" />
       ) : negative ? (
-        <ArrowDownRight aria-hidden="true" className="size-3.5" />
+        <ArrowDownRight aria-hidden="true" className="size-3.5 shrink-0" />
       ) : (
-        <Minus aria-hidden="true" className="size-3.5" />
+        <Minus aria-hidden="true" className="size-3.5 shrink-0" />
       )}
-      {text}
+      <span className="min-w-0 [overflow-wrap:anywhere]">{text}</span>
     </span>
   )
 }
@@ -226,7 +227,7 @@ function EmptyState({
           <CardTitle className="font-display text-xl font-bold tracking-[-0.015em]">
             Butuh minimal 2 tahun data yang dipublikasikan untuk menampilkan tren historis.
           </CardTitle>
-          <CardDescription className="mx-auto max-w-[60ch] leading-relaxed">
+          <CardDescription className="mx-auto max-w-[60ch] leading-relaxed [overflow-wrap:anywhere]">
             Saat ini terdapat{" "}
             <strong className="font-semibold text-foreground tabular-nums">{jumlahTahun}</strong>{" "}
             tahun dataset berstatus Dipublikasikan.
@@ -365,7 +366,7 @@ function HistoricalMapSnapshot({
             />
           </div>
 
-          <div className="flex flex-wrap items-center gap-1.5">
+          <div className="flex max-h-28 flex-wrap items-center gap-1.5 overflow-y-auto pr-1">
             {tahunTersedia.map((yr) => {
               const isSelected = yr === selectedYear
               return (
@@ -395,7 +396,9 @@ function HistoricalMapSnapshot({
             <AlertCircle aria-hidden="true" />
             <AlertTitle>Gagal memuat peta historis</AlertTitle>
             <AlertDescription className="flex flex-wrap items-center justify-between gap-2">
-              <span>{formatApiErrorDetail(mapError, "Gagal mengambil layer peta.").message}</span>
+              <span className="min-w-0 [overflow-wrap:anywhere]">
+                {formatApiErrorDetail(mapError, "Gagal mengambil layer peta.").message}
+              </span>
               <Button
                 onClick={() => {
                   void geoQuery.refetch()
@@ -432,15 +435,20 @@ function HistoricalMapSnapshot({
 
         {selectedRec ? (
           <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border bg-muted/30 px-3.5 py-2.5 text-xs">
-            <div className="flex flex-wrap items-center gap-2">
-              <MapPin aria-hidden="true" className="size-3.5 text-primary" />
-              <span className="font-semibold">{selectedRec.provinsi}</span>
+            <div className="flex min-w-0 flex-wrap items-center gap-2">
+              <MapPin aria-hidden="true" className="size-3.5 shrink-0 text-primary" />
+              <span className="min-w-0 font-semibold [overflow-wrap:anywhere]">
+                {selectedRec.provinsi}
+              </span>
               <StatusBadge status={selectedRec.status} />
               <span className="text-muted-foreground tabular-nums">
                 Neraca Beras {selectedYear}: {formatSignedTon(selectedRec.rice_balance_ton)}
               </span>
               <span className="text-muted-foreground tabular-nums">
-                Rasio: {formatPersen(selectedRec.rasio_swasembada * 100, 1)}
+                Rasio:{" "}
+                {Number.isFinite(selectedRec.rasio_swasembada)
+                  ? formatPersen(selectedRec.rasio_swasembada * 100, 1)
+                  : "—"}
               </span>
             </div>
             <div className="flex items-center gap-2">
@@ -732,6 +740,11 @@ export function TrenPage() {
     })
   }, [compareQuery.data, compareSearch, onlyStatusChanged, compareSort, compareDir])
 
+  const comparePager = usePaginasi(
+    sortedCompareItems,
+    `${activeTahunA ?? ""}-${activeTahunB ?? ""}-${compareSearch}-${onlyStatusChanged}-${compareSort}-${compareDir}-${sortedCompareItems.length}`,
+  )
+
   if (metaYearsQuery.isLoading || (hasTwoYearsMeta && nationalTrendsQuery.isLoading)) {
     return (
       <>
@@ -761,7 +774,7 @@ export function TrenPage() {
             <AlertCircle aria-hidden="true" />
             <AlertTitle>Gagal memuat metadata tahun</AlertTitle>
             <AlertDescription className="flex flex-wrap items-center justify-between gap-2">
-              <div className="space-y-1">
+              <div className="min-w-0 space-y-1 [overflow-wrap:anywhere]">
                 <p>{err.message}</p>
                 {err.alasan ? <p className="text-xs opacity-90">{err.alasan}</p> : null}
               </div>
@@ -788,7 +801,7 @@ export function TrenPage() {
             <AlertCircle aria-hidden="true" />
             <AlertTitle>Gagal memuat data tren</AlertTitle>
             <AlertDescription className="flex flex-wrap items-center justify-between gap-2">
-              <div className="space-y-1">
+              <div className="min-w-0 space-y-1 [overflow-wrap:anywhere]">
                 <p>{err.message}</p>
                 {err.alasan ? <p className="text-xs opacity-90">{err.alasan}</p> : null}
               </div>
@@ -894,7 +907,7 @@ export function TrenPage() {
             </div>
 
             {nationalTrends?.deret.length ? (
-              <div className="flex flex-wrap gap-2">
+              <div className="flex max-h-28 flex-wrap gap-2 overflow-y-auto pr-1">
                 {nationalTrends.deret.map((pt) => (
                   <Badge className="text-xs tabular-nums" key={pt.tahun} variant="outline">
                     {pt.tahun}: {formatTrendMetricValue(pt.nasional, activeMetric)}
@@ -944,30 +957,35 @@ export function TrenPage() {
 
             {selectedCodes.length > 0 ? (
               <div className="flex flex-wrap items-center gap-1.5">
-                {selectedCodes.map((kode, idx) => (
-                  <Badge
-                    className="gap-1.5 rounded-full pr-1 text-xs"
-                    key={kode}
-                    variant="secondary"
-                  >
-                    <span
-                      aria-hidden="true"
-                      className="size-2.5 rounded-full"
-                      style={{
-                        backgroundColor: TREND_LINE_COLORS[idx % TREND_LINE_COLORS.length],
-                      }}
-                    />
-                    <span>{provinceNameMap.get(kode) ?? `BPS ${kode}`}</span>
-                    <button
-                      aria-label={`Hapus ${provinceNameMap.get(kode) ?? kode}`}
-                      className="rounded-full p-0.5 hover:bg-muted"
-                      onClick={() => toggleProvinceCode(kode)}
-                      type="button"
+                {selectedCodes.map((kode, idx) => {
+                  const provName = provinceNameMap.get(kode) ?? `BPS ${kode}`
+                  return (
+                    <Badge
+                      className="max-w-full gap-1.5 overflow-hidden rounded-full pr-1 text-xs"
+                      key={kode}
+                      variant="secondary"
                     >
-                      <X aria-hidden="true" className="size-3" />
-                    </button>
-                  </Badge>
-                ))}
+                      <span
+                        aria-hidden="true"
+                        className="size-2.5 shrink-0 rounded-full"
+                        style={{
+                          backgroundColor: TREND_LINE_COLORS[idx % TREND_LINE_COLORS.length],
+                        }}
+                      />
+                      <span className="min-w-0 truncate" title={provName}>
+                        {provName}
+                      </span>
+                      <button
+                        aria-label={`Hapus ${provName}`}
+                        className="shrink-0 rounded-full p-0.5 hover:bg-muted"
+                        onClick={() => toggleProvinceCode(kode)}
+                        type="button"
+                      >
+                        <X aria-hidden="true" className="size-3" />
+                      </button>
+                    </Badge>
+                  )
+                })}
                 <Button
                   className="h-6 px-2 text-xs"
                   onClick={() => updateParams({ kode_bps: null })}
@@ -983,7 +1001,7 @@ export function TrenPage() {
 
           <CardContent className="grid gap-4 lg:grid-cols-[18rem_1fr]">
             {/* Pemilih Multi-Provinsi */}
-            <div className="space-y-2 rounded-lg border bg-muted/20 p-3">
+            <div className="min-w-0 space-y-2 rounded-lg border bg-muted/20 p-3">
               <div className="relative">
                 <Search
                   aria-hidden="true"
@@ -1063,7 +1081,9 @@ export function TrenPage() {
                             onChange={() => toggleProvinceCode(prov.kode_bps)}
                             type="checkbox"
                           />
-                          <span className="truncate">{prov.provinsi}</span>
+                          <span className="truncate" title={prov.provinsi}>
+                            {prov.provinsi}
+                          </span>
                         </span>
                         {checked ? (
                           <span
@@ -1119,7 +1139,7 @@ export function TrenPage() {
                   <AlertCircle aria-hidden="true" />
                   <AlertTitle>Gagal memuat tren regional</AlertTitle>
                   <AlertDescription className="flex flex-wrap items-center justify-between gap-2">
-                    <div className="space-y-1">
+                    <div className="min-w-0 space-y-1 [overflow-wrap:anywhere]">
                       <p>{regionalError.message}</p>
                       {regionalError.alasan ? (
                         <p className="text-xs opacity-90">{regionalError.alasan}</p>
@@ -1238,7 +1258,7 @@ export function TrenPage() {
                 <AlertCircle aria-hidden="true" />
                 <AlertTitle>Gagal memuat perbandingan tahun</AlertTitle>
                 <AlertDescription className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="space-y-1">
+                  <div className="min-w-0 space-y-1 [overflow-wrap:anywhere]">
                     <p>{compareError.message}</p>
                     {compareError.alasan ? (
                       <p className="text-xs opacity-90">{compareError.alasan}</p>
@@ -1280,7 +1300,7 @@ export function TrenPage() {
               <Alert>
                 <AlertCircle aria-hidden="true" />
                 <AlertTitle>Data perbandingan belum tersedia</AlertTitle>
-                <AlertDescription>
+                <AlertDescription className="min-w-0 [overflow-wrap:anywhere]">
                   {compareData.alasan ?? "Butuh minimal 2 tahun data untuk membandingkan."}
                 </AlertDescription>
               </Alert>
@@ -1288,14 +1308,14 @@ export function TrenPage() {
               <>
                 {/* 4 Ringkasan Delta Nasional (Flat tiles, tanpa nested Card) */}
                 <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-                  <div className="space-y-1.5 rounded-lg border bg-muted/25 p-4">
+                  <div className="min-w-0 space-y-1.5 rounded-lg border bg-muted/25 p-4 [overflow-wrap:anywhere]">
                     <div className="text-xs text-muted-foreground">
                       Produksi Nasional ({displayTahunB})
                     </div>
-                    <div className="text-lg font-bold text-foreground tabular-nums">
+                    <div className="min-w-0 text-lg font-bold text-foreground tabular-nums [overflow-wrap:anywhere]">
                       {formatTon(compareData.nasional.produksi_b)}
                     </div>
-                    <div className="flex flex-wrap items-center gap-2">
+                    <div className="flex min-w-0 flex-wrap items-center gap-2">
                       <DeltaPill
                         text={formatSignedTon(compareData.nasional.delta_produksi)}
                         value={compareData.nasional.delta_produksi}
@@ -1306,48 +1326,48 @@ export function TrenPage() {
                         </Badge>
                       ) : null}
                     </div>
-                    <p className="text-xs text-muted-foreground tabular-nums">
+                    <p className="min-w-0 text-xs text-muted-foreground tabular-nums [overflow-wrap:anywhere]">
                       {displayTahunA}: {formatTon(compareData.nasional.produksi_a)}
                     </p>
                   </div>
 
-                  <div className="space-y-1.5 rounded-lg border bg-muted/25 p-4">
+                  <div className="min-w-0 space-y-1.5 rounded-lg border bg-muted/25 p-4 [overflow-wrap:anywhere]">
                     <div className="text-xs text-muted-foreground">
                       Kebutuhan Nasional ({displayTahunB})
                     </div>
-                    <div className="text-lg font-bold text-foreground tabular-nums">
+                    <div className="min-w-0 text-lg font-bold text-foreground tabular-nums [overflow-wrap:anywhere]">
                       {formatTon(compareData.nasional.kebutuhan_b)}
                     </div>
                     <DeltaPill
                       text={formatSignedTon(compareData.nasional.delta_kebutuhan)}
                       value={compareData.nasional.delta_kebutuhan}
                     />
-                    <p className="text-xs text-muted-foreground tabular-nums">
+                    <p className="min-w-0 text-xs text-muted-foreground tabular-nums [overflow-wrap:anywhere]">
                       {displayTahunA}: {formatTon(compareData.nasional.kebutuhan_a)}
                     </p>
                   </div>
 
-                  <div className="space-y-1.5 rounded-lg border bg-muted/25 p-4">
+                  <div className="min-w-0 space-y-1.5 rounded-lg border bg-muted/25 p-4 [overflow-wrap:anywhere]">
                     <div className="text-xs text-muted-foreground">
                       Neraca Beras ({displayTahunB})
                     </div>
-                    <div className="text-lg font-bold text-foreground tabular-nums">
+                    <div className="min-w-0 text-lg font-bold text-foreground tabular-nums [overflow-wrap:anywhere]">
                       {formatSignedTon(compareData.nasional.balance_b)}
                     </div>
                     <DeltaPill
                       text={formatSignedTon(compareData.nasional.delta_balance)}
                       value={compareData.nasional.delta_balance}
                     />
-                    <p className="text-xs text-muted-foreground tabular-nums">
+                    <p className="min-w-0 text-xs text-muted-foreground tabular-nums [overflow-wrap:anywhere]">
                       {displayTahunA}: {formatSignedTon(compareData.nasional.balance_a)}
                     </p>
                   </div>
 
-                  <div className="space-y-1.5 rounded-lg border bg-muted/25 p-4">
+                  <div className="min-w-0 space-y-1.5 rounded-lg border bg-muted/25 p-4 [overflow-wrap:anywhere]">
                     <div className="text-xs text-muted-foreground">
                       Status Provinsi ({displayTahunB})
                     </div>
-                    <div className="text-lg font-bold text-foreground tabular-nums">
+                    <div className="min-w-0 text-lg font-bold text-foreground tabular-nums [overflow-wrap:anywhere]">
                       {compareData.nasional.surplus_count_b} /{" "}
                       {compareData.nasional.balanced_count_b} /{" "}
                       {compareData.nasional.defisit_count_b}
@@ -1355,7 +1375,7 @@ export function TrenPage() {
                     <div className="text-xs text-muted-foreground">
                       Surplus / Seimbang / Defisit
                     </div>
-                    <div className="text-xs text-muted-foreground tabular-nums">
+                    <div className="min-w-0 text-xs text-muted-foreground tabular-nums [overflow-wrap:anywhere]">
                       {displayTahunA}: {compareData.nasional.surplus_count_a} /{" "}
                       {compareData.nasional.balanced_count_a} /{" "}
                       {compareData.nasional.defisit_count_a}
@@ -1385,20 +1405,20 @@ export function TrenPage() {
                       {displayTahunB}.
                     </p>
                   ) : (
-                    <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+                    <div className="grid max-h-80 gap-2.5 overflow-y-auto pr-1 sm:grid-cols-2 lg:grid-cols-3">
                       {compareData.status_berubah.map((chg) => (
                         <div
-                          className="flex flex-col gap-2 rounded-lg border bg-background p-3"
+                          className="flex min-w-0 flex-col gap-2 rounded-lg border bg-background p-3"
                           key={chg.kode_bps}
                         >
                           <div className="flex items-start justify-between gap-2">
                             <Link
-                              className="text-sm font-medium hover:text-primary hover:underline"
+                              className="min-w-0 text-sm font-medium [overflow-wrap:anywhere] hover:text-primary hover:underline"
                               to={`/analisis/${chg.kode_bps}${displayTahunB ? `?tahun=${displayTahunB}` : ""}`}
                             >
                               {chg.nama}
                             </Link>
-                            <span className="font-mono text-[11px] text-muted-foreground">
+                            <span className="shrink-0 font-mono text-[11px] text-muted-foreground">
                               {chg.kode_bps}
                             </span>
                           </div>
@@ -1568,17 +1588,23 @@ export function TrenPage() {
                           </TableRow>
                         </TableHeader>
                         <TableBody>
-                          {sortedCompareItems.map((item) => (
+                          {comparePager.pageItems.map((item) => (
                             <TableRow key={item.kode_bps}>
-                              <TableCell>
+                              <TableCell className="max-w-[200px] whitespace-normal">
                                 <Link
-                                  className="group inline-flex flex-col hover:underline"
+                                  className="group flex min-w-0 flex-col hover:underline"
                                   to={`/analisis/${item.kode_bps}${displayTahunB ? `?tahun=${displayTahunB}` : ""}`}
                                 >
-                                  <span className="font-medium group-hover:text-primary">
+                                  <span
+                                    className="line-clamp-2 font-medium [overflow-wrap:anywhere] group-hover:text-primary"
+                                    title={item.nama}
+                                  >
                                     {item.nama}
                                   </span>
-                                  <span className="text-[11px] text-muted-foreground">
+                                  <span
+                                    className="line-clamp-2 text-[11px] text-muted-foreground [overflow-wrap:anywhere]"
+                                    title={`${item.pulau} · BPS ${item.kode_bps}`}
+                                  >
                                     {item.pulau} &middot; BPS{" "}
                                     <span className="font-mono">{item.kode_bps}</span>
                                   </span>
@@ -1622,7 +1648,7 @@ export function TrenPage() {
                                 />
                               </TableCell>
                               <TableCell className="text-right tabular-nums">
-                                {item.rasio_b !== null
+                                {item.rasio_b !== null && Number.isFinite(item.rasio_b)
                                   ? formatPersen(item.rasio_b * 100, 1)
                                   : "—"}
                               </TableCell>
@@ -1636,6 +1662,10 @@ export function TrenPage() {
                           ))}
                         </TableBody>
                       </Table>
+                      <TablePager
+                        {...comparePager}
+                        onPageChange={comparePager.setPage}
+                      />
                     </div>
                   )}
                 </div>

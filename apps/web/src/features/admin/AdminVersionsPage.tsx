@@ -57,6 +57,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table"
+import { TablePager, usePaginasi } from "@/components/ui/table-pager"
 import { Textarea } from "@/components/ui/textarea"
 import {
   invalidateDatasetQueries,
@@ -70,6 +71,7 @@ import {
 } from "@/features/admin/adminData"
 import { formatTanggalWaktuId } from "@/features/data/dataTransparencyData"
 import { apiDelete, apiPost } from "@/lib/api"
+import { formatAngka } from "@/lib/format"
 import { cn } from "@/lib/utils"
 
 const STATUS_PILLS: Array<{ value: "" | VersionStatus; label: string }> = [
@@ -114,6 +116,7 @@ export function AdminVersionsPage() {
 
   const items = versionsQuery.data?.items ?? []
   const allItems = allVersionsQuery.data?.items ?? items
+  const pager = usePaginasi(items, `${parsedTahun ?? ""}|${statusFilter}`)
 
   function findPublishedForYear(tahun: number): AdminVersionItem | null {
     return allItems.find((item) => item.tahun === tahun && item.status === "published") ?? null
@@ -251,7 +254,7 @@ export function AdminVersionsPage() {
           </div>
 
           <div className="flex flex-wrap items-end gap-2.5">
-            <div className="w-48 space-y-1.5">
+            <div className="w-full space-y-1.5 sm:w-48">
               <Label className="text-xs text-muted-foreground" htmlFor="filter-tahun">
                 Tahun Dataset
               </Label>
@@ -304,10 +307,10 @@ export function AdminVersionsPage() {
           <CardTitle className="font-display text-base font-semibold tracking-[-0.015em]">
             Versi Tersimpan
           </CardTitle>
-          <CardDescription>
+          <CardDescription className="tabular-nums">
             {versionsQuery.isLoading
               ? "Memuat daftar versi..."
-              : `${items.length} versi ditemukan.`}
+              : `${formatAngka(items.length)} versi ditemukan.`}
           </CardDescription>
         </CardHeader>
         <CardContent className="p-0">
@@ -331,136 +334,151 @@ export function AdminVersionsPage() {
               </Button>
             </div>
           ) : (
-            <div className="overflow-x-auto">
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead className="pl-5">Tahun</TableHead>
-                    <TableHead>Versi</TableHead>
-                    <TableHead>Status</TableHead>
-                    <TableHead>Validasi</TableHead>
-                    <TableHead>Catatan</TableHead>
-                    <TableHead>Dibuat</TableHead>
-                    <TableHead>Dipublikasikan</TableHead>
-                    <TableHead className="pr-5 text-right">Aksi</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {items.map((v) => {
-                    const statusMeta = VERSION_STATUS_META[v.status]
-                    return (
-                      <TableRow key={v.id}>
-                        <TableCell className="pl-5 font-semibold tabular-nums">{v.tahun}</TableCell>
-                        <TableCell className="font-mono text-xs text-muted-foreground">
-                          v{v.version_no}
-                        </TableCell>
-                        <TableCell>
-                          <Badge className={statusMeta.badgeClass} variant="outline">
-                            {statusMeta.label}
-                          </Badge>
-                        </TableCell>
-                        <TableCell>
-                          {v.lulus_validasi ? (
-                            <Badge className={VALIDATION_STYLE.lulus.badgeClass} variant="outline">
-                              <CheckCircle2 aria-hidden="true" className="size-3" />
-                              {VALIDATION_STYLE.lulus.label}
+            <>
+              <div className="overflow-x-auto">
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead className="pl-5">Tahun</TableHead>
+                      <TableHead>Versi</TableHead>
+                      <TableHead>Status</TableHead>
+                      <TableHead>Validasi</TableHead>
+                      <TableHead>Catatan</TableHead>
+                      <TableHead>Dibuat</TableHead>
+                      <TableHead>Dipublikasikan</TableHead>
+                      <TableHead className="pr-5 text-right">Aksi</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {pager.pageItems.map((v) => {
+                      const statusMeta = VERSION_STATUS_META[v.status]
+                      return (
+                        <TableRow key={v.id}>
+                          <TableCell className="pl-5 font-semibold tabular-nums">{v.tahun}</TableCell>
+                          <TableCell className="font-mono text-xs text-muted-foreground tabular-nums">
+                            v{v.version_no}
+                          </TableCell>
+                          <TableCell>
+                            <Badge className={statusMeta.badgeClass} variant="outline">
+                              {statusMeta.label}
                             </Badge>
-                          ) : (
-                            <Badge className={VALIDATION_STYLE.gagal.badgeClass} variant="outline">
-                              <XCircle aria-hidden="true" className="size-3" />
-                              {VALIDATION_STYLE.gagal.label}
-                            </Badge>
-                          )}
-                        </TableCell>
-                        <TableCell className="max-w-xs truncate text-sm text-muted-foreground">
-                          {v.notes || "—"}
-                        </TableCell>
-                        <TableCell className="whitespace-nowrap text-xs text-muted-foreground tabular-nums">
-                          {formatTanggalWaktuId(v.created_at)}
-                        </TableCell>
-                        <TableCell className="whitespace-nowrap text-xs text-muted-foreground tabular-nums">
-                          {v.published_at ? (
-                            <div>
-                              <p>{formatTanggalWaktuId(v.published_at)}</p>
-                              {v.published_by_nama ? (
-                                <p className="text-[11px]">{v.published_by_nama}</p>
-                              ) : null}
-                            </div>
-                          ) : (
-                            "—"
-                          )}
-                        </TableCell>
-                        <TableCell className="pr-5 text-right">
-                          <div className="inline-flex items-center justify-end gap-1.5">
-                            <Button asChild size="xs" variant="outline">
-                              <Link to={`/admin/versi/${v.id}`}>
-                                <Eye aria-hidden="true" className="size-3.5" />
-                                Detail
-                              </Link>
-                            </Button>
-
-                            <DropdownMenu>
-                              <DropdownMenuTrigger asChild>
-                                <Button
-                                  aria-label={`Aksi siklus untuk Tahun ${v.tahun} v${v.version_no}`}
-                                  size="icon-xs"
-                                  type="button"
-                                  variant="ghost"
-                                >
-                                  <MoreHorizontal aria-hidden="true" className="size-4" />
-                                </Button>
-                              </DropdownMenuTrigger>
-                              <DropdownMenuContent align="end">
-                                {v.status === "draft" ? (
-                                  <>
-                                    <DropdownMenuItem
-                                      disabled={!v.lulus_validasi}
-                                      onSelect={() => setPublishTarget(v)}
-                                    >
-                                      <Rocket aria-hidden="true" className="size-4" />
-                                      Publikasikan
-                                    </DropdownMenuItem>
-                                    <DropdownMenuSeparator />
-                                    <DropdownMenuItem
-                                      onSelect={() => setDeleteTarget(v)}
-                                      variant="destructive"
-                                    >
-                                      <Trash2 aria-hidden="true" className="size-4" />
-                                      Hapus Draf
-                                    </DropdownMenuItem>
-                                  </>
-                                ) : null}
-
-                                {v.status === "archived" ? (
-                                  <DropdownMenuItem onSelect={() => setRollbackTarget(v)}>
-                                    <RotateCcw aria-hidden="true" className="size-4" />
-                                    Pulihkan Versi
-                                  </DropdownMenuItem>
-                                ) : null}
-
-                                {v.status === "published" || v.status === "archived" ? (
-                                  <DropdownMenuItem
-                                    onSelect={() => {
-                                      setDuplicateNotes(
-                                        `Salinan dari v${v.version_no} (${v.tahun})`,
-                                      )
-                                      setDuplicateTarget(v)
-                                    }}
+                          </TableCell>
+                          <TableCell>
+                            {v.lulus_validasi ? (
+                              <Badge className={VALIDATION_STYLE.lulus.badgeClass} variant="outline">
+                                <CheckCircle2 aria-hidden="true" className="size-3" />
+                                {VALIDATION_STYLE.lulus.label}
+                              </Badge>
+                            ) : (
+                              <Badge className={VALIDATION_STYLE.gagal.badgeClass} variant="outline">
+                                <XCircle aria-hidden="true" className="size-3" />
+                                {VALIDATION_STYLE.gagal.label}
+                              </Badge>
+                            )}
+                          </TableCell>
+                          <TableCell
+                            className="max-w-xs text-sm text-muted-foreground"
+                            title={v.notes ?? undefined}
+                          >
+                            <div className="max-w-xs truncate">{v.notes || "—"}</div>
+                          </TableCell>
+                          <TableCell className="whitespace-nowrap text-xs text-muted-foreground tabular-nums">
+                            {formatTanggalWaktuId(v.created_at)}
+                          </TableCell>
+                          <TableCell className="whitespace-nowrap text-xs text-muted-foreground tabular-nums">
+                            {v.published_at ? (
+                              <div>
+                                <p>{formatTanggalWaktuId(v.published_at)}</p>
+                                {v.published_by_nama ? (
+                                  <p
+                                    className="max-w-[200px] truncate text-[11px]"
+                                    title={v.published_by_nama}
                                   >
-                                    <Copy aria-hidden="true" className="size-4" />
-                                    Duplikat
-                                  </DropdownMenuItem>
+                                    {v.published_by_nama}
+                                  </p>
                                 ) : null}
-                              </DropdownMenuContent>
-                            </DropdownMenu>
-                          </div>
-                        </TableCell>
-                      </TableRow>
-                    )
-                  })}
-                </TableBody>
-              </Table>
-            </div>
+                              </div>
+                            ) : (
+                              "—"
+                            )}
+                          </TableCell>
+                          <TableCell className="pr-5 text-right">
+                            <div className="inline-flex items-center justify-end gap-1.5">
+                              <Button asChild size="xs" variant="outline">
+                                <Link to={`/admin/versi/${v.id}`}>
+                                  <Eye aria-hidden="true" className="size-3.5" />
+                                  Detail
+                                </Link>
+                              </Button>
+
+                              <DropdownMenu>
+                                <DropdownMenuTrigger asChild>
+                                  <Button
+                                    aria-label={`Aksi siklus untuk Tahun ${v.tahun} v${v.version_no}`}
+                                    size="icon-xs"
+                                    type="button"
+                                    variant="ghost"
+                                  >
+                                    <MoreHorizontal aria-hidden="true" className="size-4" />
+                                  </Button>
+                                </DropdownMenuTrigger>
+                                <DropdownMenuContent align="end">
+                                  {v.status === "draft" ? (
+                                    <>
+                                      <DropdownMenuItem
+                                        disabled={!v.lulus_validasi}
+                                        onSelect={() => setPublishTarget(v)}
+                                      >
+                                        <Rocket aria-hidden="true" className="size-4" />
+                                        Publikasikan
+                                      </DropdownMenuItem>
+                                      <DropdownMenuSeparator />
+                                      <DropdownMenuItem
+                                        onSelect={() => setDeleteTarget(v)}
+                                        variant="destructive"
+                                      >
+                                        <Trash2 aria-hidden="true" className="size-4" />
+                                        Hapus Draf
+                                      </DropdownMenuItem>
+                                    </>
+                                  ) : null}
+
+                                  {v.status === "archived" ? (
+                                    <DropdownMenuItem onSelect={() => setRollbackTarget(v)}>
+                                      <RotateCcw aria-hidden="true" className="size-4" />
+                                      Pulihkan Versi
+                                    </DropdownMenuItem>
+                                  ) : null}
+
+                                  {v.status === "published" || v.status === "archived" ? (
+                                    <DropdownMenuItem
+                                      onSelect={() => {
+                                        setDuplicateNotes(
+                                          `Salinan dari v${v.version_no} (${v.tahun})`,
+                                        )
+                                        setDuplicateTarget(v)
+                                      }}
+                                    >
+                                      <Copy aria-hidden="true" className="size-4" />
+                                      Duplikat
+                                    </DropdownMenuItem>
+                                  ) : null}
+                                </DropdownMenuContent>
+                              </DropdownMenu>
+                            </div>
+                          </TableCell>
+                        </TableRow>
+                      )
+                    })}
+                  </TableBody>
+                </Table>
+              </div>
+              <TablePager
+                {...pager}
+                className="flex flex-wrap items-center justify-between gap-2 border-t px-5 py-3 text-xs text-muted-foreground"
+                onPageChange={pager.setPage}
+              />
+            </>
           )}
         </CardContent>
       </Card>
@@ -580,6 +598,7 @@ export function AdminVersionsPage() {
               <Label htmlFor="list-duplicate-notes">Catatan Draf Baru (Wajib)</Label>
               <Textarea
                 id="list-duplicate-notes"
+                maxLength={1000}
                 onChange={(e) => setDuplicateNotes(e.target.value)}
                 required
                 rows={3}

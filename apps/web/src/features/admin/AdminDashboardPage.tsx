@@ -34,6 +34,7 @@ import {
 import { formatTanggalWaktuId } from "@/features/data/dataTransparencyData"
 import { useAdminSession } from "@/hooks/useAdminSession"
 import { formatAngka } from "@/lib/format"
+import { cn } from "@/lib/utils"
 
 const QUICK_ACTIONS = [
   {
@@ -79,13 +80,13 @@ export function AdminDashboardPage() {
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-4">
-        <div>
+        <div className="min-w-0 [overflow-wrap:anywhere]">
           <h1 className="font-display text-[1.625rem] font-bold leading-tight tracking-[-0.02em] sm:text-[1.75rem]">
             Ringkasan Pengelolaan Data
           </h1>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Selamat datang, {admin?.nama ?? "Admin"}. Pantau versi dataset, tinjau draf, dan
-            kelola konten publik RiceGuard.
+          <p className="mt-1 min-w-0 text-sm text-muted-foreground [overflow-wrap:anywhere]">
+            Selamat datang, {admin?.nama?.trim() || admin?.email || "Admin"}. Pantau versi dataset,
+            tinjau draf, dan kelola konten publik RiceGuard.
           </p>
         </div>
         <Button asChild className="transition-colors duration-150">
@@ -114,10 +115,10 @@ export function AdminDashboardPage() {
       ) : null}
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <Card className="gap-3 py-4 shadow-none">
+        <Card className="min-w-0 gap-3 py-4 shadow-none">
           <CardHeader className="gap-1 px-4 pb-0">
             <CardDescription className="text-xs font-medium">Versi Dipublikasikan</CardDescription>
-            <CardTitle className="font-sans text-3xl font-bold tabular-nums">
+            <CardTitle className="min-w-0 break-words font-sans text-3xl font-bold tabular-nums">
               {versionsQuery.isLoading ? (
                 <Skeleton className="h-9 w-16" />
               ) : (
@@ -132,10 +133,10 @@ export function AdminDashboardPage() {
           </CardContent>
         </Card>
 
-        <Card className="gap-3 py-4 shadow-none">
+        <Card className="min-w-0 gap-3 py-4 shadow-none">
           <CardHeader className="gap-1 px-4 pb-0">
             <CardDescription className="text-xs font-medium">Total Versi Draf</CardDescription>
-            <CardTitle className="font-sans text-3xl font-bold tabular-nums">
+            <CardTitle className="min-w-0 break-words font-sans text-3xl font-bold tabular-nums">
               {versionsQuery.isLoading ? (
                 <Skeleton className="h-9 w-16" />
               ) : (
@@ -150,10 +151,10 @@ export function AdminDashboardPage() {
           </CardContent>
         </Card>
 
-        <Card className="gap-3 py-4 shadow-none">
+        <Card className="min-w-0 gap-3 py-4 shadow-none">
           <CardHeader className="gap-1 px-4 pb-0">
             <CardDescription className="text-xs font-medium">Total Versi Tersimpan</CardDescription>
-            <CardTitle className="font-sans text-3xl font-bold tabular-nums">
+            <CardTitle className="min-w-0 break-words font-sans text-3xl font-bold tabular-nums">
               {versionsQuery.isLoading ? (
                 <Skeleton className="h-9 w-16" />
               ) : (
@@ -168,10 +169,10 @@ export function AdminDashboardPage() {
           </CardContent>
         </Card>
 
-        <Card className="gap-3 py-4 shadow-none">
+        <Card className="min-w-0 gap-3 py-4 shadow-none">
           <CardHeader className="gap-1 px-4 pb-0">
             <CardDescription className="text-xs font-medium">Aktivitas Terbaru</CardDescription>
-            <CardTitle className="font-sans text-3xl font-bold tabular-nums">
+            <CardTitle className="min-w-0 break-words font-sans text-3xl font-bold tabular-nums">
               {auditQuery.isLoading ? (
                 <Skeleton className="h-9 w-16" />
               ) : (
@@ -270,7 +271,7 @@ export function AdminDashboardPage() {
                     return (
                       <TableRow key={v.id}>
                         <TableCell className="pl-5 font-semibold tabular-nums">{v.tahun}</TableCell>
-                        <TableCell className="font-mono text-xs text-muted-foreground">
+                        <TableCell className="font-mono text-xs text-muted-foreground tabular-nums">
                           v{v.version_no}
                         </TableCell>
                         <TableCell>
@@ -291,8 +292,11 @@ export function AdminDashboardPage() {
                             </Badge>
                           )}
                         </TableCell>
-                        <TableCell className="max-w-xs truncate text-sm text-muted-foreground">
-                          {v.notes || "—"}
+                        <TableCell
+                          className="max-w-xs text-sm text-muted-foreground"
+                          title={v.notes ?? undefined}
+                        >
+                          <div className="max-w-xs truncate">{v.notes || "—"}</div>
                         </TableCell>
                         <TableCell className="whitespace-nowrap text-xs text-muted-foreground tabular-nums">
                           {formatTanggalWaktuId(v.created_at)}
@@ -369,22 +373,35 @@ export function AdminDashboardPage() {
                 <TableBody>
                   {recentLogs.map((log) => {
                     const meta = AUDIT_ACTION_META[log.action]
+                    const actorLabel = log.actor_nama || log.actor || "Sistem"
+                    const actionLabel = meta?.label ?? log.action
+                    const entityLabel = log.entity
+                      ? log.entity_id
+                        ? `${log.entity} · ${log.entity_id}`
+                        : log.entity
+                      : log.entity_id || "—"
                     return (
                       <TableRow key={String(log.id)}>
                         <TableCell className="pl-5 whitespace-nowrap text-xs text-muted-foreground tabular-nums">
                           {formatTanggalWaktuId(log.created_at)}
                         </TableCell>
-                        <TableCell className="text-sm font-medium">
-                          {log.actor_nama || log.actor || "Sistem"}
+                        <TableCell className="text-sm font-medium" title={actorLabel}>
+                          <div className="max-w-[200px] truncate">{actorLabel}</div>
                         </TableCell>
                         <TableCell>
-                          <Badge className={meta?.badgeClass} variant="outline">
-                            {meta?.label ?? log.action}
+                          <Badge
+                            className={cn("max-w-[160px]", meta?.badgeClass)}
+                            title={actionLabel}
+                            variant="outline"
+                          >
+                            <span className="min-w-0 truncate">{actionLabel}</span>
                           </Badge>
                         </TableCell>
-                        <TableCell className="pr-5 font-mono text-xs text-muted-foreground">
-                          <span>{log.entity}</span>
-                          {log.entity_id ? ` · ${log.entity_id}` : ""}
+                        <TableCell
+                          className="pr-5 font-mono text-xs text-muted-foreground"
+                          title={log.entity || log.entity_id ? entityLabel : undefined}
+                        >
+                          <div className="max-w-[200px] truncate">{entityLabel}</div>
                         </TableCell>
                       </TableRow>
                     )

@@ -103,12 +103,13 @@ export function AdminLayout() {
   const location = useLocation()
   const { status, admin, session, authError, signOut, retryVerify } = useAdminSession()
   const [mobileOpen, setMobileOpen] = useState(false)
+  const namaAdmin = admin?.nama?.trim() || admin?.email || "Admin"
 
   if (status === "loading" || status === "checking") {
     return (
       <div className="mx-auto flex min-h-svh max-w-5xl flex-col justify-center gap-4 px-4 py-12">
         <Skeleton className="h-8 w-56" />
-        <Skeleton className="h-4 w-80" />
+        <Skeleton className="h-4 w-80 max-w-full" />
         <div className="grid gap-4 sm:grid-cols-3">
           <Skeleton className="h-28 w-full" />
           <Skeleton className="h-28 w-full" />
@@ -141,7 +142,8 @@ export function AdminLayout() {
             </p>
             {session?.user?.email ? (
               <p className="text-xs">
-                Masuk sebagai: <span className="font-medium">{session.user.email}</span>
+                Masuk sebagai:{" "}
+                <span className="font-medium [overflow-wrap:anywhere]">{session.user.email}</span>
               </p>
             ) : null}
             <div className="flex flex-wrap gap-2 pt-1">
@@ -208,10 +210,12 @@ export function AdminLayout() {
           <div className="flex items-start gap-2.5 rounded-xl border bg-card p-2.5">
             <UserCheck aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-primary" />
             <div className="min-w-0 flex-1">
-              <p className="truncate text-sm font-medium text-card-foreground">
-                {admin?.nama ?? "Admin"}
+              <p className="truncate text-sm font-medium text-card-foreground" title={namaAdmin}>
+                {namaAdmin}
               </p>
-              <p className="truncate text-xs text-muted-foreground">{admin?.email ?? ""}</p>
+              <p className="truncate text-xs text-muted-foreground" title={admin?.email ?? ""}>
+                {admin?.email ?? ""}
+              </p>
             </div>
           </div>
 
@@ -263,10 +267,12 @@ export function AdminLayout() {
                 <Separator />
                 <div className="space-y-3 p-4">
                   <div className="rounded-xl border bg-card p-2.5">
-                    <p className="truncate text-sm font-medium text-card-foreground">
-                      {admin?.nama ?? "Admin"}
+                    <p className="truncate text-sm font-medium text-card-foreground" title={namaAdmin}>
+                      {namaAdmin}
                     </p>
-                    <p className="truncate text-xs text-muted-foreground">{admin?.email ?? ""}</p>
+                    <p className="truncate text-xs text-muted-foreground" title={admin?.email ?? ""}>
+                      {admin?.email ?? ""}
+                    </p>
                   </div>
                   <div className="flex flex-col gap-1.5">
                     <Button asChild className="justify-start" size="sm" variant="outline">
@@ -303,9 +309,13 @@ export function AdminLayout() {
             </Link>
           </div>
 
-          <div className="flex items-center gap-1.5">
-            <Badge className="hidden sm:inline-flex" variant="outline">
-              {admin?.nama ?? admin?.email ?? "Admin"}
+          <div className="flex min-w-0 items-center gap-1.5">
+            <Badge
+              className="hidden max-w-[180px] sm:inline-flex"
+              title={namaAdmin}
+              variant="outline"
+            >
+              <span className="truncate">{namaAdmin}</span>
             </Badge>
             <ToggleTemaButton />
           </div>

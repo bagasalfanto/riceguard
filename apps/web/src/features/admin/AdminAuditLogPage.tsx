@@ -121,13 +121,15 @@ export function AdminAuditLogPage() {
           </div>
 
           <div className="flex flex-wrap items-end gap-3 border-t pt-4">
-            <div className="min-w-[240px] flex-1 space-y-1.5 sm:max-w-sm">
+            <div className="w-full min-w-0 space-y-1.5 sm:flex-1 sm:max-w-sm">
               <Label className="text-xs text-muted-foreground" htmlFor="log-actor">
                 Filter Admin / Aktor
               </Label>
               <div className="flex gap-2">
                 <Input
+                  className="min-w-0"
                   id="log-actor"
+                  maxLength={254}
                   onChange={(e) => setActorInput(e.target.value)}
                   onKeyDown={(e) => {
                     if (e.key === "Enter") {
@@ -194,7 +196,7 @@ export function AdminAuditLogPage() {
           <CardDescription className="tabular-nums">
             {auditQuery.isLoading
               ? "Memuat catatan log..."
-              : `Menampilkan ${items.length} dari total ${formatAngka(total)} entri.`}
+              : `Menampilkan ${formatAngka(items.length)} dari total ${formatAngka(total)} entri.`}
           </CardDescription>
         </CardHeader>
         <CardContent className="p-0">
@@ -225,6 +227,13 @@ export function AdminAuditLogPage() {
                     const rowKey = String(item.id)
                     const isExpanded = Boolean(expandedIds[rowKey])
                     const meta = AUDIT_ACTION_META[item.action]
+                    const actorName = item.actor_nama || "Admin"
+                    const actionLabel = meta?.label ?? item.action
+                    const entityText = item.entity
+                      ? item.entity_id
+                        ? `${item.entity} · ${item.entity_id}`
+                        : item.entity
+                      : item.entity_id || "—"
                     return (
                       <Fragment key={rowKey}>
                         <TableRow>
@@ -232,25 +241,51 @@ export function AdminAuditLogPage() {
                             {formatTanggalWaktuId(item.created_at)}
                           </TableCell>
                           <TableCell>
-                            <div className="text-sm font-medium">
-                              {item.actor_nama || "Admin"}
+                            <div
+                              className="max-w-[200px] truncate text-sm font-medium"
+                              title={actorName}
+                            >
+                              {actorName}
                             </div>
                             {item.actor ? (
-                              <div className="font-mono text-[11px] text-muted-foreground">
+                              <div
+                                className="max-w-[200px] truncate font-mono text-[11px] text-muted-foreground"
+                                title={item.actor}
+                              >
                                 {item.actor}
                               </div>
                             ) : null}
                           </TableCell>
                           <TableCell>
-                            <Badge className={meta?.badgeClass} variant="outline">
-                              {meta?.label ?? item.action}
+                            <Badge
+                              className={cn("max-w-[160px]", meta?.badgeClass)}
+                              title={actionLabel}
+                              variant="outline"
+                            >
+                              <span className="min-w-0 truncate">{actionLabel}</span>
                             </Badge>
                           </TableCell>
                           <TableCell className="font-mono text-xs">
-                            <span>{item.entity}</span>
-                            {item.entity_id ? (
-                              <span className="text-muted-foreground"> · {item.entity_id}</span>
-                            ) : null}
+                            <div
+                              className="max-w-[200px] truncate"
+                              title={item.entity || item.entity_id ? entityText : undefined}
+                            >
+                              {item.entity ? (
+                                <>
+                                  <span>{item.entity}</span>
+                                  {item.entity_id ? (
+                                    <span className="text-muted-foreground">
+                                      {" "}
+                                      · {item.entity_id}
+                                    </span>
+                                  ) : null}
+                                </>
+                              ) : item.entity_id ? (
+                                <span className="text-muted-foreground">{item.entity_id}</span>
+                              ) : (
+                                <span className="text-muted-foreground">—</span>
+                              )}
+                            </div>
                           </TableCell>
                           <TableCell className="pr-5 text-right">
                             <Button
@@ -277,7 +312,7 @@ export function AdminAuditLogPage() {
                         {isExpanded ? (
                           <TableRow className="bg-muted/30 hover:bg-muted/30">
                             <TableCell className="px-5 py-3" colSpan={5}>
-                              <pre className="max-h-72 overflow-auto rounded-lg border bg-background p-3 font-mono text-xs whitespace-pre-wrap">
+                              <pre className="max-h-72 overflow-auto rounded-lg border bg-background p-3 font-mono text-xs whitespace-pre-wrap break-all [overflow-wrap:anywhere]">
                                 {formatDetailJson(item.detail)}
                               </pre>
                             </TableCell>
@@ -293,7 +328,7 @@ export function AdminAuditLogPage() {
 
           <div className="flex flex-wrap items-center justify-between gap-2 border-t px-5 py-3.5">
             <p className="text-xs text-muted-foreground tabular-nums">
-              Halaman {page} dari {totalPages}
+              Halaman {formatAngka(page)} dari {formatAngka(totalPages)}
             </p>
             <div className="flex gap-2">
               <Button

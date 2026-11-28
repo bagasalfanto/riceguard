@@ -95,7 +95,7 @@ class ProvinceStatPatchRequest(BaseModel):
     konsumsi_kg_kapita_tahun: float | None = Field(default=None, gt=0, allow_inf_nan=False)
     produksi_padi_ton_gkg: float | None = Field(default=None, ge=0, allow_inf_nan=False)
     produksi_beras_ton: float | None = Field(default=None, ge=0, allow_inf_nan=False)
-    reason: str = Field(min_length=1)
+    reason: str = Field(min_length=1, max_length=1000)
 
     @field_validator("reason")
     @classmethod
@@ -124,7 +124,7 @@ class AdminVersionActionResponse(BaseModel):
 
 
 class DuplicateVersionRequest(BaseModel):
-    notes: str = Field(min_length=1)
+    notes: str = Field(min_length=1, max_length=1000)
 
     @field_validator("notes")
     @classmethod
@@ -141,8 +141,8 @@ class AdminDeleteVersionResponse(BaseModel):
 
 
 class ContentUpdateRequest(BaseModel):
-    title: str = Field(min_length=1)
-    body_md: str = ""
+    title: str = Field(min_length=1, max_length=200)
+    body_md: str = Field(default="", max_length=20000)
 
     @field_validator("title")
     @classmethod
@@ -154,12 +154,12 @@ class ContentUpdateRequest(BaseModel):
 
 
 class SourceUpdateRequest(BaseModel):
-    nama: str | None = None
-    instansi: str | None = None
-    tabel_resmi: str | None = None
+    nama: str | None = Field(default=None, max_length=200)
+    instansi: str | None = Field(default=None, max_length=200)
+    tabel_resmi: str | None = Field(default=None, max_length=200)
     tahun: int | None = Field(default=None, ge=1900, le=2100)
     diperbarui: date | None = None
-    url: str | None = None
+    url: str | None = Field(default=None, max_length=2048)
 
     @field_validator("nama", "instansi")
     @classmethod

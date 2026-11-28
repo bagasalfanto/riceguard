@@ -146,7 +146,7 @@ export interface AuditLogItem {
   actor: string | null
   actor_nama: string | null
   action: AuditAction | string
-  entity: string
+  entity: string | null
   entity_id: string | null
   detail: unknown
 }

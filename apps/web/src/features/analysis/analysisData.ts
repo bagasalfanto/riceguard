@@ -74,7 +74,7 @@ export function usePulauOptions(tahun?: number) {
   return pulauList
 }
 
-export function useAnalysisRankings(by: AnalysisRankingBy, tahun?: number, limit = 38) {
+export function useAnalysisRankings(by: AnalysisRankingBy, tahun?: number, limit = 100) {
   return useQuery({
     queryKey: ["analysis-rankings", by, tahun, limit],
     queryFn: () => apiGet<RankingsResponse>("/rankings", { by, tahun, limit }),

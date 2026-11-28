@@ -116,18 +116,18 @@ export function AdminLoginPage() {
             <Alert variant="destructive">
               <AlertCircle aria-hidden="true" />
               <AlertTitle>Supabase Belum Dikonfigurasi</AlertTitle>
-              <AlertDescription className="space-y-1.5">
+              <AlertDescription className="space-y-1.5 [overflow-wrap:anywhere]">
                 <p>
                   Masuk admin membutuhkan{" "}
-                  <code className="rounded bg-muted px-1 py-0.5 font-mono text-xs text-foreground">
+                  <code className="rounded bg-muted px-1 py-0.5 break-all font-mono text-xs text-foreground">
                     VITE_SUPABASE_URL
                   </code>{" "}
                   dan{" "}
-                  <code className="rounded bg-muted px-1 py-0.5 font-mono text-xs text-foreground">
+                  <code className="rounded bg-muted px-1 py-0.5 break-all font-mono text-xs text-foreground">
                     VITE_SUPABASE_PUBLISHABLE_KEY
                   </code>{" "}
                   pada berkas{" "}
-                  <code className="rounded bg-muted px-1 py-0.5 font-mono text-xs text-foreground">
+                  <code className="rounded bg-muted px-1 py-0.5 break-all font-mono text-xs text-foreground">
                     apps/web/.env
                   </code>
                   .
@@ -144,14 +144,16 @@ export function AdminLoginPage() {
               <ShieldAlert aria-hidden="true" />
               <AlertTitle>Akses Admin Ditolak (403)</AlertTitle>
               <AlertDescription className="space-y-3">
-                <p>
+                <p className="[overflow-wrap:anywhere]">
                   {authError ||
                     "Akun ini berhasil masuk di Supabase, tetapi tidak terdaftar pada tabel admin RiceGuard."}
                 </p>
                 {session?.user?.email ? (
                   <p className="text-xs">
                     Email terdaftar sesi:{" "}
-                    <span className="font-mono font-medium">{session.user.email}</span>
+                    <span className="font-mono font-medium [overflow-wrap:anywhere]">
+                      {session.user.email}
+                    </span>
                   </p>
                 ) : null}
                 <Button onClick={() => void signOut()} size="sm" variant="destructive">
@@ -178,7 +180,9 @@ export function AdminLoginPage() {
                   <Alert variant="destructive">
                     <AlertCircle aria-hidden="true" />
                     <AlertTitle>Autentikasi Gagal</AlertTitle>
-                    <AlertDescription>{displayError}</AlertDescription>
+                    <AlertDescription className="[overflow-wrap:anywhere]">
+                      {displayError}
+                    </AlertDescription>
                   </Alert>
                 ) : null}
 
@@ -188,6 +192,7 @@ export function AdminLoginPage() {
                     autoComplete="email"
                     disabled={!isConfigured || submitting || isChecking}
                     id="admin-email"
+                    maxLength={254}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="admin@riceguard.id"
                     required
@@ -202,6 +207,7 @@ export function AdminLoginPage() {
                     autoComplete="current-password"
                     disabled={!isConfigured || submitting || isChecking}
                     id="admin-password"
+                    maxLength={256}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="••••••••"
                     required

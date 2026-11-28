@@ -31,7 +31,7 @@ export function RekomendasiPage() {
 
       <div className="mx-auto w-full max-w-7xl space-y-6 px-4 py-6 sm:px-6">
         <header className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-          <div className="space-y-1.5">
+          <div className="min-w-0 space-y-1.5">
             <h1 className="font-display text-[1.75rem] leading-[1.2] font-bold tracking-[-0.02em] text-foreground">
               Rekomendasi Distribusi &amp; Simulasi
             </h1>
@@ -53,7 +53,7 @@ export function RekomendasiPage() {
         </header>
 
         <Tabs className="space-y-6" onValueChange={handleTabChange} value={activeTab}>
-          <TabsList className="h-auto rounded-full border bg-muted/60 p-1">
+          <TabsList className="h-auto max-w-full flex-wrap rounded-full border bg-muted/60 p-1">
             <TabsTrigger
               className="rounded-full px-4 py-1.5 text-sm font-medium text-muted-foreground transition-colors data-[state=active]:border-transparent data-[state=active]:bg-accent-lime data-[state=active]:font-semibold data-[state=active]:text-accent-lime-foreground data-[state=active]:shadow-none dark:data-[state=active]:border-transparent dark:data-[state=active]:bg-accent-lime dark:data-[state=active]:text-accent-lime-foreground"
               value="resmi"

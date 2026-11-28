@@ -171,6 +171,8 @@ interface PencariProvinsiProps {
   disabled?: boolean
 }
 
+const MAX_PROVINCE_OPTIONS = 50
+
 function PencariProvinsi({ provinces, nilai, onChange, disabled }: PencariProvinsiProps) {
   const [cari, setCari] = useState("")
   const [terbuka, setTerbuka] = useState(false)
@@ -182,10 +184,15 @@ function PencariProvinsi({ provinces, nilai, onChange, disabled }: PencariProvin
   const filtered = useMemo(() => {
     const q = cari.trim().toLowerCase()
     if (!q) return provinces
-    return provinces.filter(
-      (p) => p.provinsi.toLowerCase().includes(q) || p.kode_bps.toLowerCase().includes(q),
-    )
+    return provinces.filter((p) => {
+      const nama = (p.provinsi ?? "").toLowerCase()
+      const kode = (p.kode_bps ?? "").toLowerCase()
+      return nama.includes(q) || kode.includes(q)
+    })
   }, [provinces, cari])
+
+  const visibleOptions = filtered.slice(0, MAX_PROVINCE_OPTIONS)
+  const remainingCount = filtered.length - visibleOptions.length
 
   useEffect(() => {
     if (!terbuka) return
@@ -237,9 +244,10 @@ function PencariProvinsi({ provinces, nilai, onChange, disabled }: PencariProvin
         id="provinsi-trigger"
         onClick={() => setTerbuka((prev) => !prev)}
         ref={triggerRef}
+        title={terpilih ? `${terpilih.provinsi} (${terpilih.kode_bps})` : "Pilih provinsi..."}
         type="button"
       >
-        <span className="truncate">
+        <span className="min-w-0 truncate">
           {terpilih ? (
             <>
               {terpilih.provinsi}{" "}
@@ -278,34 +286,44 @@ function PencariProvinsi({ provinces, nilai, onChange, disabled }: PencariProvin
                 Tidak ada provinsi yang cocok.
               </li>
             ) : (
-              filtered.map((p) => {
-                const statusView = tampilanStatus(p.status)
-                const selected = p.kode_bps === nilai
-                return (
-                  <li key={p.kode_bps} role="presentation">
-                    <button
-                      aria-selected={selected}
-                      className={cn(
-                        "flex w-full items-center justify-between gap-2 px-3 py-2 text-left text-sm transition-colors hover:bg-accent focus-visible:bg-accent focus-visible:outline-none",
-                        selected && "bg-accent font-medium",
-                      )}
-                      onClick={() => pilihProvinsi(p.kode_bps)}
-                      role="option"
-                      type="button"
-                    >
-                      <span className="truncate">
-                        {p.provinsi}{" "}
-                        <span className="font-mono text-xs text-muted-foreground">
-                          ({p.kode_bps})
+              <>
+                {visibleOptions.map((p) => {
+                  const statusView = tampilanStatus(p.status)
+                  const selected = p.kode_bps === nilai
+                  const optionLabel = `${p.provinsi} (${p.kode_bps})`
+                  return (
+                    <li key={p.kode_bps} role="presentation">
+                      <button
+                        aria-selected={selected}
+                        className={cn(
+                          "flex w-full items-center justify-between gap-2 px-3 py-2 text-left text-sm transition-colors hover:bg-accent focus-visible:bg-accent focus-visible:outline-none",
+                          selected && "bg-accent font-medium",
+                        )}
+                        onClick={() => pilihProvinsi(p.kode_bps)}
+                        role="option"
+                        title={optionLabel}
+                        type="button"
+                      >
+                        <span className="min-w-0 truncate">
+                          {p.provinsi}{" "}
+                          <span className="font-mono text-xs text-muted-foreground">
+                            ({p.kode_bps})
+                          </span>
                         </span>
-                      </span>
-                      <Badge className={cn("shrink-0 text-[10px]", statusView.kelas)} variant="outline">
-                        {statusView.label}
-                      </Badge>
-                    </button>
+                        <Badge className={cn("shrink-0 text-[10px]", statusView.kelas)} variant="outline">
+                          {statusView.label}
+                        </Badge>
+                      </button>
+                    </li>
+                  )
+                })}
+                {remainingCount > 0 ? (
+                  <li className="border-t px-3 py-2 text-[11px] text-muted-foreground">
+                    Menampilkan {MAX_PROVINCE_OPTIONS} dari {filtered.length} provinsi. Ketik nama
+                    atau kode BPS untuk menyaring lebih lanjut.
                   </li>
-                )
-              })
+                ) : null}
+              </>
             )}
           </ul>
         </div>
@@ -350,7 +368,7 @@ function BannerVersiDataset({
         <AlertCircle className="size-4" />
         <AlertTitle>Metadata versi dataset belum tersedia</AlertTitle>
         <AlertDescription className="mt-1 flex flex-wrap items-center justify-between gap-2">
-          <span>
+          <span className="min-w-0 [overflow-wrap:anywhere]">
             Tombol unduh dinonaktifkan sampai versi dataset yang akan dicetak berhasil dimuat.
           </span>
           <Button
@@ -389,20 +407,20 @@ function BannerVersiDataset({
         ) : null}
       </div>
       <dl className="mt-2.5 grid grid-cols-1 gap-x-6 gap-y-1.5 text-xs text-muted-foreground sm:grid-cols-2">
-        <div>
+        <div className="min-w-0">
           <dt className="inline font-medium text-foreground">Dipublikasikan:</dt>{" "}
           <dd className="inline tabular-nums">{formatTanggalWaktuId(publishedAt)}</dd>
         </div>
         {publishedByNama ? (
-          <div>
+          <div className="min-w-0 [overflow-wrap:anywhere]">
             <dt className="inline font-medium text-foreground">Diterbitkan oleh:</dt>{" "}
-            <dd className="inline">{publishedByNama}</dd>
+            <dd className="inline [overflow-wrap:anywhere]">{publishedByNama}</dd>
           </div>
         ) : null}
         {notes ? (
-          <div className="sm:col-span-2">
+          <div className="min-w-0 whitespace-pre-line [overflow-wrap:anywhere] sm:col-span-2">
             <dt className="inline font-medium text-foreground">Catatan sumber:</dt>{" "}
-            <dd className="inline">{notes}</dd>
+            <dd className="inline [overflow-wrap:anywhere]">{notes}</dd>
           </div>
         ) : null}
       </dl>
@@ -531,7 +549,9 @@ function PanelUnduhan({
               ? "Gagal membuka laporan cetak"
               : `Gagal mengunduh ${FORMAT_LABEL[errorInfo.format]}`}
           </AlertTitle>
-          <AlertDescription>{errorInfo.pesan}</AlertDescription>
+          <AlertDescription className="min-w-0 [overflow-wrap:anywhere]">
+            {errorInfo.pesan}
+          </AlertDescription>
         </Alert>
       ) : null}
 
@@ -597,15 +617,15 @@ function KartuPreviewLaporan({
   const tanggalCetak = useMemo(() => formatTanggalId(new Date().toISOString()), [])
 
   return (
-    <Card className="shadow-none lg:sticky lg:top-20">
+    <Card className="max-h-[calc(100vh-6rem)] overflow-y-auto shadow-none lg:sticky lg:top-20">
       <CardHeader>
         <div className="flex items-center gap-2">
-          <ClipboardList aria-hidden="true" className="size-4 text-primary" />
+          <ClipboardList aria-hidden="true" className="size-4 shrink-0 text-primary" />
           <CardTitle className="font-display text-sm font-semibold">
             Pratinjau Isi &amp; Footer Laporan
           </CardTitle>
         </div>
-        <CardDescription>
+        <CardDescription className="[overflow-wrap:anywhere]">
           {config.judul}
           {config.butuhProvinsi && selectedProvince
             ? ` — ${selectedProvince.provinsi} (${selectedProvince.kode_bps})`
@@ -647,13 +667,18 @@ function KartuPreviewLaporan({
               <dt className="font-medium text-foreground">Tanggal Cetak</dt>
               <dd className="text-right tabular-nums">{tanggalCetak}</dd>
             </div>
-            <div>
+            <div className="min-w-0">
               <dt className="font-medium text-foreground">Sumber Data</dt>
-              <dd className="mt-0.5 leading-relaxed">{sourcesSummary}</dd>
+              <dd
+                className="mt-0.5 line-clamp-3 leading-relaxed [overflow-wrap:anywhere]"
+                title={sourcesSummary}
+              >
+                {sourcesSummary}
+              </dd>
             </div>
-            <div>
+            <div className="min-w-0">
               <dt className="font-medium text-foreground">Batasan Klaim</dt>
-              <dd className="mt-0.5 leading-relaxed">{limitationsText}</dd>
+              <dd className="mt-0.5 leading-relaxed [overflow-wrap:anywhere]">{limitationsText}</dd>
             </div>
           </dl>
         </div>
@@ -762,7 +787,7 @@ export function LaporanPage() {
       <Separator />
 
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-[1fr_380px]">
-        <div className="space-y-6">
+        <div className="min-w-0 space-y-6">
           <section aria-labelledby="pilih-jenis-heading">
             <h2
               className="mb-3 font-display text-base font-semibold tracking-[-0.015em]"
@@ -797,7 +822,9 @@ export function LaporanPage() {
                   <AlertCircle className="size-4" />
                   <AlertTitle>Gagal memuat daftar provinsi</AlertTitle>
                   <AlertDescription className="mt-1 flex flex-wrap items-center gap-2">
-                    <span>Daftar provinsi tidak dapat dimuat dari API.</span>
+                    <span className="min-w-0 [overflow-wrap:anywhere]">
+                      Daftar provinsi tidak dapat dimuat dari API.
+                    </span>
                     <Button
                       className="h-7 gap-1.5 text-xs"
                       onClick={() => void provincesQuery.refetch()}
@@ -858,7 +885,7 @@ export function LaporanPage() {
           </section>
         </div>
 
-        <aside aria-label="Pratinjau isi dan metadata laporan" className="space-y-4">
+        <aside aria-label="Pratinjau isi dan metadata laporan" className="min-w-0 space-y-4">
           <KartuPreviewLaporan
             activeYear={activeYear}
             config={configAktif}

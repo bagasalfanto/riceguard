@@ -53,19 +53,21 @@ export function MapLegend({ layerData }: { layerData?: MapLayerResponse }) {
         onClick={() => setCollapsed((c) => !c)}
         type="button"
       >
-        <span className="flex items-center gap-1.5">
-          <Info aria-hidden="true" className="size-3.5 text-primary" />
-          <span>{title}</span>
+        <span className="flex min-w-0 items-center gap-1.5">
+          <Info aria-hidden="true" className="size-3.5 shrink-0 text-primary" />
+          <span className="min-w-0 truncate" title={title}>
+            {title}
+          </span>
         </span>
         {collapsed ? (
-          <ChevronUp aria-hidden="true" className="size-3.5 text-muted-foreground" />
+          <ChevronUp aria-hidden="true" className="size-3.5 shrink-0 text-muted-foreground" />
         ) : (
-          <ChevronDown aria-hidden="true" className="size-3.5 text-muted-foreground" />
+          <ChevronDown aria-hidden="true" className="size-3.5 shrink-0 text-muted-foreground" />
         )}
       </button>
 
       {!collapsed ? (
-        <div className="space-y-1.5 border-t border-(--hud-border) px-3.5 py-2.5 text-xs">
+        <div className="max-h-52 space-y-1.5 overflow-y-auto border-t border-(--hud-border) px-3.5 py-2.5 text-xs">
           {layerData.classes.map((cls, idx) => {
             const statusLabel =
               layerData.layer === "status" && cls.key
@@ -75,7 +77,7 @@ export function MapLegend({ layerData }: { layerData?: MapLayerResponse }) {
             return (
               <div
                 className="flex items-center justify-between gap-2"
-                key={`${cls.color_token}-${cls.label}`}
+                key={`${cls.color_token}-${cls.label}-${idx}`}
               >
                 <div className="flex min-w-0 items-center gap-2">
                   <span
@@ -87,22 +89,27 @@ export function MapLegend({ layerData }: { layerData?: MapLayerResponse }) {
                     style={{ backgroundColor: `var(${cls.color_token})` }}
                   />
                   {layerData.layer === "status" ? (
-                    <span className="flex items-center gap-1 font-medium">
+                    <span className="flex min-w-0 items-center gap-1 font-medium" title={cls.label}>
                       <StatusPatternIcon status={cls.key} />
-                      <span>{statusLabel}</span>
+                      <span className="truncate">{statusLabel}</span>
                     </span>
                   ) : (
-                    <span className="flex items-center gap-1.5 truncate">
+                    <span className="flex min-w-0 items-center gap-1.5">
                       <span className="inline-flex size-4 shrink-0 items-center justify-center rounded bg-secondary text-[10px] font-semibold tabular-nums">
                         {idx + 1}
                       </span>
-                      <span className="truncate tabular-nums">{cls.label}</span>
+                      <span className="truncate tabular-nums" title={cls.label}>
+                        {cls.label}
+                      </span>
                     </span>
                   )}
                 </div>
 
                 {layerData.layer === "status" && cls.key ? (
-                  <Badge className="px-1.5 py-0 text-[10px] tabular-nums" variant="secondary">
+                  <Badge
+                    className="shrink-0 px-1.5 py-0 text-[10px] tabular-nums"
+                    variant="secondary"
+                  >
                     {statusCounts[cls.key]}
                   </Badge>
                 ) : null}

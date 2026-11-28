@@ -67,7 +67,13 @@ function resolvePageContext(pathname: string): { section: string; detail?: strin
   if (pathname === "/peta") return { section: "Peta Beras" }
   if (pathname === "/analisis") return { section: "Analisis Wilayah" }
   if (pathname.startsWith("/analisis/")) {
-    const kode = pathname.slice("/analisis/".length)
+    const mentah = pathname.slice("/analisis/".length)
+    let kode = mentah
+    try {
+      kode = decodeURIComponent(mentah)
+    } catch {
+      // Segmen path tidak valid: tampilkan apa adanya.
+    }
     return { section: "Analisis Wilayah", detail: `Kode BPS ${kode}` }
   }
   if (pathname === "/distribusi") return { section: "Distribusi" }
@@ -130,7 +136,11 @@ function SidebarNavItem({
       to={`${item.to}${suffix}`}
     >
       <Icon aria-hidden="true" className="size-4 shrink-0" />
-      {!collapsed ? <span className="truncate">{item.label}</span> : null}
+      {!collapsed ? (
+        <span className="truncate" title={item.label}>
+          {item.label}
+        </span>
+      ) : null}
     </NavLink>
   )
 
@@ -359,7 +369,7 @@ export function AppShellLayout({ mode = "standard" }: AppShellLayoutProps) {
         </aside>
 
         <div className="flex min-w-0 flex-1 flex-col">
-          <header className="sticky top-0 z-30 flex h-14 shrink-0 items-center justify-between gap-3 border-b bg-background/90 px-4 backdrop-blur-md">
+          <header className="sticky top-0 z-30 flex min-h-14 shrink-0 items-center justify-between gap-3 border-b bg-background/90 px-4 backdrop-blur-md">
             <div className="flex min-w-0 items-center gap-2.5">
               <Sheet onOpenChange={setMobileOpen} open={mobileOpen}>
                 <SheetTrigger asChild>
@@ -377,7 +387,7 @@ export function AppShellLayout({ mode = "standard" }: AppShellLayoutProps) {
                   className="flex flex-col bg-sidebar p-0 text-sidebar-foreground"
                   side="left"
                 >
-                  <div className="flex h-14 items-center gap-2 border-b px-4">
+                  <div className="flex h-14 shrink-0 items-center gap-2 border-b px-4">
                     <span className="flex size-7 items-center justify-center rounded-lg bg-primary text-primary-foreground">
                       <Sprout aria-hidden="true" className="size-4" />
                     </span>
@@ -429,7 +439,7 @@ export function AppShellLayout({ mode = "standard" }: AppShellLayoutProps) {
               </Sheet>
 
               <Link
-                className="flex items-center gap-2 font-display text-sm font-bold tracking-tight lg:hidden"
+                className="flex min-w-0 shrink-0 items-center gap-2 font-display text-sm font-bold tracking-tight lg:hidden"
                 to={`/${suffix}`}
               >
                 <Sprout aria-hidden="true" className="size-4 text-primary" />
@@ -437,7 +447,7 @@ export function AppShellLayout({ mode = "standard" }: AppShellLayoutProps) {
               </Link>
 
               <div className="hidden min-w-0 items-center gap-2 text-sm lg:flex">
-                <span className="truncate font-display font-semibold text-foreground">
+                <span className="truncate font-display font-semibold text-foreground" title={context.section}>
                   {context.section}
                 </span>
                 {context.detail ? (
@@ -445,7 +455,7 @@ export function AppShellLayout({ mode = "standard" }: AppShellLayoutProps) {
                     <span aria-hidden="true" className="text-muted-foreground/60">
                       /
                     </span>
-                    <span className="truncate font-mono text-xs text-muted-foreground">
+                    <span className="truncate font-mono text-xs text-muted-foreground" title={context.detail}>
                       {context.detail}
                     </span>
                   </>
