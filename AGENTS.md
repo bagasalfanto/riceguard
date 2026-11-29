@@ -98,7 +98,7 @@ Jika tugas menyentuh kode di `apps/api/` atau `apps/web/`, baca juga `AGENTS.md`
 ### Sumber Tunggal Perhitungan (`packages/riceguard_calc`)
 
 - **Semua rumus** (`build`, `klasifikasi`, `match`, `match_detail`, `haversine_km`, parser `ingest`) hidup **hanya** di `packages/riceguard_calc`.
-- **Router backend dilarang menghitung rumus**; service hitung/DB dilarang melakukan panggilan HTTP eksternal (kecuali gateway eksplisit di `services/storage.py` dan `services/forecast.py`).
+- **Router backend dilarang menghitung rumus**; service hitung/DB dilarang melakukan panggilan HTTP eksternal (kecuali gateway eksplisit di `services/storage.py`, `services/forecast.py`, dan `services/cdn.py` untuk purge cache Vercel best-effort).
 - **Frontend dilarang menghitung rumus** — seluruh angka tampilan berasal dari FastAPI.
 - **Prediksi AI (`/forecast` / `/prediksi`)** berasal dari model eksternal di luar dataset resmi, tidak pernah mengubah angka resmi/rekomendasi/laporan, dan harus tetap bisa dimatikan dengan mengosongkan `AI_ENDPOINT_URL`.
 

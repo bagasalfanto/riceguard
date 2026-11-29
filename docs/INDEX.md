@@ -43,7 +43,7 @@ Jika tugas menyentuh kode di `apps/api/` atau `apps/web/`, baca juga `AGENTS.md`
 
 | Berkas | Cakupan (scope) | Kanonik untuk | Sumber | Terverifikasi |
 |---|---|---|---|---|
-| `AGENTS.md` | tier-0: aturan selalu-aktif + router dokumen | protokol wajib agen, aturan inti, commit discipline | `docs-map.json`, `docs/RULES.md` | 2026-11-26 |
+| `AGENTS.md` | tier-0: aturan selalu-aktif + router dokumen | protokol wajib agen, aturan inti, commit discipline | `docs-map.json`, `docs/RULES.md` | 2026-11-29 |
 | `CLAUDE.md` | tier-0: konfigurasi Claude Code | impor `AGENTS.md`, penegakan hook Claude Code | `AGENTS.md`, `.claude/settings.json` | 2026-11-26 |
 | `apps/api/AGENTS.md` | konvensi backend | panduan FastAPI, SQLAlchemy, dan `riceguard_calc` | `apps/api/`, `packages/riceguard_calc/` | 2026-11-26 |
 | `apps/web/AGENTS.md` | konvensi frontend | panduan React, TypeScript, kosakata, dan tema | `apps/web/src/`, `docs/KAMUS_KOSAKATA.md` | 2026-11-26 |

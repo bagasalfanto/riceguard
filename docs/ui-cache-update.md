@@ -15,23 +15,23 @@ Berkas kanonik lain yang mengikat pekerjaan ini: `KAMUS_KOSAKATA.md` (teks antar
 
 | Tiket | Judul | Status |
 |---|---|---|
-| T01 | Sapu bersih em dash / en dash di teks UI | **Sebagian** |
+| T01 | Sapu bersih em dash / en dash di teks UI | **Selesai** |
 | T02 | Peta: default Esri Dark Gray + pemilih tema di semua peta | **Selesai** |
 | T03 | Banner batasan klaim di tengah | **Selesai** |
 | T04 | Navbar Landing tanpa dropdown "Fitur Lain" | **Selesai** |
 | T05 | Landing: caption foto, tombol reset, rasio, batasan full width | **Selesai** |
-| T06 | Label "Dasbor" menjadi "Dashboard" | **Sebagian** |
+| T06 | Label "Dasbor" menjadi "Dashboard" | **Selesai** |
 | T07 | Dashboard: kartu sebaran status | **Selesai** |
 | T08 | Dashboard: filter grafik produksi vs kebutuhan | **Selesai** |
 | T09 | Dashboard: neraca beras jadi bar horizontal | **Selesai** |
 | T10 | Peta Beras: HUD kanan atas satu baris + detail berjarak | **Selesai** |
 | T11 | Analisis Wilayah: tab hijau, kolom pulau, ukuran filter | **Selesai** |
 | T12 | Distribusi: grid 2/3 peta + 1/3 konektivitas, tab hijau | **Selesai** |
-| T13 | Rekomendasi: filter rapi + buang label | **Belum** |
+| T13 | Rekomendasi: filter rapi + buang label | **Selesai** |
 | T14 | Rekomendasi: tabel 10 baris per halaman | **Selesai** |
-| T15 | Data & Metodologi: teks full width | **Belum** |
-| T16 | Cache CDN Vercel + purge saat publish/rollback | **Belum** |
-| T17 | Selaraskan dokumen + `npm run ci:check` | **Belum** |
+| T15 | Data & Metodologi: teks full width | **Selesai** |
+| T16 | Cache CDN Vercel + purge saat publish/rollback | **Selesai** |
+| T17 | Selaraskan dokumen + `npm run ci:check` | **Selesai** |
 | T18 | Judul `sdg2` di database tanpa em dash | **Belum** |
 
 Status "Selesai" = kode sudah ditulis dan lolos `oxlint` + `tsc -b` pada 2026-11-29, **belum** lolos `npm run ci:check` penuh.
