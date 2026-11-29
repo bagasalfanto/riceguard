@@ -524,7 +524,7 @@
   animation: riceguard-flow-dot 2.4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
 }
 
-/* Scroll-reveal & GPU parallax halus untuk bagian beranda */
+/* Scroll-reveal & sticky section-stacking untuk bagian beranda */
 [data-reveal] {
   opacity: 0;
   transform: translate3d(0, 18px, 0);
@@ -537,10 +537,6 @@
 [data-reveal].is-visible {
   opacity: 1;
   transform: translate3d(0, 0, 0);
-}
-
-[data-parallax] {
-  will-change: transform;
 }
 
 /* Efek section saling menimpa (sticky curtain stack) di layar desktop */
@@ -566,7 +562,6 @@
     transition: none;
   }
 
-  [data-parallax],
   [data-stack-section] {
     will-change: auto;
     transform: none !important;

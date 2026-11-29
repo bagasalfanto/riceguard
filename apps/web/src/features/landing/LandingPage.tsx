@@ -227,7 +227,7 @@ function ScrollRevealAboutSection({ label }: { label: string }) {
       data-stack-section=""
       ref={sectionRef}
     >
-      <div className="mx-auto max-w-[1200px] px-6 sm:px-8" data-parallax="16">
+      <div className="mx-auto max-w-[1200px] px-6 sm:px-8">
         <SectionPill id="judul-tentang" label={label} />
 
         <p className="mt-7 max-w-[30ch] text-[clamp(26px,3.3vw,42px)] leading-[1.24] font-medium tracking-[-0.02em]">
@@ -338,13 +338,11 @@ function BentoChoroplethPreview({
 
   return (
     <div className="relative flex min-h-[520px] w-full flex-1 items-center justify-center overflow-hidden rounded-[28px] border border-(--line) bg-(--bg) px-4 pt-20 pb-28 sm:px-6 lg:min-h-[600px] lg:pt-16 lg:pb-16">
-      {/* Latar foto sawah udara amat lembut dengan parallax halus + tirai putih kartografi */}
+      {/* Latar foto sawah udara amat lembut + tirai putih kartografi */}
       <img
         alt=""
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-[0.08] dark:opacity-[0.1]"
-        data-parallax="-26"
-        data-parallax-media="true"
         decoding="async"
         height={672}
         loading="lazy"
@@ -645,14 +643,12 @@ export function LandingPage() {
             </p>
           </div>
 
-          {/* Foto editorial sawah terasering dengan parallax kedalaman + 2 widget mengambang */}
+          {/* Foto editorial sawah terasering + 2 widget mengambang */}
           <div className="relative mt-10 sm:mt-12">
             <div className="relative h-[340px] w-full overflow-hidden rounded-[28px] border border-(--line) bg-(--bg-muted) sm:h-[440px]">
               <img
                 alt="Hamparan sawah terasering hijau Indonesia pada pagi hari berkabut"
                 className="h-full w-full object-cover"
-                data-parallax="-42"
-                data-parallax-media="true"
                 decoding="async"
                 height={768}
                 loading="lazy"
@@ -670,10 +666,7 @@ export function LandingPage() {
 
             {/* Widget Kiri-Atas: Provinsi defisit terbesar aktual */}
             {primaryDeficit ? (
-              <div
-                className="mt-4 rounded-[18px] border border-(--line-strong) bg-(--bg)/96 p-5 shadow-[0_18px_44px_-14px_rgba(16,38,26,0.32)] backdrop-blur-sm sm:absolute sm:top-6 sm:left-6 sm:mt-0 sm:w-72"
-                data-parallax="24"
-              >
+              <div className="mt-4 rounded-[18px] border border-(--line-strong) bg-(--bg)/96 p-5 shadow-[0_18px_44px_-14px_rgba(16,38,26,0.32)] backdrop-blur-sm sm:absolute sm:top-6 sm:left-6 sm:mt-0 sm:w-72">
                 <div className="flex items-center justify-between gap-2">
                   <p className="truncate text-sm font-semibold text-(--ink)">
                     {primaryDeficit.provinsi}
@@ -706,10 +699,7 @@ export function LandingPage() {
             ) : null}
 
             {/* Widget Kanan-Atas: Neraca beras nasional + bar proporsional status */}
-            <div
-              className="mt-3 rounded-[18px] border border-(--line-strong) bg-(--bg)/96 p-5 shadow-[0_18px_44px_-14px_rgba(16,38,26,0.32)] backdrop-blur-sm sm:absolute sm:top-6 sm:right-6 sm:mt-0 sm:w-76"
-              data-parallax="34"
-            >
+            <div className="mt-3 rounded-[18px] border border-(--line-strong) bg-(--bg)/96 p-5 shadow-[0_18px_44px_-14px_rgba(16,38,26,0.32)] backdrop-blur-sm sm:absolute sm:top-6 sm:right-6 sm:mt-0 sm:w-76">
               <p className="text-xs font-medium text-(--muted-ink)">
                 Neraca beras nasional {data.tahun}
               </p>
@@ -886,10 +876,7 @@ export function LandingPage() {
 
               {/* Kartu putih melayang menjorok keluar tepi kiri (berubah saat klik provinsi) */}
               {mapPreviewProvince && mapPreviewStatusInfo ? (
-                <div
-                  className="z-20 mx-4 -mt-20 mb-4 rounded-[20px] border border-(--line-strong) bg-(--bg) p-5 text-left shadow-[0_18px_44px_-14px_rgba(16,38,26,0.32)] sm:mx-5 lg:absolute lg:bottom-6 lg:left-0 lg:mx-0 lg:mt-0 lg:mb-0 lg:-ml-6 lg:w-76"
-                  data-parallax="26"
-                >
+                <div className="z-20 mx-4 -mt-20 mb-4 rounded-[20px] border border-(--line-strong) bg-(--bg) p-5 text-left shadow-[0_18px_44px_-14px_rgba(16,38,26,0.32)] sm:mx-5 lg:absolute lg:bottom-6 lg:left-0 lg:mx-0 lg:mt-0 lg:mb-0 lg:-ml-6 lg:w-76">
                   <div className="flex items-start justify-between gap-2">
                     <p className="truncate text-base font-semibold text-(--ink)">
                       {mapPreviewProvince.provinsi}
@@ -942,8 +929,8 @@ export function LandingPage() {
               </Link>
             </div>
 
-            {/* Kanan (flex 1): 3 kartu bertingkat dengan parallax kedalaman lembut */}
-            <div className="flex flex-col gap-5" data-parallax="14">
+            {/* Kanan (flex 1): 3 kartu bertingkat */}
+            <div className="flex flex-col gap-5">
               {/* Kartu 1: Mint */}
               <div className="rounded-[28px] border border-(--mint-border) bg-(--mint) p-6">
                 <p className="text-xs font-semibold tracking-[0.06em] text-(--primary-deep) tabular-nums">
@@ -1146,10 +1133,7 @@ export function LandingPage() {
 
           {/* Contoh nyata dari data aktual dengan jalur animasi alokasi */}
           {topExampleFlow ? (
-            <div
-              className="mt-10 rounded-[28px] border border-(--line) bg-(--bg-soft) p-6 sm:p-8"
-              data-parallax="18"
-            >
+            <div className="mt-10 rounded-[28px] border border-(--line) bg-(--bg-soft) p-6 sm:p-8">
               <p className="text-xs font-semibold tracking-[0.08em] uppercase text-(--muted-ink)">
                 Contoh nyata: kekurangan {topExampleFlow.ke}
               </p>
@@ -1358,7 +1342,7 @@ export function LandingPage() {
           ) : null}
 
           <div className="mt-14 grid gap-10 border-t border-(--line) pt-12 lg:grid-cols-12">
-            <div className="lg:col-span-5" data-parallax="16">
+            <div className="lg:col-span-5">
               <p className="text-xs font-semibold tracking-[0.08em] uppercase text-(--muted-ink)">
                 {batasan?.title || "Batasan klaim"}
               </p>

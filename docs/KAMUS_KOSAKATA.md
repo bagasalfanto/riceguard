@@ -108,7 +108,7 @@ Label kontrol baku (dipakai di semua halaman):
 | Pemilih urutan grafik | `Urutkan:` | `Produksi tertinggi`, `Produksi terendah`, `Kebutuhan terbesar`, `Kebutuhan terkecil`, `Nama provinsi A-Z`, `Nama provinsi Z-A` |
 | Paginasi tabel | `Menampilkan a-b dari N`, `Sebelumnya`, `Berikutnya` | Ukuran halaman rekomendasi resmi 10 baris |
 | `Filter rekomendasi resmi` | `Pemasok`, `Penerima` (label di atas select, tanpa titik dua) | Badge header `Bukan rencana logistik` dihapus; catatan tetap di alert |
-| HUD Hero Peta 3D (`/`) | `Surplus {n} · Seimbang {n} · Defisit {n}`, `Top 10 aliran potensial · Klik provinsi untuk detail · Bukan rencana logistik (jarak garis lurus)` | Navbar beranda minimalis memuat 5 anchor section (`Tentang`, `Masalah`, `Peta`, `Cara Kerja`, `Data`) + `Unduh Laporan`; beranda memakai foto editorial sawah Indonesia, pratinjau choropleth interaktif, sticky stacking parallax (`useLandingParallax`), animasi angka `CountUp` (`id-ID`), animasi scroll `#tentang`, dan langkah berikon `#cara-kerja` |
+| HUD Hero Peta 3D (`/`) | `Surplus {n} · Seimbang {n} · Defisit {n}`, `Top 10 aliran potensial · Klik provinsi untuk detail · Bukan rencana logistik (jarak garis lurus)` | Navbar beranda minimalis memuat 5 anchor section (`Tentang`, `Masalah`, `Peta`, `Cara Kerja`, `Data`) + `Unduh Laporan`; beranda memakai foto editorial sawah Indonesia, pratinjau choropleth interaktif, sticky section-stacking (`useLandingParallax`), animasi angka `CountUp` (`id-ID`), animasi scroll `#tentang`, dan langkah berikon `#cara-kerja` |
 
 Label yang **tidak** dipakai lagi: `Bukan rencana logistik`, `Catatan rekonsiliasi`, awalan `Peta dasar:`, badge `n/38` pada HUD peta, dan judul `Peta Interaktif Keseimbangan Beras` di HUD.
 

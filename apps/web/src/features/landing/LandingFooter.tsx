@@ -33,7 +33,6 @@ const FOOTER_PHOTOS = [
     alt: "Hamparan sawah terasering hijau di Indonesia pada pagi hari",
     heightClass: "h-36 sm:h-48",
     offsetClass: "sm:translate-y-3",
-    parallax: -14,
     width: 640,
     height: 480,
   },
@@ -42,7 +41,6 @@ const FOOTER_PHOTOS = [
     alt: "Petani Indonesia memanen padi menguning di sawah terasering",
     heightClass: "h-44 sm:h-60",
     offsetClass: "sm:-translate-y-3",
-    parallax: 24,
     width: 900,
     height: 672,
   },
@@ -51,7 +49,6 @@ const FOOTER_PHOTOS = [
     alt: "Bulir padi keemasan dan beras putih hasil panen di atas tampah anyaman",
     heightClass: "h-32 sm:h-44",
     offsetClass: "sm:translate-y-5",
-    parallax: -18,
     width: 900,
     height: 672,
   },
@@ -60,7 +57,6 @@ const FOOTER_PHOTOS = [
     alt: "Tampak udara hamparan petak sawah hijau dan kuning panen di Indonesia",
     heightClass: "h-40 sm:h-56",
     offsetClass: "sm:-translate-y-1",
-    parallax: 18,
     width: 900,
     height: 672,
   },
@@ -174,13 +170,12 @@ export function LandingFooter({ deficitCount, activeYear, tahunSuffix }: Landing
           </div>
         </div>
 
-        {/* Tengah: 4 foto editorial bertingkat (staggered) dengan parallax berbeda tiap foto */}
+        {/* Tengah: 4 foto editorial bertingkat (staggered) */}
         <div className="relative z-10 -mb-5 grid grid-cols-2 items-end gap-3 px-6 pt-2 sm:-mb-11 sm:grid-cols-4 sm:gap-5 sm:px-10 lg:px-14">
           {FOOTER_PHOTOS.map((photo) => (
             <div className={photo.offsetClass} key={photo.src}>
               <div
                 className={`overflow-hidden rounded-[22px] border border-(--bg)/80 bg-(--bg-muted) shadow-[0_18px_36px_-16px_rgba(16,38,26,0.34)] ${photo.heightClass}`}
-                data-parallax={photo.parallax}
               >
                 <img
                   alt={photo.alt}
@@ -196,15 +191,12 @@ export function LandingFooter({ deficitCount, activeYear, tahunSuffix }: Landing
           ))}
         </div>
 
-        {/* Wordmark "RICEGUARD" raksasa rata tengah dengan gerak kedalaman halus */}
+        {/* Wordmark "RICEGUARD" raksasa rata tengah */}
         <div
           aria-hidden="true"
           className="relative overflow-hidden px-4 pt-2 text-center select-none"
         >
-          <p
-            className="bg-gradient-to-b from-[#10261A] via-[#3F5A49] to-[#8FB09B] bg-clip-text font-sans text-[clamp(46px,13.4vw,188px)] leading-[0.86] font-extrabold tracking-[-0.045em] text-transparent whitespace-nowrap dark:from-[#E4F4EB] dark:via-[#7FB899] dark:to-[#284D3A]"
-            data-parallax="-20"
-          >
+          <p className="bg-gradient-to-b from-[#10261A] via-[#3F5A49] to-[#8FB09B] bg-clip-text font-sans text-[clamp(46px,13.4vw,188px)] leading-[0.86] font-extrabold tracking-[-0.045em] text-transparent whitespace-nowrap dark:from-[#E4F4EB] dark:via-[#7FB899] dark:to-[#284D3A]">
             RICEGUARD
           </p>
         </div>
