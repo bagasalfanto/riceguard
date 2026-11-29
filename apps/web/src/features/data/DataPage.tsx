@@ -116,7 +116,7 @@ const MATCHING_STEPS = [
   "Urutkan seluruh provinsi berstatus defisit dari kekurangan terbesar ke terkecil.",
   "Untuk setiap provinsi penerima, urutkan kandidat provinsi surplus berdasarkan jarak garis lurus terdekat (rumus Haversine antar-titik pusat provinsi).",
   "Alokasikan sebesar min(sisa defisit penerima, sisa surplus pemasok) hingga defisit atau surplus kandidat habis.",
-  "Provinsi berstatus Seimbang (rasio swasembada 0,90–1,00) tidak menjadi pemasok maupun penerima.",
+  "Provinsi berstatus Seimbang (rasio swasembada 0,90-1,00) tidak menjadi pemasok maupun penerima.",
 ]
 
 function SectionRetryAlert({
@@ -458,7 +458,7 @@ export function DataPage() {
                   </Badge>
                 </CardTitle>
                 <CardDescription>
-                  Angka pada dasbor, peta beras, analisis wilayah, dan rekomendasi merujuk ke versi
+                  Angka pada dashboard, peta beras, analisis wilayah, dan rekomendasi merujuk ke versi
                   ini.
                 </CardDescription>
               </div>
@@ -735,7 +735,7 @@ export function DataPage() {
             csvKey="recommendations.csv"
             description={
               <>
-                Pasangan pemasok–penerima hasil algoritma pencocokan greedy v1 (7 kolom:{" "}
+                Pasangan pemasok-penerima hasil algoritma pencocokan greedy v1 (7 kolom:{" "}
                 <code className="font-mono text-[11px]">
                   urutan, dari_kode, dari, ke_kode, ke, ton, jarak_km
                 </code>
@@ -970,7 +970,7 @@ export function DataPage() {
           </h2>
           <p className="text-xs text-muted-foreground">
             Rumus kebutuhan beras, klasifikasi swasembada FAO 1999, serta mekanisme algoritma
-            pencocokan pemasok–penerima.
+            pencocokan pemasok-penerima.
           </p>
         </div>
 
@@ -1003,7 +1003,7 @@ export function DataPage() {
                   </span>
                 </CardHeader>
                 <CardContent>
-                  <p className="max-w-[70ch] text-sm leading-relaxed whitespace-pre-line text-muted-foreground [overflow-wrap:anywhere]">
+                  <p className="text-sm leading-relaxed whitespace-pre-line text-muted-foreground [overflow-wrap:anywhere]">
                     {methodologyItem.body_md}
                   </p>
                 </CardContent>
@@ -1133,11 +1133,11 @@ export function DataPage() {
               ) : null}
             </CardHeader>
             <CardContent className="space-y-3">
-              <p className="max-w-[70ch] text-sm leading-relaxed whitespace-pre-line text-foreground [overflow-wrap:anywhere]">
+              <p className="text-sm leading-relaxed whitespace-pre-line text-foreground [overflow-wrap:anywhere]">
                 {limitationsItem?.body_md ??
                   "Neraca Beras = produksi beras dikurangi estimasi konsumsi, bukan stok beras aktual. Jarak diukur sebagai garis lurus antar-titik pusat provinsi. Rekomendasi bersifat potensial berbasis data tahunan dan bukan rencana logistik."}
               </p>
-              <p className="max-w-[70ch] text-xs leading-relaxed text-muted-foreground">
+              <p className="text-xs leading-relaxed text-muted-foreground">
                 Kebutuhan memakai estimasi konsumsi rumah tangga per kapita, sehingga kebutuhan
                 industri, hotel/restoran, stok Bulog, impor, dan susut pangan tidak tercakup dalam
                 angka ini.
