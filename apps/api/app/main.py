@@ -14,6 +14,7 @@ from app.routers.publik import (
     data_exports,
     distribution,
     forecast,
+    het,
     map_layers,
     meta,
     provinces,
@@ -23,6 +24,7 @@ from app.routers.publik import (
     summary,
     trends,
 )
+from app.services.cdn import TAG_DATA
 
 app = FastAPI(
     title="RiceGuard API",
@@ -44,11 +46,12 @@ app.add_exception_handler(AppError, app_error_handler)
 app.add_exception_handler(RequestValidationError, validation_error_handler)
 
 API = "/api/v1"
+_CDN_5_MENIT = {"/provinces", "/rankings", "/recommendations"}
 
 
 @app.middleware("http")
 async def cache_control_publik(request, call_next):
-    """Data publik jarang berubah: izinkan cache 5 menit.
+    """Header cache publik (browser 60 detik; CDN untuk jalur berat).
 
     Request yang membawa token admin (preview draft) tidak diberi header ini supaya
     draft tidak ikut tersimpan di cache bersama.
@@ -60,7 +63,17 @@ async def cache_control_publik(request, call_next):
         and "authorization" not in request.headers
         and response.status_code == 200
     ):
-        response.headers["Cache-Control"] = "public, max-age=300"
+        path = request.url.path[len(API):]
+        response.headers["Cache-Control"] = "public, max-age=60"
+        if path.startswith("/exports/"):
+            cdn = "public, s-maxage=3600, stale-while-revalidate=600"
+        elif path in _CDN_5_MENIT:
+            cdn = "public, s-maxage=300, stale-while-revalidate=600"
+        else:
+            cdn = None
+        if cdn:
+            response.headers["CDN-Cache-Control"] = cdn
+            response.headers["Vercel-Cache-Tag"] = TAG_DATA
     return response
 
 
@@ -68,6 +81,7 @@ app.include_router(meta.router, prefix=API)
 app.include_router(summary.router, prefix=API)
 app.include_router(content.router, prefix=API)
 app.include_router(provinces.router, prefix=API)
+app.include_router(het.router, prefix=API)
 app.include_router(map_layers.router, prefix=API)
 app.include_router(distribution.router, prefix=API)
 app.include_router(recommendations.router, prefix=API)

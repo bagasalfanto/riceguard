@@ -1,4 +1,4 @@
-import { useMemo } from "react"
+import { useEffect, useMemo, useRef } from "react"
 import {
   AlertCircle,
   ArrowDownRight,
@@ -15,7 +15,7 @@ import {
   Sprout,
   Users,
 } from "lucide-react"
-import { Link, useNavigate } from "react-router-dom"
+import { Link, useLocation, useNavigate } from "react-router-dom"
 import {
   Bar,
   BarChart,
@@ -49,8 +49,11 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip"
+import { CitizenOverviewCard } from "@/features/analysis/CitizenOverviewCard"
+import { HetPriceCheckerCard } from "@/features/analysis/HetPriceCheckerCard"
 import {
   useAnalysisRankings,
+  useHetProvinces,
   useMetricsDictionary,
   useProvinceDetail,
   type MetricGlossaryItem,
@@ -120,12 +123,27 @@ function MetricInfo({ item }: { item?: MetricGlossaryItem }) {
 
 export function AnalisisDetailView({ kode }: { kode: string }) {
   const navigate = useNavigate()
+  const location = useLocation()
   const { tahun } = useTahun()
   const tahunSuffix = tahun ? `?tahun=${tahun}` : ""
+  const hetInputRef = useRef<HTMLInputElement | null>(null)
 
   const detailQuery = useProvinceDetail(kode, tahun)
   const detail = detailQuery.data
+  const hetQuery = useHetProvinces()
   const metricsQuery = useMetricsDictionary()
+
+  useEffect(() => {
+    if (location.hash === "#cek-harga" && detail) {
+      const el = document.getElementById("cek-harga")
+      if (el) {
+        el.scrollIntoView({ behavior: "smooth", block: "center" })
+      }
+      window.setTimeout(() => {
+        hetInputRef.current?.focus({ preventScroll: true })
+      }, 250)
+    }
+  }, [location.hash, detail])
 
   const activeYear = detail?.tahun ?? tahun ?? 2025
   const geoQuery = useProvincesGeoJSON()
@@ -388,7 +406,7 @@ export function AnalisisDetailView({ kode }: { kode: string }) {
               </span>
             </span>
             <span className="text-muted-foreground">
-              Ambang FAO 1999: 90% (0,90) – 100% (1,00)
+              Ambang FAO 1999: 90% (0,90) - 100% (1,00)
             </span>
           </div>
 
@@ -419,6 +437,18 @@ export function AnalisisDetailView({ kode }: { kode: string }) {
           ) : null}
         </CardContent>
       </Card>
+
+      {/* Ringkasan Warga (B) & Cek Harga Wajar HET (A) */}
+      <section aria-label="Ringkasan warga dan cek harga wajar HET" className="grid gap-4 lg:grid-cols-2">
+        <CitizenOverviewCard detail={detail} tahunSuffix={tahunSuffix} />
+        <HetPriceCheckerCard
+          hetInfo={hetQuery.byCode.get(detail.kode_bps)}
+          inputRef={hetInputRef}
+          kodeBps={detail.kode_bps}
+          provinsiNama={detail.provinsi}
+          sumber={hetQuery.data?.sumber}
+        />
+      </section>
 
       {/* 4 Kartu KPI Provinsi */}
       <section aria-label="Indikator utama provinsi" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -634,7 +664,6 @@ export function AnalisisDetailView({ kode }: { kode: string }) {
             ) : geoQuery.data && mapProvincesQuery.data ? (
               <BaseMap
                 ariaLabel={`Peta mini ${detail.provinsi}`}
-                basemap="auto"
                 className="h-[290px] w-full lg:h-full lg:min-h-[300px]"
                 focusTarget={focusTarget}
               >
@@ -684,7 +713,7 @@ export function AnalisisDetailView({ kode }: { kode: string }) {
             <div className="p-5">
               <div className="rounded-xl bg-muted/45 p-4 text-sm text-muted-foreground [overflow-wrap:anywhere]">
                 {detail.catatan ??
-                  "Provinsi kategori seimbang (rasio 0,90–1,00) tidak ikut pencocokan distribusi."}
+                  "Provinsi kategori seimbang (rasio 0,90-1,00) tidak ikut pencocokan distribusi."}
               </div>
             </div>
           ) : detail.rekomendasi_terkait.length === 0 ? (

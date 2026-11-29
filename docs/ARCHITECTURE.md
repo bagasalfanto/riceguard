@@ -2,7 +2,7 @@
 scope: architecture
 canonical-for: ["stack & versi", "struktur folder", "alur request", "logika bisnis", "gotchas", "cascade delete"]
 sources: ["apps/api/pyproject.toml", "apps/web/package.json", "packages/riceguard_calc/", "apps/api/app/services/", "apps/api/Dockerfile"]
-last-verified: 2026-11-28
+last-verified: 2026-11-29
 ---
 
 # Arsitektur & Gotchas RiceGuard
@@ -29,13 +29,14 @@ last-verified: 2026-11-28
 
 | Path | Isi |
 |---|---|
-| `packages/riceguard_calc/src/riceguard_calc/` | Sumber tunggal rumus (`build.py`, `matching.py`, `ingest.py`) |
+| `packages/riceguard_calc/src/riceguard_calc/` | Sumber tunggal rumus (`build.py`, `matching.py`, `ingest.py`, `het.py`) |
+| `apps/api/app/services/cdn.py` | Purge cache CDN Vercel per tag `riceguard-data` (best-effort; gateway HTTP ketiga selain `storage.py` dan `forecast.py`; env `VERCEL_*` opsional) |
 | `apps/api/app/main.py` | Setup FastAPI, CORS, middleware `Cache-Control`, exception handler, registrasi router `/api/v1` |
 | `apps/api/app/core/` | `config.py`, `security.py`, `errors.py`, `cache.py`, `rounding.py` |
 | `apps/api/app/db/` | `session.py`, `models.py` |
 | `apps/api/app/schemas/` | Skema Pydantic per fitur + `admin.py` |
-| `apps/api/app/routers/{public,admin}/` | 12 modul router publik + 3 modul router admin (`versions`, `content`, `audit`) |
-| `apps/api/app/services/` | Logika bisnis (`versions`, `compute`, `ingest`, `summary`, `provinces`, `distribution`, `recommendations`, `explain`, `map_layers`, `trends`, `exports`, `pdf`, `storage`, `forecast`, `audit`, `content`, `validation`, `seed`) |
+| `apps/api/app/routers/{public,admin}/` | 13 modul router publik + 3 modul router admin (`versions`, `content`, `audit`) |
+| `apps/api/app/services/` | Logika bisnis (`versions`, `compute`, `ingest`, `summary`, `provinces`, `het`, `distribution`, `recommendations`, `explain`, `map_layers`, `trends`, `exports`, `pdf`, `storage`, `forecast`, `audit`, `content`, `validation`, `seed`) |
 | `apps/api/app/templates/reports/laporan.html` | Template Jinja2 A4 portrait siap-cetak browser (CSS `@media print`) |
 | `apps/web/src/features/` | Halaman & query hook per fitur (`landing`, `dashboard`, `map`, `analysis`, `distribution`, `recommendations`, `trends`, `data`, `reports`, `forecast`, `admin`) |
 | `apps/web/src/components/` | `ui/` (shadcn), `layout/`, `map/`, `charts/` |
@@ -47,7 +48,7 @@ last-verified: 2026-11-28
 
 ## 3. Alur Request & Data
 
-- **Baca publik:** Browser (`apps/web`) → `GET /api/v1/...` → `resolve_published` / `resolve_for_read` → cek `ResponseCache` in-memory → SQLAlchemy query Postgres → JSON (`Cache-Control: public, max-age=300` bila tanpa header `Authorization`).
+- **Baca publik:** Browser (`apps/web`) → `GET /api/v1/...` → `resolve_published` / `resolve_for_read` → cek `ResponseCache` in-memory → SQLAlchemy query Postgres → JSON (`Cache-Control: public, max-age=60` plus `CDN-Cache-Control`/`Vercel-Cache-Tag` untuk jalur berat, bila tanpa header `Authorization`).
 - **Simulasi on-the-fly:** `POST /api/v1/recommendations/simulate` → muat `ProvinceStat` versi target → jalankan `riceguard_calc.match_detail(..., MatchParams)` di memori → hitung selisih terhadap rekomendasi resmi (`banding_resmi`) → kembalikan JSON tanpa menulis DB atau cache.
 - **Upload & Edit Admin:** `POST /api/v1/admin/versions/validate` (dry-run tanpa tulis DB/Storage) → `POST /api/v1/admin/versions` (validasi dulu, lalu unggah file ke Supabase Storage `raw-uploads/<tahun>/<version_id>/`, lalu satu transaksi DB status `draft`) → `PATCH /provinces/{kode_bps}` memicu `recompute_draft_version` penuh untuk 38 provinsi dan seluruh rekomendasi.
 - **Prediksi AI (opsional):** Browser → `GET /api/v1/forecast` → jika `AI_ENDPOINT_URL` kosong, balas `503 AI_UNAVAILABLE`; jika terisi, backend kirim `POST` ke endpoint eksternal dengan header `Authorization: Bearer` (bila `AI_API_TOKEN` ada), catat kode yang hilang di `details.kode_tanpa_prediksi`.
@@ -64,7 +65,8 @@ last-verified: 2026-11-28
    - Untuk tiap penerima, kandidat pemasok diurutkan berdasar jarak `haversine_km(lat, lng)` (`RADIUS_BUMI_KM = 6371.0088`, dibulatkan 1 desimal). Alokasi `ton = min(sisa_defisit, sisa_surplus)`.
    - `MatchParams` mendukung simulasi: `ambang_swasembada` (0.80–1.00), `persen_surplus_dilepas` (10–100), `jarak_maks_km` (100–4000), `kecualikan_pemasok`, `kecualikan_penerima`, `perubahan_produksi` (-50..+50%), `perubahan_konsumsi_persen` (-20..+20%). Mode simulasi saat ini hanya `"greedy_v1"` (`"optimal"` membalas `400 INVALID_PARAMS`).
 3. **Pembulatan & Penjelasan:** `bulatkan_ton()` (`core/rounding.py`) membulatkan seluruh nilai `*_ton` ke 2 desimal; rasio tetap 4 desimal; jarak 1 desimal. Kalimat penjelasan (`services/explain.py`) dibuat deterministik dari template tanpa LLM.
-4. **Layer Peta (`services/map_layers.py`):** `status` (3 kategori tetap) serta `produksi`, `kebutuhan`, `kepadatan` (5 kelas kuantil `quantile_classes`; nilai kembar digabung).
+4. **Layer Peta (`services/map_layers.py`):** `status` (3 kategori tetap), `zona_het` (3 kategori zona Kepbadan No. 299/2025 dari `riceguard_calc.het`), serta `produksi`, `kebutuhan`, `kepadatan` (5 kelas kuantil `quantile_classes`; nilai kembar digabung).
+5. **Cek Harga Wajar HET (`riceguard_calc/het.py`):** menyimpan pemetaan statis 38 provinsi ke Zona I/II/III Kepbadan No. 299 Tahun 2025 (konsisten 1:1 dengan `dataset/het_provinsi_2025.csv` & `apps/web/public/data/het-2025.json`) serta `cek_harga_het()` dengan `Decimal` (`ROUND_HALF_UP`, `1` desimal persen) untuk menghasilkan `di_bawah_het`, `sesuai_het`, atau `di_atas_het`.
 
 ## 5. Gotchas (Jebakan Penting)
 
@@ -75,7 +77,7 @@ last-verified: 2026-11-28
 - **Matplotlib lazy-import:** `services/pdf.py` meng-import `matplotlib` di dalam fungsi render, bukan di level modul, agar proses API tidak membayar ~80 MB RAM selama laporan belum diminta (penting di host 512 MB).
 - **Layer `kepadatan` (`409 LAYER_UNAVAILABLE`):** Selama `provinces.luas_km2` bernilai `NULL` semua, `GET /api/v1/map/layers?layer=kepadatan` membalas HTTP 409 agar UI menampilkan state terkendali.
 - **GeoJSON pada `react-leaflet`:** Komponen `<GeoJSON>` tidak otomatis me-render ulang style saat prop data berubah; `ProvinceLayer.tsx` memakai `key` atau pembaruan style eksplisit tanpa mengunduh ulang GeoJSON.
-- **Cache publik vs Preview Draft:** Middleware `cache_control_publik` (`app/main.py`) tidak memasang `Cache-Control: public, max-age=300` bila request membawa header `Authorization` agar preview draft admin tidak tersimpan di cache bersama.
+- **Cache publik vs Preview Draft:** Middleware `cache_control_publik` (`app/main.py`) tidak memasang `Cache-Control`/`CDN-Cache-Control` bila request membawa header `Authorization` agar preview draft admin tidak tersimpan di cache bersama.
 
 ### Perilaku Cascade Delete
 

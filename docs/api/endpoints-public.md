@@ -2,7 +2,7 @@
 scope: api/endpoints-public
 canonical-for: ["spesifikasi endpoint publik REST API"]
 sources: ["apps/api/app/main.py", "apps/api/app/routers/publik/", "apps/api/app/schemas/"]
-last-verified: 2026-11-28
+last-verified: 2026-11-29
 ---
 
 # Endpoint Publik (`/api/v1/*`)
@@ -21,6 +21,8 @@ last-verified: 2026-11-28
 | `GET /api/v1/provinces` | `tahun?`, `version_id?`, `status?`, `pulau?`, `q?`, `sort?`, `order?`, `fields?`, `limit?`, `offset?` | `ProvincesResponse` | `public/provinces.py` |
 | `GET /api/v1/provinces/{kode_bps}` | `tahun?`, `version_id?` | `ProvinceDetailResponse` | `public/provinces.py` |
 | `GET /api/v1/rankings` | `by?`, `tahun?`, `version_id?`, `limit?` | `RankingsResponse` | `public/provinces.py` |
+| `GET /api/v1/het` | — | `HetListResponse` | `publik/het.py` |
+| `GET /api/v1/het/check` | `kode_bps`, `jenis`, `harga` | `HetCheckResponse` | `publik/het.py` |
 | `GET /api/v1/map/layers` | `layer?`, `tahun?`, `version_id?` | `MapLayerResponse` | `public/map_layers.py` |
 | `GET /api/v1/distribution/overview` | `tahun?`, `version_id?` | `DistributionOverviewResponse` | `public/distribution.py` |
 | `GET /api/v1/distribution/suppliers/{kode_bps}` | `tahun?`, `version_id?` | `DistributionSuppliersResponse` | `public/distribution.py` |
@@ -76,10 +78,16 @@ Agregat nasional dari `dataset_versions.summary` (atau dihitung ulang otomatis b
 - `GET /rankings`: `by` dalam `produksi | kebutuhan | surplus | defisit | balance` (default `produksi`), `limit` dipotong ke `1..38` (default `5`). Mengembalikan `{ "by", "tahun", "items": [{ "peringkat", "kode_bps", "provinsi", "nilai" }] }`.
 - `GET /rice-balance`: mengembalikan agregat nasional (sama dengan `/summary`) dan 38 baris provinsi terurut `rice_balance_ton` menurun (`{ "tahun", "version", "nasional", "items" }`).
 
+### `GET /api/v1/het` & `GET /api/v1/het/check`
+
+- **`GET /het`:** mengembalikan metadata Kepbadan No. 299 Tahun 2025 (`sumber`) dan daftar `38` provinsi (`HetProvinceItem`: `kode_bps`, `kode_kemendagri`, `provinsi`, `pulau`, `wilayah_no`, `wilayah_lampiran`, `zona_het`, `het_medium_rp_kg`, `het_premium_rp_kg`).
+- **`GET /het/check`:** membandingkan nominal `harga` (`1000..100000` Rp/kg) terhadap HET beras `jenis` (`medium | premium`) pada provinsi `kode_bps`. Mengembalikan `selisih_rp`, `selisih_persen` (1 desimal), dan `status_harga` (`di_bawah_het | sesuai_het | di_atas_het`). Kode provinsi tak dikenal → `404 NOT_FOUND`; jenis atau nominal di luar rentang → `400 INVALID_PARAMS`.
+
 ### `GET /api/v1/map/layers`
 
-- Parameter `layer` dalam `status | produksi | kebutuhan | kepadatan` (default `status`).
+- Parameter `layer` dalam `status | produksi | kebutuhan | zona_het | kepadatan` (default `status`).
 - `status`: mengembalikan `values[kode_bps] = "surplus" | "balanced" | "defisit"` dan 3 kelas tetap lengkap dengan `color_token` (`--status-surplus`, `--status-balanced`, `--status-defisit`) dan `pola` (`solid`, `garis`, `titik`).
+- `zona_het`: mengembalikan `values[kode_bps] = "I" | "II" | "III"` (`satuan: "zona"`) beserta 3 kelas tetap dengan `color_token` (`--zona-1`, `--zona-2`, `--zona-3`) dan `pola` (`solid`, `garis`, `titik`).
 - `produksi` & `kebutuhan`: mengembalikan hingga 5 kelas kuantil (`--seq-1`..`--seq-5`), `min`, `max`, `satuan: "ton"`.
 - `kepadatan`: jika seluruh `provinces.luas_km2` kosong, membalas `409 LAYER_UNAVAILABLE` (`details.alasan = "luas_km2 belum tersedia"`); jika terisi sebagian, kode tanpa luas bernilai `null` dan dicatat di `details.kode_tanpa_luas`.
 

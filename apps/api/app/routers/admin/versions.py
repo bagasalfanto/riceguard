@@ -44,6 +44,7 @@ from app.schemas.admin import (
 )
 from app.schemas.recommendations import RecommendationItem
 from app.services.audit import catat_audit
+from app.services.cdn import purge_data_cache
 from app.services.compute import (
     latest_published_frame,
     recompute_draft_version,
@@ -629,6 +630,7 @@ def _swap_published_version(
     db.commit()
     db.refresh(target)
     cache.clear_all()
+    purge_data_cache()
     return target
 
 

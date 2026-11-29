@@ -96,11 +96,11 @@ function PublicNotFound() {
         Halaman Tidak Ditemukan
       </h1>
       <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-        Periksa kembali alamat halaman, atau kembali ke dasbor utama.
+        Periksa kembali alamat halaman, atau kembali ke dashboard utama.
       </p>
       <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
         <Button asChild>
-          <Link to="/dashboard">Kembali ke Dasbor</Link>
+          <Link to="/dashboard">Kembali ke Dashboard</Link>
         </Button>
         <Button asChild variant="outline">
           <Link to="/">Ke Beranda</Link>

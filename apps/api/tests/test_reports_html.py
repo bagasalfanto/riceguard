@@ -284,7 +284,7 @@ def test_reports_route_html_semua_jenis(client):
         assert r.status_code == 200
         assert r.headers["content-type"].startswith("text/html")
         # Laporan publik ikut kebijakan cache publik standar (middleware Cache-Control).
-        assert "max-age=300" in r.headers["cache-control"]
+        assert "max-age=60" in r.headers["cache-control"]
         assert 'class="footer-cetak"' in r.text
         assert f"<title>riceguard-laporan-{jenis}-2025-v1</title>" in r.text
 

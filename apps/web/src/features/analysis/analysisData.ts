@@ -7,6 +7,10 @@ import { useQuery } from "@tanstack/react-query"
 
 import { ApiError, apiGet } from "@/lib/api"
 import type {
+  HetCheckResponse,
+  HetListResponse,
+  HetProvinceItem,
+  HetSumberInfo,
   ProvinceDetailResponse,
   ProvincesResponse,
   RankingsResponse,
@@ -52,16 +56,7 @@ export function useAnalysisProvinces(params: AnalysisFilterParams) {
 }
 
 export function usePulauOptions(tahun?: number) {
-  const query = useQuery({
-    queryKey: ["analysis-pulau-options", tahun],
-    queryFn: () =>
-      apiGet<ProvincesResponse>("/provinces", {
-        tahun,
-        sort: "provinsi",
-        order: "asc",
-        limit: 100,
-      }),
-  })
+  const query = useAllProvinceOptions(tahun)
 
   const pulauList = useMemo(() => {
     const set = new Set<string>()
@@ -72,6 +67,74 @@ export function usePulauOptions(tahun?: number) {
   }, [query.data])
 
   return pulauList
+}
+
+export function useAllProvinceOptions(tahun?: number) {
+  return useQuery({
+    queryKey: ["analysis-all-provinces", tahun],
+    queryFn: () =>
+      apiGet<ProvincesResponse>("/provinces", {
+        tahun,
+        sort: "provinsi",
+        order: "asc",
+        limit: 100,
+      }),
+    staleTime: 5 * 60 * 1000,
+  })
+}
+
+interface StaticHetJson {
+  sumber: HetSumberInfo
+  satuan: string
+  provinsi: HetProvinceItem[]
+}
+
+export function useHetProvinces() {
+  const query = useQuery({
+    queryKey: ["het-provinces", 2025],
+    queryFn: async (): Promise<HetListResponse> => {
+      try {
+        return await apiGet<HetListResponse>("/het")
+      } catch {
+        const res = await fetch("/data/het-2025.json", {
+          headers: { Accept: "application/json" },
+        })
+        if (!res.ok) {
+          throw new Error(`Gagal memuat referensi HET (${res.status})`)
+        }
+        const raw = (await res.json()) as StaticHetJson
+        return {
+          sumber: raw.sumber,
+          satuan: raw.satuan,
+          items: raw.provinsi,
+          total: raw.provinsi.length,
+        }
+      }
+    },
+    staleTime: Number.POSITIVE_INFINITY,
+  })
+
+  const byCode = useMemo(() => {
+    const map = new Map<string, HetProvinceItem>()
+    for (const item of query.data?.items ?? []) {
+      map.set(item.kode_bps, item)
+    }
+    return map
+  }, [query.data])
+
+  return { ...query, byCode }
+}
+
+export function checkHargaHet(params: {
+  kodeBps: string
+  jenis: "medium" | "premium"
+  harga: number
+}): Promise<HetCheckResponse> {
+  return apiGet<HetCheckResponse>("/het/check", {
+    kode_bps: params.kodeBps,
+    jenis: params.jenis,
+    harga: params.harga,
+  })
 }
 
 export function useAnalysisRankings(by: AnalysisRankingBy, tahun?: number, limit = 100) {

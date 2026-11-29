@@ -32,10 +32,22 @@ def test_layer_status_tiga_kelas_token_css(client):
 
 
 def test_semua_token_warna_bukan_hex(client):
-    for layer in ("status", "produksi", "kebutuhan"):
+    for layer in ("status", "produksi", "kebutuhan", "zona_het"):
         for c in client.get("/api/v1/map/layers", params={"layer": layer}).json()["classes"]:
             assert c["color_token"].startswith("--")
             assert not c["color_token"].startswith("#")
+
+
+def test_layer_zona_het_38_kunci(client):
+    body = client.get("/api/v1/map/layers", params={"layer": "zona_het"}).json()
+    assert body["layer"] == "zona_het"
+    assert body["satuan"] == "zona"
+    assert len(body["values"]) == 38
+    assert body["values"]["73"] == "I"
+    assert body["values"]["53"] == "II"
+    assert body["values"]["94"] == "III"
+    assert [c["key"] for c in body["classes"]] == ["I", "II", "III"]
+    assert [c["color_token"] for c in body["classes"]] == ["--zona-1", "--zona-2", "--zona-3"]
 
 
 def test_layer_tidak_dikenal_400(client):

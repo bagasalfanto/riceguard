@@ -9,11 +9,13 @@ import {
   AlertCircle,
   ArrowDown,
   ArrowDownRight,
+  ArrowRight,
   ArrowUp,
   ArrowUpDown,
   ArrowUpRight,
   Minus,
   RotateCcw,
+  Scale,
   Search,
   X,
 } from "lucide-react"
@@ -34,9 +36,14 @@ import {
   TableRow,
 } from "@/components/ui/table"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { CitizenOverviewCard } from "@/features/analysis/CitizenOverviewCard"
+import { HetPriceCheckerCard } from "@/features/analysis/HetPriceCheckerCard"
 import {
+  useAllProvinceOptions,
   useAnalysisProvinces,
   useAnalysisRankings,
+  useHetProvinces,
+  useProvinceDetail,
   usePulauOptions,
   type AnalysisRankingBy,
   type AnalysisSortField,
@@ -145,6 +152,7 @@ export function AnalisisListView() {
   const qParam = searchParams.get("q") ?? ""
   const activeTab = searchParams.get("tab") === "ranking" ? "ranking" : "tabel"
   const rankingBy = parseRankingBy(searchParams.get("by"))
+  const wargaKode = searchParams.get("warga") ?? ""
 
   const [searchInput, setSearchInput] = useState(qParam)
 
@@ -180,6 +188,9 @@ export function AnalisisListView() {
   }, [searchInput, qParam, updateParams])
 
   const pulauList = usePulauOptions(tahun)
+  const allProvincesQuery = useAllProvinceOptions(tahun)
+  const hetQuery = useHetProvinces()
+  const wargaDetailQuery = useProvinceDetail(wargaKode, tahun)
   const provincesQuery = useAnalysisProvinces({
     tahun,
     status: statusFilter,
@@ -217,11 +228,11 @@ export function AnalisisListView() {
     () => [
       columnHelper.display({
         id: "no",
-        header: "Peringkat",
+        header: () => <div className="text-center">Peringkat</div>,
         cell: (info) => (
-          <span className="text-xs font-medium text-muted-foreground tabular-nums">
+          <div className="text-center text-xs font-medium text-muted-foreground tabular-nums">
             {tabelOffset + info.row.index + 1}
-          </span>
+          </div>
         ),
       }),
       columnHelper.accessor("provinsi", {
@@ -252,17 +263,6 @@ export function AnalisisListView() {
             </Link>
           )
         },
-      }),
-      columnHelper.accessor("pulau", {
-        header: "Pulau",
-        cell: (info) => (
-          <span
-            className="block max-w-[120px] truncate text-xs text-muted-foreground"
-            title={info.getValue()}
-          >
-            {info.getValue()}
-          </span>
-        ),
       }),
       columnHelper.accessor("penduduk_jiwa", {
         header: () => (
@@ -450,6 +450,112 @@ export function AnalisisListView() {
         ) : null}
       </header>
 
+      {/* Mode Warga: Pemilih Cepat Provinsi -> Kartu B + Kotak Cek Harga Wajar A */}
+      <section aria-label="Mode warga dan cek harga wajar HET">
+        <Card className="gap-4 py-5 shadow-none">
+          <CardHeader className="gap-3">
+            <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+              <div className="min-w-0 space-y-1">
+                <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary">
+                  <Scale aria-hidden="true" className="size-3.5 shrink-0" />
+                  <span>Panduan Warga &amp; Cek Harga Wajar</span>
+                </div>
+                <CardTitle className="font-display text-lg font-bold">
+                  Cek Kondisi Beras &amp; Harga HET Provinsimu
+                </CardTitle>
+                <CardDescription>
+                  Pilih provinsi untuk melihat ringkasan pasokan dalam bahasa sederhana dan
+                  membandingkan harga beras dengan HET zonanya (Kepbadan No. 299 Tahun 2025).
+                </CardDescription>
+              </div>
+
+              <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+                <label className="min-w-0 flex-1 sm:w-72">
+                  <span className="sr-only">Pilih provinsi untuk panduan warga</span>
+                  <select
+                    aria-label="Pilih provinsi untuk panduan warga"
+                    className="h-9 w-full rounded-lg border bg-background px-3 text-xs font-medium text-foreground focus-visible:outline-2 focus-visible:outline-ring"
+                    onChange={(e) => updateParams({ warga: e.target.value || null })}
+                    value={wargaKode}
+                  >
+                    <option value="">Pilih provinsimu (38 provinsi)...</option>
+                    {(allProvincesQuery.data?.items ?? []).map((p) => (
+                      <option key={p.kode_bps} value={p.kode_bps}>
+                        {p.provinsi} ({p.pulau})
+                      </option>
+                    ))}
+                  </select>
+                </label>
+
+                {wargaKode ? (
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Button asChild size="sm" variant="outline">
+                      <Link to={`/analisis/${wargaKode}${tahunSuffix}`}>
+                        Analisis Lengkap
+                        <ArrowRight aria-hidden="true" className="size-3.5" />
+                      </Link>
+                    </Button>
+                    <Button
+                      onClick={() => updateParams({ warga: null })}
+                      size="sm"
+                      type="button"
+                      variant="ghost"
+                    >
+                      Tutup
+                    </Button>
+                  </div>
+                ) : null}
+              </div>
+            </div>
+          </CardHeader>
+
+          {wargaKode ? (
+            <CardContent className="border-t pt-4">
+              {wargaDetailQuery.isLoading ? (
+                <div className="grid gap-4 lg:grid-cols-2">
+                  <Skeleton className="h-64 w-full rounded-xl" />
+                  <Skeleton className="h-64 w-full rounded-xl" />
+                </div>
+              ) : wargaDetailQuery.error ? (
+                <Alert variant="destructive">
+                  <AlertCircle aria-hidden="true" />
+                  <AlertTitle>Gagal memuat ringkasan warga</AlertTitle>
+                  <AlertDescription className="flex flex-wrap items-center justify-between gap-2">
+                    <span>
+                      {wargaDetailQuery.error instanceof Error
+                        ? wargaDetailQuery.error.message
+                        : "Terjadi kesalahan saat mengambil data provinsi."}
+                    </span>
+                    <Button
+                      onClick={() => void wargaDetailQuery.refetch()}
+                      size="sm"
+                      type="button"
+                      variant="outline"
+                    >
+                      Coba lagi
+                    </Button>
+                  </AlertDescription>
+                </Alert>
+              ) : wargaDetailQuery.data ? (
+                <div className="grid gap-4 lg:grid-cols-2">
+                  <CitizenOverviewCard
+                    detail={wargaDetailQuery.data}
+                    showDetailLink
+                    tahunSuffix={tahunSuffix}
+                  />
+                  <HetPriceCheckerCard
+                    hetInfo={hetQuery.byCode.get(wargaDetailQuery.data.kode_bps)}
+                    kodeBps={wargaDetailQuery.data.kode_bps}
+                    provinsiNama={wargaDetailQuery.data.provinsi}
+                    sumber={hetQuery.data?.sumber}
+                  />
+                </div>
+              ) : null}
+            </CardContent>
+          ) : null}
+        </Card>
+      </section>
+
       <Tabs
         className="gap-4"
         onValueChange={(val) => updateParams({ tab: val === "tabel" ? null : val })}
@@ -458,13 +564,13 @@ export function AnalisisListView() {
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <TabsList className="h-auto flex-wrap rounded-full bg-secondary p-1">
             <TabsTrigger
-              className="rounded-full px-4 text-xs font-medium data-[state=active]:bg-accent-lime data-[state=active]:font-semibold data-[state=active]:text-accent-lime-foreground data-[state=active]:shadow-none"
+              className="rounded-full px-4 text-xs font-medium data-[state=active]:bg-primary dark:data-[state=active]:border-transparent dark:data-[state=active]:bg-primary dark:data-[state=active]:text-primary-foreground data-[state=active]:font-semibold data-[state=active]:text-primary-foreground data-[state=active]:shadow-none"
               value="tabel"
             >
               Tabel {labelJumlah}
             </TabsTrigger>
             <TabsTrigger
-              className="rounded-full px-4 text-xs font-medium data-[state=active]:bg-accent-lime data-[state=active]:font-semibold data-[state=active]:text-accent-lime-foreground data-[state=active]:shadow-none"
+              className="rounded-full px-4 text-xs font-medium data-[state=active]:bg-primary dark:data-[state=active]:border-transparent dark:data-[state=active]:bg-primary dark:data-[state=active]:text-primary-foreground data-[state=active]:font-semibold data-[state=active]:text-primary-foreground data-[state=active]:shadow-none"
               value="ranking"
             >
               Peringkat Wilayah
@@ -509,7 +615,7 @@ export function AnalisisListView() {
               <span className="text-muted-foreground">Status:</span>
               <select
                 aria-label="Filter status"
-                className="h-9 min-w-0 max-w-full rounded-lg border bg-background px-3 text-xs font-medium text-foreground focus-visible:outline-2 focus-visible:outline-ring"
+                className="h-9 w-full rounded-lg border bg-background px-3 text-xs font-medium text-foreground focus-visible:outline-2 focus-visible:outline-ring sm:w-44"
                 onChange={(e) => updateParams({ status: e.target.value || null })}
                 value={statusFilter}
               >
@@ -526,7 +632,7 @@ export function AnalisisListView() {
               <span className="text-muted-foreground">Pulau:</span>
               <select
                 aria-label="Filter pulau"
-                className="h-9 min-w-0 max-w-full rounded-lg border bg-background px-3 text-xs font-medium text-foreground focus-visible:outline-2 focus-visible:outline-ring"
+                className="h-9 w-full rounded-lg border bg-background px-3 text-xs font-medium text-foreground focus-visible:outline-2 focus-visible:outline-ring sm:w-44"
                 onChange={(e) => updateParams({ pulau: e.target.value || null })}
                 value={pulauFilter}
               >

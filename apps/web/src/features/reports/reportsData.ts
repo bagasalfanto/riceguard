@@ -53,7 +53,7 @@ export const KONFIGURASI_LAPORAN: KonfigurasiLaporan[] = [
     butuhProvinsi: false,
     seksi: [
       "KPI Nasional (produksi, kebutuhan, neraca beras, rasio swasembada)",
-      "Peta Surplus–Defisit 38 Provinsi",
+      "Peta Surplus-Defisit 38 Provinsi",
       "5 Provinsi Surplus & Defisit Tertinggi",
       "Ringkasan per Pulau & Batasan Klaim",
     ],
@@ -74,7 +74,7 @@ export const KONFIGURASI_LAPORAN: KonfigurasiLaporan[] = [
   },
   {
     jenis: "surplus-defisit",
-    judul: "Laporan Surplus–Defisit",
+    judul: "Laporan Surplus-Defisit",
     deskripsi:
       "Daftar lengkap 38 provinsi dikelompokkan per status (Surplus, Seimbang, Defisit) beserta peta sebaran status.",
     formatTersedia: ["pdf", "csv", "excel"],
@@ -82,7 +82,7 @@ export const KONFIGURASI_LAPORAN: KonfigurasiLaporan[] = [
     seksi: [
       "Ringkasan Jumlah Provinsi per Status",
       "Daftar 38 Provinsi per Status (Surplus / Seimbang / Defisit)",
-      "Peta Sebaran Status Surplus–Defisit",
+      "Peta Sebaran Status Surplus-Defisit",
     ],
   },
   {

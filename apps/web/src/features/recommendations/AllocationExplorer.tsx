@@ -3,6 +3,7 @@ import { AlertCircle, ChevronRight, Layers, Sparkles } from "lucide-react"
 
 import {
   BaseMap,
+  BASEMAP_DEFAULT,
   FlowDetailSheet,
   FlowLines,
   MapLegend,
@@ -35,15 +36,6 @@ import type {
 } from "@/features/recommendations/recommendationsData"
 import { formatAngka, formatKm, formatPersen, formatTon } from "@/lib/format"
 import { cn } from "@/lib/utils"
-
-const BASEMAP_OPTIONS: Array<{ id: BasemapId; label: string }> = [
-  { id: "esri-light", label: "Esri Terang" },
-  { id: "auto", label: "Otomatis" },
-  { id: "satellite", label: "Satelit" },
-  { id: "esri-dark", label: "Esri Gelap" },
-  { id: "osm", label: "OpenStreetMap" },
-  { id: "minimal", label: "Minimal" },
-]
 
 const MAX_MAP_FLOWS = 300
 
@@ -150,7 +142,7 @@ export function AllocationExplorer({
   const [selectedUrutan, setSelectedUrutan] = useState<number | null>(null)
   const [selectedProvinceCode, setSelectedProvinceCode] = useState<string | null>(null)
   const [focusTarget, setFocusTarget] = useState<MapFocusTarget | null>(null)
-  const [basemap, setBasemap] = useState<BasemapId>("esri-light")
+  const [basemap, setBasemap] = useState<BasemapId>(BASEMAP_DEFAULT)
 
   const statusLayerData = useMemo(
     () => buildLayerFromProvinces(provinces, "status", tahun),
@@ -183,7 +175,7 @@ export function AllocationExplorer({
     return `${tahun}-${items.length}-${first?.urutan ?? ""}-${first?.dari_kode ?? ""}-${first?.ke_kode ?? ""}-${last?.urutan ?? ""}-${summary.total_dialokasikan_ton}-${summary.total_ton_km}-${matchingCodes?.size ?? ""}`
   }, [items, tahun, summary.total_dialokasikan_ton, summary.total_ton_km, matchingCodes])
 
-  const tablePager = usePaginasi(items, paginationResetKey)
+  const tablePager = usePaginasi(items, paginationResetKey, 10)
 
   const selectedIndex = useMemo(() => {
     if (selectedUrutan === null) return null
@@ -290,21 +282,6 @@ export function AllocationExplorer({
               <CardDescription>{mapDescription}</CardDescription>
             </div>
             <div className="flex flex-wrap items-center gap-2">
-              <label className="flex items-center gap-2 text-xs">
-                <span className="text-muted-foreground">Peta dasar:</span>
-                <select
-                  aria-label="Pilih peta dasar"
-                  className="h-8 rounded-md border bg-background px-2 text-xs text-foreground focus-visible:outline-2 focus-visible:outline-ring"
-                  onChange={(e) => setBasemap(e.target.value as BasemapId)}
-                  value={basemap}
-                >
-                  {BASEMAP_OPTIONS.map((opt) => (
-                    <option key={opt.id} value={opt.id}>
-                      {opt.label}
-                    </option>
-                  ))}
-                </select>
-              </label>
               <Badge className="shrink-0 text-xs tabular-nums" variant="secondary">
                 {formatAngka(items.length)} alur alokasi
               </Badge>
@@ -337,6 +314,7 @@ export function AllocationExplorer({
                 basemap={basemap}
                 className="h-[380px] w-full lg:h-[460px]"
                 focusTarget={focusTarget}
+                onBasemapChange={setBasemap}
                 onResetView={() => {
                   setFocusTarget(null)
                   setSelectedProvinceCode(null)

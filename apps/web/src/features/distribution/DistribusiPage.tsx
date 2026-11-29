@@ -292,52 +292,42 @@ export function DistribusiPage() {
           </div>
         ) : null}
 
-        <SupplyDemandMap
-          deficitCodes={deficitCodes}
-          error={mapError}
-          flows={recommendations}
-          geoData={geoQuery.data}
-          isLoading={mapLoading}
-          onInspectSuppliers={handleInspectSuppliers}
-          onRetry={() => {
-            void geoQuery.refetch()
-            void mapProvincesQuery.refetch()
-            if (recommendationsQuery.error) {
-              void recommendationsQuery.refetch()
-            }
-          }}
-          onSelectDeficitProvince={handleSelectDeficit}
-          provinces={mapProvincesQuery.data ?? []}
-          provincesByCode={mapProvincesQuery.byCode}
-          rightHudOverlay={
-            <aside
-              aria-label="Ringkasan konektivitas pulau"
-              className="pointer-events-auto absolute top-14 right-3 bottom-24 z-[460] hidden w-[min(280px,calc(100vw-2rem))] overflow-y-auto rounded-2xl lg:block xl:w-[348px]"
-            >
+        <div className="mx-auto grid w-full max-w-7xl gap-4 px-4 py-6 sm:px-6 lg:grid-cols-3 lg:items-start">
+          <div className="min-w-0 overflow-hidden rounded-xl border bg-card lg:col-span-2">
+            <SupplyDemandMap
+              deficitCodes={deficitCodes}
+              error={mapError}
+              flows={recommendations}
+              geoData={geoQuery.data}
+              isLoading={mapLoading}
+              onInspectSuppliers={handleInspectSuppliers}
+              onRetry={() => {
+                void geoQuery.refetch()
+                void mapProvincesQuery.refetch()
+                if (recommendationsQuery.error) {
+                  void recommendationsQuery.refetch()
+                }
+              }}
+              onSelectDeficitProvince={handleSelectDeficit}
+              provinces={mapProvincesQuery.data ?? []}
+              provincesByCode={mapProvincesQuery.byCode}
+              selectedDeficitCode={selectedDeficitCode || null}
+              tahun={activeYear}
+              tahunParam={tahun}
+            />
+          </div>
+
+          <aside aria-label="Ringkasan konektivitas pulau" className="min-w-0 lg:col-span-1">
+            <div className="lg:max-h-[560px] lg:overflow-y-auto">
               <ConnectivityPanel
                 error={recommendationsQuery.error}
-                floating
                 isLoading={recommendationsQuery.isLoading}
                 items={recommendations}
                 onRetry={() => void recommendationsQuery.refetch()}
                 summary={recSummary}
               />
-            </aside>
-          }
-          selectedDeficitCode={selectedDeficitCode || null}
-          tahun={activeYear}
-          tahunParam={tahun}
-        />
-
-        {/* Konektivitas Pulau untuk Tablet & Mobile (< lg) */}
-        <div className="mx-auto w-full max-w-7xl px-4 pt-5 sm:px-6 lg:hidden">
-          <ConnectivityPanel
-            error={recommendationsQuery.error}
-            isLoading={recommendationsQuery.isLoading}
-            items={recommendations}
-            onRetry={() => void recommendationsQuery.refetch()}
-            summary={recSummary}
-          />
+            </div>
+          </aside>
         </div>
       </section>
 
@@ -355,19 +345,19 @@ export function DistribusiPage() {
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <TabsList className="h-auto w-fit max-w-full flex-wrap rounded-full bg-secondary p-1">
               <TabsTrigger
-                className="rounded-full px-4 text-xs font-medium data-[state=active]:bg-accent-lime data-[state=active]:font-semibold data-[state=active]:text-accent-lime-foreground data-[state=active]:shadow-none"
+                className="rounded-full px-4 text-xs font-medium data-[state=active]:bg-primary dark:data-[state=active]:border-transparent dark:data-[state=active]:bg-primary dark:data-[state=active]:text-primary-foreground data-[state=active]:font-semibold data-[state=active]:text-primary-foreground data-[state=active]:shadow-none"
                 value="surplus"
               >
                 Provinsi Surplus ({surplus.length})
               </TabsTrigger>
               <TabsTrigger
-                className="rounded-full px-4 text-xs font-medium data-[state=active]:bg-accent-lime data-[state=active]:font-semibold data-[state=active]:text-accent-lime-foreground data-[state=active]:shadow-none"
+                className="rounded-full px-4 text-xs font-medium data-[state=active]:bg-primary dark:data-[state=active]:border-transparent dark:data-[state=active]:bg-primary dark:data-[state=active]:text-primary-foreground data-[state=active]:font-semibold data-[state=active]:text-primary-foreground data-[state=active]:shadow-none"
                 value="defisit"
               >
                 Provinsi Defisit ({defisit.length})
               </TabsTrigger>
               <TabsTrigger
-                className="rounded-full px-4 text-xs font-medium data-[state=active]:bg-accent-lime data-[state=active]:font-semibold data-[state=active]:text-accent-lime-foreground data-[state=active]:shadow-none"
+                className="rounded-full px-4 text-xs font-medium data-[state=active]:bg-primary dark:data-[state=active]:border-transparent dark:data-[state=active]:bg-primary dark:data-[state=active]:text-primary-foreground data-[state=active]:font-semibold data-[state=active]:text-primary-foreground data-[state=active]:shadow-none"
                 value="matriks"
               >
                 Matriks Jarak Garis Lurus

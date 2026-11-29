@@ -6,6 +6,8 @@ import { useSearchParams } from "react-router-dom"
 import { LimitationBanner } from "@/components/layout/LimitationBanner"
 import {
   BaseMap,
+  BasemapSelect,
+  BASEMAP_DEFAULT,
   MapLegend,
   ProvinceLayer,
   ProvinceSearch,
@@ -29,6 +31,7 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip"
+import { useHetProvinces } from "@/features/analysis/analysisData"
 import {
   useMapLayer,
   useMapProvinces,
@@ -42,17 +45,18 @@ import { ProvinceDetailPanel } from "@/features/map/ProvinceDetailPanel"
 import { useTahun } from "@/hooks/useTahun"
 import { apiGet } from "@/lib/api"
 import { SEMUA_STATUS, tampilanStatus, type StatusProvinsi } from "@/lib/status"
-import type { MetaYears } from "@/lib/tipe-api"
+import type { HetProvinceItem, MetaYears } from "@/lib/tipe-api"
 import { cn } from "@/lib/utils"
 
 const LAYER_OPTIONS: Array<{ id: Exclude<MapLayerId, "kepadatan">; label: string }> = [
   { id: "status", label: "Status Neraca" },
   { id: "produksi", label: "Produksi Beras" },
   { id: "kebutuhan", label: "Kebutuhan Beras" },
+  { id: "zona_het", label: "Zona HET" },
 ]
 
 function parseLayerParam(raw: string | null): MapLayerId {
-  if (raw === "produksi" || raw === "kebutuhan") return raw
+  if (raw === "produksi" || raw === "kebutuhan" || raw === "zona_het") return raw
   return "status"
 }
 
@@ -243,6 +247,7 @@ interface CompareMapPanelProps {
   geoData: ProvinceGeoJSON | undefined
   geoLoading: boolean
   geoError: unknown
+  hetByCode?: Map<string, HetProvinceItem>
   focusTarget: MapFocusTarget | null
   syncView: MapViewState | null
   onViewChange: (view: MapViewState) => void
@@ -266,6 +271,7 @@ function CompareMapPanel({
   geoData,
   geoLoading,
   geoError,
+  hetByCode,
   focusTarget,
   syncView,
   onViewChange,
@@ -275,7 +281,7 @@ function CompareMapPanel({
   onRetryGeo,
 }: CompareMapPanelProps) {
   const provincesQuery = useMapProvinces(year)
-  const layerQuery = useMapLayer(activeLayer, year, provincesQuery.data)
+  const layerQuery = useMapLayer(activeLayer, year, provincesQuery.data, hetByCode)
 
   const provinces = provincesQuery.data ?? []
   const { byCode } = provincesQuery
@@ -361,10 +367,12 @@ function CompareMapPanel({
             onResetView={onResetView}
             onViewChange={onViewChange}
             overlay={<MapLegend layerData={layerQuery.data} />}
+            showBasemapSelector={false}
             syncView={syncView}
           >
             <ProvinceLayer
               geoData={geoData}
+              hetByCode={hetByCode}
               layerData={layerQuery.data}
               matchingCodes={matchingCodes}
               onSelectProvince={(kode) => onSelectProvince(kode, year, provinces)}
@@ -411,7 +419,7 @@ export function PetaPage() {
   const tahunA = parseCompareYear(searchParams.get("tahun_a"), availableYears, defaultTahunA)
   const tahunB = parseCompareYear(searchParams.get("tahun_b"), availableYears, defaultTahunB)
 
-  const [basemap, setBasemap] = useState<BasemapId>("esri-light")
+  const [basemap, setBasemap] = useState<BasemapId>(BASEMAP_DEFAULT)
   const [showCentroidLabels, setShowCentroidLabels] = useState(false)
   const [focusTarget, setFocusTarget] = useState<MapFocusTarget | null>(null)
   const [viewSync, setViewSync] = useState<{
@@ -421,8 +429,9 @@ export function PetaPage() {
   const [compareDetailYear, setCompareDetailYear] = useState<number | null>(null)
 
   const geoQuery = useProvincesGeoJSON()
+  const hetQuery = useHetProvinces()
   const provincesQuery = useMapProvinces(activeYear)
-  const layerQuery = useMapLayer(activeLayer, activeYear, provincesQuery.data)
+  const layerQuery = useMapLayer(activeLayer, activeYear, provincesQuery.data, hetQuery.byCode)
 
   const detailProvincesQuery = useMapProvinces(
     compareMode ? (compareDetailYear ?? tahunB) : activeYear,
@@ -504,6 +513,7 @@ export function PetaPage() {
 
   const detailSource = compareMode ? detailProvincesQuery : provincesQuery
   const selectedProvince = selectedCode ? detailSource.byCode.get(selectedCode) ?? null : null
+  const selectedHetInfo = selectedProvince ? hetQuery.byCode.get(selectedProvince.kode_bps) : undefined
   const detailSummaryCounts = useMemo(
     () => (compareMode ? countByStatus(detailSource.data ?? []) : summaryCounts),
     [compareMode, detailSource.data, summaryCounts],
@@ -623,6 +633,7 @@ export function PetaPage() {
               geoData={geoQuery.data}
               geoError={geoQuery.error}
               geoLoading={geoQuery.isLoading}
+              hetByCode={hetQuery.byCode}
               label="Tahun A"
               onChangeYear={(nextA) => updateParam({ tahun_a: String(nextA) })}
               onResetView={() => setFocusTarget(null)}
@@ -646,6 +657,7 @@ export function PetaPage() {
               geoData={geoQuery.data}
               geoError={geoQuery.error}
               geoLoading={geoQuery.isLoading}
+              hetByCode={hetQuery.byCode}
               label="Tahun B"
               onChangeYear={(nextB) => updateParam({ tahun_b: String(nextB) })}
               onResetView={() => setFocusTarget(null)}
@@ -665,6 +677,7 @@ export function PetaPage() {
           {selectedProvince ? (
             <div className="hidden lg:block">
               <ProvinceDetailPanel
+                hetInfo={selectedHetInfo}
                 onClose={() => handleSelectProvince(null)}
                 province={selectedProvince}
                 summaryCounts={detailSummaryCounts}
@@ -712,26 +725,12 @@ export function PetaPage() {
               className="h-full w-full"
               focusTarget={focusTarget}
               hideDefaultBorder
+              showBasemapSelector={false}
               onResetView={() => setFocusTarget(null)}
               overlay={
                 <>
                   {/* Zona 1: Top-Left HUD — Judul, Pencarian, Filter Status/Pulau & Mode Banding */}
                   <div className="pointer-events-auto absolute top-3 left-3 z-[460] w-[calc(100%-4.25rem)] max-w-[356px] space-y-2 rounded-2xl border border-(--hud-border) bg-(--hud-bg) p-3 shadow-(--hud-shadow) backdrop-blur-md lg:w-[min(356px,calc(58%-1.5rem))]">
-                    <div className="flex min-w-0 items-center justify-between gap-2">
-                      <h1
-                        className="min-w-0 truncate font-display text-sm font-bold tracking-tight text-foreground"
-                        title="Peta Interaktif Keseimbangan Beras"
-                      >
-                        Peta Interaktif Keseimbangan Beras
-                      </h1>
-                      <Badge
-                        className="shrink-0 rounded-full px-2 py-0.5 text-[11px] tabular-nums"
-                        variant="secondary"
-                      >
-                        {matchingCodes.size}/{provinces.length}
-                      </Badge>
-                    </div>
-
                     <ProvinceSearch
                       className="w-full"
                       onSelect={handleSearchSelect}
@@ -798,47 +797,56 @@ export function PetaPage() {
                     ) : null}
                   </div>
 
-                  {/* Zona 2: Top-Right HUD (Desktop xl+) — Basemap & Label Nilai di kiri tombol Seluruh Indonesia */}
-                  <div className="pointer-events-auto absolute top-3 right-44 z-[460] hidden rounded-2xl border border-(--hud-border) bg-(--hud-bg) p-1.5 shadow-(--hud-shadow) backdrop-blur-md xl:flex">
-                    <BasemapAndLabelControls
-                      basemap={basemap}
-                      onChangeBasemap={setBasemap}
-                      onToggleLabels={() => setShowCentroidLabels((v) => !v)}
-                      showCentroidLabels={showCentroidLabels}
+                  {/* Zona 2: Top-Right HUD - Tema Peta & Layer dalam satu baris */}
+                  <div className="pointer-events-auto absolute top-3 right-3 z-[460] hidden items-center gap-1.5 rounded-full border border-(--hud-border) bg-(--hud-bg) p-1.5 shadow-(--hud-shadow) backdrop-blur-md xl:flex">
+                    <BasemapSelect onChange={setBasemap} value={basemap} />
+                    <LayerRadioPills
+                      activeLayer={activeLayer}
+                      onSelectLayer={(id) => updateParam({ layer: id === "status" ? null : id })}
                     />
+                    <button
+                      aria-checked={showCentroidLabels}
+                      className={cn(
+                        "inline-flex h-9 items-center gap-1.5 rounded-full border px-3 text-xs font-medium transition-colors duration-150",
+                        showCentroidLabels
+                          ? "border-transparent bg-accent-lime font-semibold text-accent-lime-foreground"
+                          : "border-(--hud-border) bg-card text-muted-foreground hover:bg-accent hover:text-accent-foreground",
+                      )}
+                      onClick={() => setShowCentroidLabels((v) => !v)}
+                      role="switch"
+                      type="button"
+                    >
+                      <Tag aria-hidden="true" className="size-3.5" />
+                      <span>Label Nilai</span>
+                    </button>
                   </div>
 
-                  {/* Zona 3: Bottom HUD — MapLegend + Pil Layer dalam flex anti-tabrakan */}
-                  <div className="pointer-events-none absolute inset-x-3 bottom-3 z-[460] flex items-end justify-between gap-3 pr-12">
-                    <MapLegend inline layerData={layerQuery.data} />
+                  {/* Zona 3: Legenda peta di kiri bawah */}
+                  <MapLegend layerData={layerQuery.data} />
 
-                    <div className="pointer-events-auto hidden rounded-2xl border border-(--hud-border) bg-(--hud-bg) p-1.5 shadow-(--hud-shadow) backdrop-blur-md xl:flex">
-                      <LayerRadioPills
-                        activeLayer={activeLayer}
-                        onSelectLayer={(id) => updateParam({ layer: id === "status" ? null : id })}
-                      />
-                    </div>
-                  </div>
-
-                  {/* Zona 4: Right Floating Inspector Card (Desktop lg+, aman di atas ZoomControl & bar bawah) */}
+                  {/* Zona 4: Panel detail provinsi dengan jarak dari baris tema & layer */}
                   <aside
                     aria-label="Detail provinsi terpilih"
-                    className="pointer-events-auto absolute top-14 right-3 bottom-24 z-[460] hidden w-[clamp(280px,36%,360px)] overflow-y-auto rounded-2xl lg:block"
+                    className="pointer-events-auto absolute top-20 right-3 bottom-24 z-[460] hidden w-[clamp(280px,36%,360px)] overflow-y-auto rounded-2xl lg:block"
                   >
-                    <ProvinceDetailPanel
-                      floating
-                      onClose={selectedProvince ? () => handleSelectProvince(null) : undefined}
-                      province={selectedProvince}
-                      summaryCounts={summaryCounts}
-                      tahun={tahun}
-                      totalProvinces={provinces.length}
-                    />
+                    <div className="pb-2">
+                      <ProvinceDetailPanel
+                        floating
+                        hetInfo={selectedHetInfo}
+                        onClose={selectedProvince ? () => handleSelectProvince(null) : undefined}
+                        province={selectedProvince}
+                        summaryCounts={summaryCounts}
+                        tahun={tahun}
+                        totalProvinces={provinces.length}
+                      />
+                    </div>
                   </aside>
                 </>
               }
             >
               <ProvinceLayer
                 geoData={geoQuery.data}
+                hetByCode={hetQuery.byCode}
                 layerData={layerQuery.data}
                 matchingCodes={matchingCodes}
                 onSelectProvince={(kode) => handleSelectProvince(kode, true)}
@@ -883,6 +891,7 @@ export function PetaPage() {
             <SheetDescription>Ringkasan neraca beras provinsi terpilih</SheetDescription>
           </SheetHeader>
           <ProvinceDetailPanel
+            hetInfo={selectedHetInfo}
             inDrawer
             onClose={() => handleSelectProvince(null)}
             province={selectedProvince}

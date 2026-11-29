@@ -44,14 +44,27 @@ export function MapLegend({
     return counts
   }, [layerData])
 
+  const zonaCounts = useMemo(() => {
+    const counts: Record<"I" | "II" | "III", number> = { I: 0, II: 0, III: 0 }
+    if (!layerData || layerData.layer !== "zona_het") return counts
+    for (const val of Object.values(layerData.values)) {
+      if (val === "I" || val === "II" || val === "III") {
+        counts[val] += 1
+      }
+    }
+    return counts
+  }, [layerData])
+
   if (!layerData || layerData.classes.length === 0) return null
 
   const title =
     layerData.layer === "status"
       ? "Legenda Status Neraca"
-      : layerData.layer === "produksi"
-        ? "Legenda Produksi (Kuantil)"
-        : "Legenda Kebutuhan (Kuantil)"
+      : layerData.layer === "zona_het"
+        ? "Legenda Zona HET"
+        : layerData.layer === "produksi"
+          ? "Legenda Produksi (Kuantil)"
+          : "Legenda Kebutuhan (Kuantil)"
 
   return (
     <div
@@ -83,9 +96,13 @@ export function MapLegend({
       {!collapsed ? (
         <div className="max-h-52 space-y-2 overflow-y-auto border-t border-(--hud-border) p-3 text-xs">
           {layerData.classes.map((cls, idx) => {
+            const statusKey =
+              cls.key === "surplus" || cls.key === "balanced" || cls.key === "defisit"
+                ? cls.key
+                : undefined
             const statusLabel =
-              layerData.layer === "status" && cls.key
-                ? tampilanStatus(cls.key).label
+              layerData.layer === "status" && statusKey
+                ? tampilanStatus(statusKey).label
                 : cls.label
 
             return (
@@ -104,8 +121,12 @@ export function MapLegend({
                   />
                   {layerData.layer === "status" ? (
                     <span className="flex min-w-0 items-center gap-1 font-medium" title={cls.label}>
-                      <StatusPatternIcon status={cls.key} />
+                      <StatusPatternIcon status={statusKey} />
                       <span className="truncate">{statusLabel}</span>
+                    </span>
+                  ) : layerData.layer === "zona_het" ? (
+                    <span className="min-w-0 truncate font-medium tabular-nums" title={cls.label}>
+                      {cls.label}
                     </span>
                   ) : (
                     <span className="flex min-w-0 items-center gap-1.5">
@@ -119,12 +140,20 @@ export function MapLegend({
                   )}
                 </div>
 
-                {layerData.layer === "status" && cls.key ? (
+                {layerData.layer === "status" && statusKey ? (
                   <Badge
                     className="shrink-0 px-1.5 py-0 text-[10px] tabular-nums"
                     variant="secondary"
                   >
-                    {statusCounts[cls.key]}
+                    {statusCounts[statusKey]}
+                  </Badge>
+                ) : layerData.layer === "zona_het" &&
+                  (cls.key === "I" || cls.key === "II" || cls.key === "III") ? (
+                  <Badge
+                    className="shrink-0 px-1.5 py-0 text-[10px] tabular-nums"
+                    variant="secondary"
+                  >
+                    {zonaCounts[cls.key]}
                   </Badge>
                 ) : null}
               </div>

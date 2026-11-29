@@ -5,6 +5,7 @@ import {
   MapPin,
   Minus,
   MousePointerClick,
+  Scale,
   Users,
   X,
 } from "lucide-react"
@@ -15,7 +16,14 @@ import { Button } from "@/components/ui/button"
 import type { ProvinceRecord } from "@/features/map/mapData"
 import { formatAngka, formatJiwa, formatPersen, formatTon } from "@/lib/format"
 import { tampilanStatus } from "@/lib/status"
+import type { HetProvinceItem } from "@/lib/tipe-api"
 import { cn } from "@/lib/utils"
+
+function zonaBadgeClass(zona: string): string {
+  if (zona === "I") return "border-zona-1/35 bg-zona-1/12 text-zona-1-fg"
+  if (zona === "II") return "border-zona-2/40 bg-zona-2/15 text-zona-2-fg"
+  return "border-zona-3/35 bg-zona-3/12 text-zona-3-fg"
+}
 
 function StatusIcon({ status }: { status: string }) {
   if (status === "surplus") return <ArrowUpRight aria-hidden="true" className="size-3.5" />
@@ -25,6 +33,7 @@ function StatusIcon({ status }: { status: string }) {
 
 export interface ProvinceDetailPanelProps {
   province: ProvinceRecord | null
+  hetInfo?: HetProvinceItem
   summaryCounts: { surplus: number; balanced: number; defisit: number }
   totalProvinces: number
   tahun?: number
@@ -35,6 +44,7 @@ export interface ProvinceDetailPanelProps {
 
 export function ProvinceDetailPanel({
   province,
+  hetInfo,
   summaryCounts,
   totalProvinces,
   tahun,
@@ -124,7 +134,7 @@ export function ProvinceDetailPanel({
       ? "Provinsi ini memiliki surplus dan berpotensi menjadi pemasok terdekat (jarak garis lurus) bagi provinsi defisit."
       : province.status === "defisit"
         ? "Provinsi ini mengalami defisit dan berpotensi menerima alokasi dari provinsi surplus terdekat berdasarkan jarak garis lurus."
-        : "Produksi beras provinsi ini memenuhi 90–100% kebutuhan (ambang batas seimbang kriteria swasembada FAO 1999)."
+        : "Produksi beras provinsi ini memenuhi 90-100% kebutuhan (ambang batas seimbang kriteria swasembada FAO 1999)."
 
   return (
     <div className={containerClass}>
@@ -185,7 +195,7 @@ export function ProvinceDetailPanel({
         <p className="mt-1 text-xs leading-snug text-muted-foreground">{statusInfo.keterangan}</p>
       </div>
 
-      {/* Grid 6 Metrik Utama (flat, tanpa nested cards) */}
+      {/* Grid 6 Metrik Utama + Info Zona HET */}
       <div className={cn("grid grid-cols-2 gap-x-4 gap-y-3 border-t pt-3 text-xs", borderClass)}>
         <div className="min-w-0">
           <div className="text-muted-foreground">Produksi Beras</div>
@@ -228,19 +238,52 @@ export function ProvinceDetailPanel({
         </div>
       </div>
 
+      {hetInfo ? (
+        <div className={cn("space-y-2 border-t pt-3 text-xs", borderClass)}>
+          <div className="flex items-center justify-between gap-2">
+            <span className="font-medium text-muted-foreground">Acuan HET (Kepbadan 299/2025)</span>
+            <Badge className={cn("text-[11px]", zonaBadgeClass(hetInfo.zona_het))} variant="outline">
+              Zona {hetInfo.zona_het}
+            </Badge>
+          </div>
+          <div className="grid grid-cols-2 gap-3 rounded-xl bg-muted/40 p-2.5 tabular-nums">
+            <div className="min-w-0">
+              <div className="text-[11px] text-muted-foreground">HET Medium</div>
+              <div className="mt-0.5 font-semibold text-foreground">
+                Rp{formatAngka(hetInfo.het_medium_rp_kg)}/kg
+              </div>
+            </div>
+            <div className="min-w-0">
+              <div className="text-[11px] text-muted-foreground">HET Premium</div>
+              <div className="mt-0.5 font-semibold text-foreground">
+                Rp{formatAngka(hetInfo.het_premium_rp_kg)}/kg
+              </div>
+            </div>
+          </div>
+        </div>
+      ) : null}
+
       {/* Peran Potensial */}
       <p className={cn("border-t pt-3 text-xs leading-relaxed text-muted-foreground", borderClass)}>
         <strong className="font-semibold text-foreground">Peran potensial: </strong>
         {roleNote}
       </p>
 
-      {/* CTA ke Analisis Detail */}
-      <Button asChild className="w-full rounded-xl">
-        <Link to={`/analisis/${province.kode_bps}${tahunSuffix}`}>
-          Analisis Lengkap
-          <ArrowRight aria-hidden="true" className="size-4" />
-        </Link>
-      </Button>
+      {/* CTA ke Analisis Detail & Cek Harga HET */}
+      <div className="flex flex-col gap-2">
+        <Button asChild className="w-full rounded-xl">
+          <Link to={`/analisis/${province.kode_bps}${tahunSuffix}`}>
+            Analisis Lengkap
+            <ArrowRight aria-hidden="true" className="size-4" />
+          </Link>
+        </Button>
+        <Button asChild className="w-full rounded-xl" variant="outline">
+          <Link to={`/analisis/${province.kode_bps}${tahunSuffix}#cek-harga`}>
+            <Scale aria-hidden="true" className="size-4" />
+            Cek Harga Wajar (HET)
+          </Link>
+        </Button>
+      </div>
     </div>
   )
 }

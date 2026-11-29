@@ -1,7 +1,7 @@
 ---
 scope: kamus-kosakata
 canonical-for: ["teks antarmuka", "navigasi & rute UI", "label status", "parameter URL", "header CSV", "larangan kata"]
-sources: ["GLOSSARY.md", "apps/web/src/components/layout/LandingLayout.tsx", "apps/web/src/components/layout/AppShellLayout.tsx", "apps/web/src/components/layout/AdminLayout.tsx", "apps/web/src/components/ui/table-pager.tsx", "apps/web/src/router.tsx", "apps/web/src/lib/api.ts", "apps/web/src/lib/status.ts", "apps/web/src/lib/format.ts", "apps/api/app/services/exports.py", "apps/api/app/core/errors.py"]
+sources: ["GLOSSARY.md", "apps/web/src/components/layout/LandingLayout.tsx", "apps/web/src/components/layout/AppShellLayout.tsx", "apps/web/src/components/layout/AdminLayout.tsx", "apps/web/src/components/ui/table-pager.tsx", "apps/web/src/router.tsx", "apps/web/src/lib/api.ts", "apps/web/src/lib/status.ts", "apps/web/src/lib/format.ts", "apps/api/app/services/exports.py", "apps/api/app/core/errors.py", "apps/web/src/features/analysis/", "apps/web/src/features/map/"]
 last-verified: 2026-11-29
 ---
 
@@ -31,7 +31,7 @@ Dilarang memakai sinonim bergantian untuk entitas, aksi, atau status yang sama. 
 
 ### 1.2 Bahasa & Integritas Domain
 
-- **Seluruh permukaan antarmuka:** 100% Bahasa Indonesia baku sesuai KBBI dan format angka `id-ID`, termasuk navigasi utama (`Beranda`, `Dasbor`, `Peta Beras`, `Analisis Wilayah`, `Distribusi`, `Rekomendasi`, `Tren Historis`, `Data & Metodologi`, `Prediksi AI`, CTA `Unduh Laporan`), label status (`Surplus`, `Seimbang`, `Defisit`), metrik (`Neraca Beras`), dan status versi (`Draf`, `Dipublikasikan`, `Diarsipkan`).
+- **Seluruh permukaan antarmuka:** 100% Bahasa Indonesia baku sesuai KBBI dan format angka `id-ID`, termasuk navigasi utama (`Beranda`, `Dashboard`, `Peta Beras`, `Analisis Wilayah`, `Distribusi`, `Rekomendasi`, `Tren Historis`, `Data & Metodologi`, `Prediksi AI`, CTA `Unduh Laporan`), label status (`Surplus`, `Seimbang`, `Defisit`), metrik (`Neraca Beras`), dan status versi (`Draf`, `Dipublikasikan`, `Diarsipkan`).
 - **Kamus menuntun teks antarmuka, bukan mengubah nama kolom DB/API:** identifier teknis `snake_case` (`rice_balance_ton`, `kode_bps`, `kebutuhan_beras_ton`) serta nilai enum API (`surplus`/`balanced`/`defisit`, `draft`/`published`/`archived`) tetap dipakai pada API, CSV, dan Excel.
 - **Angka & font:** angka bisnis memakai `tabular-nums` (`Intl.NumberFormat("id-ID")`, `Public Sans`); `font-mono` (`JetBrains Mono`) hanya untuk identifier teknis (`kode_bps`, UUID, JSON detail audit).
 - **Base URL API:** relatif same-origin `/api/v1` (`apps/web/src/lib/api.ts`). Host/port backend tidak pernah tampil ke pengguna; `vite dev` mem-proxy `/api` ke `127.0.0.1:8000`.
@@ -56,9 +56,11 @@ Dilarang memakai sinonim bergantian untuk entitas, aksi, atau status yang sama. 
 | **Simulasi Skenario** | `/rekomendasi/simulasi`, `POST /recommendations/simulate` | what-if, prediksi |
 | **Prediksi AI** | `/prediksi`, `GET /forecast` | proyeksi resmi, angka dataset, simulasi |
 | **Batasan klaim** | `LimitationBanner`, `site_content.limitations`, `#batasan` | disclaimer, catatan kaki |
+| **Cek Harga Wajar / Zona HET** | `HetPriceCheckerCard`, `GET /het/check`, `?layer=zona_het` | HET beras SPHP, harga pasar |
+| **Di bawah / Sesuai batas / Di atas HET** | `status_harga` (`di_bawah_het` / `sesuai_het` / `di_atas_het`) | **harga murah**, **harga mahal** |
 
 > [!CAUTION]
-> **Larangan kata "rute":** Kata `"rute"` dilarang keras muncul pada label UI, judul, tooltip, legenda peta, maupun teks penjelasan aplikasi web. Selalu gunakan **alur alokasi** atau **jarak garis lurus**.
+> **Larangan kata "rute" & "murah/mahal":** Kata `"rute"` dilarang keras muncul pada label UI, judul, tooltip, legenda peta, maupun teks penjelasan (gunakan **alur alokasi** atau **jarak garis lurus**). Untuk perbandingan HET, dilarang menulis `"harga murah"` atau `"harga mahal"` — selalu gunakan **di bawah HET**, **sesuai batas HET**, atau **di atas HET**, dan jelaskan bahwa HET adalah batas atas non-SPHP.
 
 ---
 
@@ -69,9 +71,9 @@ Dilarang memakai sinonim bergantian untuk entitas, aksi, atau status yang sama. 
 | Path | Label Navigasi / Pemicu | Komponen Halaman | Catatan |
 |---|---|---|---|
 | `/` | `Beranda` / Logo `RiceGuard` | `LandingPage` | `LandingLayout` (navbar pil mengambang); seluruh teks dari `/content` dan `/sources` |
-| `/dashboard` | `Dasbor` | `DashboardPage` | `AppShellLayout` standar; `LimitationBanner` aktif |
+| `/dashboard` | `Dashboard` | `DashboardPage` | `AppShellLayout` standar; `LimitationBanner` aktif |
 | `/peta` | `Peta Beras` | `PetaPage` | `AppShellLayout` kanvas penuh + HUD frosted-light; `LimitationBanner` aktif |
-| `/analisis` | `Analisis Wilayah` | `AnalisisPage` (`AnalisisListView`) | Daftar & peringkat 38 provinsi |
+| `/analisis` | `Analisis Wilayah` | `AnalisisPage` (`AnalisisListView`) | Daftar & peringkat 38 provinsi; tab aktif `Tabel`/`Peringkat Wilayah` berlatar hijau (`bg-primary`) di tema terang dan gelap; kolom `Peringkat` rata tengah |
 | `/analisis/:kode` | Klik baris/panel provinsi | `AnalisisPage` (`AnalisisDetailView`) | Detail rumus terisi & 404 jika invalid |
 | `/distribusi` | `Distribusi` | `DistribusiPage` | `AppShellLayout` kanvas penuh + lengkung Bezier; `LimitationBanner` aktif |
 | `/rekomendasi` | `Rekomendasi` | `RekomendasiPage` (tab `Rekomendasi Resmi`) | `LimitationBanner` aktif |
@@ -93,6 +95,22 @@ Dilarang memakai sinonim bergantian untuk entitas, aksi, atau status yang sama. 
 | `/admin/konten` | `Konten & Sumber` | `AdminContentPage` |
 | `/admin/log` | `Log Aktivitas` | `AdminAuditLogPage` |
 
+### 3.3 Kontrol Peta & Grafik
+
+Label kontrol baku (dipakai di semua halaman):
+
+| Kontrol | Label Baku | Nilai / Catatan |
+|---|---|---|
+| Pemilih tema peta | `Pilih tema peta` (`aria-label`) | `Esri Dark Gray` (default), `Esri Light Gray`, `Esri Satelit`, `OpenStreetMap`, `Canvas Polos`, `Otomatis (ikut tema)` |
+| Tombol reset tampilan | `Seluruh Indonesia` | Kembali ke pusat & zoom awal Indonesia |
+| Pil layer peta | `Layer` + `Status Neraca`, `Produksi Beras`, `Kebutuhan Beras` | `Kepadatan Penduduk` nonaktif selama `luas_km2` kosong |
+| Toggle label nilai | `Label Nilai` | Menampilkan angka di centroid provinsi |
+| Pemilih urutan grafik | `Urutkan:` | `Produksi tertinggi`, `Produksi terendah`, `Kebutuhan terbesar`, `Kebutuhan terkecil`, `Nama provinsi A-Z`, `Nama provinsi Z-A` |
+| Paginasi tabel | `Menampilkan a-b dari N`, `Sebelumnya`, `Berikutnya` | Ukuran halaman rekomendasi resmi 10 baris |
+| Filter rekomendasi resmi | `Pemasok`, `Penerima` (label di atas select, tanpa titik dua) | Badge header `Bukan rencana logistik` dihapus; catatan tetap di alert |
+
+Label yang **tidak** dipakai lagi: `Bukan rencana logistik`, `Catatan rekonsiliasi`, awalan `Peta dasar:`, badge `n/38` pada HUD peta, dan judul `Peta Interaktif Keseimbangan Beras` di HUD.
+
 ---
 
 ## 4. Status, Badge & Label Cetak
@@ -102,7 +120,7 @@ Dilarang memakai sinonim bergantian untuk entitas, aksi, atau status yang sama. 
 | Nilai API (`snake_case`) | Label UI | Pola Peta | Simbol PDF (B&W) | Keterangan Baku |
 |---|---|---|---|---|
 | `surplus` | `Surplus` | `solid` (`///` di PDF) | `[+]` | Produksi beras melebihi kebutuhan |
-| `balanced` | `Seimbang` | `garis` (`...` di PDF) | `[=]` | Produksi memenuhi 90–100% kebutuhan (kriteria swasembada FAO 1999) |
+| `balanced` | `Seimbang` | `garis` (`...` di PDF) | `[=]` | Produksi memenuhi 90-100% kebutuhan (kriteria swasembada FAO 1999) |
 | `defisit` | `Defisit` | `titik` (`xxx` di PDF) | `[-]` | Produksi beras kurang dari 90% kebutuhan |
 
 ### 4.2 Status Versi & Aturan Validasi
@@ -119,8 +137,9 @@ Dilarang memakai sinonim bergantian untuk entitas, aksi, atau status yang sama. 
 | Parameter / Hash | Halaman | Nilai Sah / Kegunaan |
 |---|---|---|
 | `?tahun=` | Semua halaman data | 4 digit tahun (`2025`), dikelola `useTahun` |
-| `?layer=` | `/peta` | `status` (default), `produksi`, `kebutuhan` (`kepadatan` ter-gating jika `luas_km2` kosong) |
+| `?layer=` | `/peta` | `status` (default), `produksi`, `kebutuhan`, `zona_het` (`kepadatan` ter-gating jika `luas_km2` kosong) |
 | `?prov=` | `/peta` | `kode_bps` provinsi terpilih (`"31"`, `"32"`, dst.) |
+| `?warga=` & `#cek-harga` | `/analisis`, `/analisis/:kode` | `kode_bps` provinsi pada pemilih warga `/analisis` dan fokus kalkulator HET `/analisis/:kode#cek-harga` |
 | `?status=` | `/peta`, `/analisis` | `surplus`, `balanced`, `defisit` |
 | `?pulau=` | `/analisis` | Nama pulau atau daftar berkoma |
 | `?q=` | `/analisis` | Kata kunci nama provinsi atau `kode_bps` |
@@ -135,7 +154,7 @@ Dilarang memakai sinonim bergantian untuk entitas, aksi, atau status yang sama. 
 
 ### 6.1 Pemformat Frontend (`apps/web/src/lib/format.ts`)
 
-Seluruh nilai kosong atau tidak terhingga (`null`, `undefined`, `NaN`, `Infinity`) menampilkan em-dash `"—"`. Paginasi tabel klien (`table-pager.tsx`) memakai label baku `Menampilkan a–b dari N` dengan tombol `Sebelumnya` / `Berikutnya`, dan ringkasan jumlah provinsi mengikuti data aktif. Pemisah ribuan `.` dan desimal `,` (`Intl.NumberFormat("id-ID")`):
+Seluruh nilai kosong atau tidak terhingga (`null`, `undefined`, `NaN`, `Infinity`) menampilkan em-dash `"—"`. Paginasi tabel klien (`table-pager.tsx`) memakai label baku `Menampilkan a-b dari N` dengan tombol `Sebelumnya` / `Berikutnya`, dan ringkasan jumlah provinsi mengikuti data aktif. Pemisah ribuan `.` dan desimal `,` (`Intl.NumberFormat("id-ID")`): Rentang dan pemisah judul memakai `-` atau `:`, bukan em/en dash; label navigasi memakai `Dashboard`, bukan "Dasbor" (termasuk `Header.tsx`); rentang ambang di `AnalisisDetailView.tsx` (`90% (0,90) - 100% (1,00)`) ikut aturan yang sama, begitu pula `Surplus-Defisit` di `reportsData.ts` dan rentang kelas legenda di `mapData.ts` (`a - b ton`).
 
 - `formatTon(nilai, desimal = 0)` → `"34.690.959 ton"`
 - `formatJiwa(nilai)` → `"5.631.760 jiwa"`

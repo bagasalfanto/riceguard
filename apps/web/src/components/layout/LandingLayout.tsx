@@ -1,20 +1,13 @@
 import { useState } from "react"
 import { useQuery } from "@tanstack/react-query"
-import { ChevronDown, FileDown, Menu, Moon, Sprout, Sun } from "lucide-react"
-import { Link, NavLink, Outlet, useLocation } from "react-router-dom"
+import { FileDown, Menu, Moon, Sprout, Sun } from "lucide-react"
+import { Link, NavLink, Outlet } from "react-router-dom"
 
 import { Footer } from "@/components/layout/Footer"
 import { YearSelect } from "@/components/layout/YearSelect"
 import { Button } from "@/components/ui/button"
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu"
 import { Separator } from "@/components/ui/separator"
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet"
-import { useForecastStatus } from "@/features/forecast/forecastData"
 import { useTahun } from "@/hooks/useTahun"
 import { useTema } from "@/hooks/useTema"
 import { apiGet } from "@/lib/api"
@@ -26,15 +19,6 @@ interface LandingMenuItem {
   label: string
   end?: boolean
 }
-
-const PRIMARY_LINKS: LandingMenuItem[] = [
-  { to: "/", label: "Beranda", end: true },
-  { to: "/dashboard", label: "Dasbor" },
-  { to: "/peta", label: "Peta Beras" },
-  { to: "/analisis", label: "Analisis Wilayah" },
-  { to: "/distribusi", label: "Distribusi" },
-  { to: "/data", label: "Data & Metodologi" },
-]
 
 function ToggleTemaButton() {
   const { tema, toggle } = useTema()
@@ -59,7 +43,6 @@ function ToggleTemaButton() {
 
 export function LandingLayout() {
   const [mobileOpen, setMobileOpen] = useState(false)
-  const { pathname } = useLocation()
   const { tahun } = useTahun()
   const suffix = tahun ? `?tahun=${tahun}` : ""
 
@@ -68,28 +51,18 @@ export function LandingLayout() {
     queryFn: () => apiGet<MetaYears>("/meta/years"),
     staleTime: 5 * 60 * 1000,
   })
-  const forecastStatus = useForecastStatus()
 
   const showMultiYearMenu = metaYears?.butuh_minimal_2_tahun === false
-  const extraLinks: LandingMenuItem[] = [
-    { to: "/rekomendasi", label: "Rekomendasi" },
-    ...(showMultiYearMenu ? [{ to: "/tren", label: "Tren Historis" }] : []),
-    ...(forecastStatus.isSuccess ? [{ to: "/prediksi", label: "Prediksi AI" }] : []),
-  ]
-
-  const allMobileLinks: LandingMenuItem[] = [
+  const primaryLinks: LandingMenuItem[] = [
     { to: "/", label: "Beranda", end: true },
-    { to: "/dashboard", label: "Dasbor" },
+    { to: "/dashboard", label: "Dashboard" },
     { to: "/peta", label: "Peta Beras" },
     { to: "/analisis", label: "Analisis Wilayah" },
     { to: "/distribusi", label: "Distribusi" },
     { to: "/rekomendasi", label: "Rekomendasi" },
     ...(showMultiYearMenu ? [{ to: "/tren", label: "Tren Historis" }] : []),
     { to: "/data", label: "Data & Metodologi" },
-    ...(forecastStatus.isSuccess ? [{ to: "/prediksi", label: "Prediksi AI" }] : []),
   ]
-
-  const isExtraActive = extraLinks.some((item) => pathname.startsWith(item.to))
 
   return (
     <div className="flex min-h-svh flex-col bg-background text-foreground">
@@ -109,7 +82,7 @@ export function LandingLayout() {
             aria-label="Navigasi utama"
             className="hidden min-w-0 items-center gap-0.5 lg:flex xl:gap-1"
           >
-            {PRIMARY_LINKS.map((item) => (
+            {primaryLinks.map((item) => (
               <NavLink
                 className={({ isActive }) =>
                   cn(
@@ -126,35 +99,6 @@ export function LandingLayout() {
                 {item.label}
               </NavLink>
             ))}
-
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <button
-                  className={cn(
-                    "inline-flex items-center gap-1 rounded-full px-2.5 py-2 xl:px-3 text-[13px] font-medium whitespace-nowrap transition-colors duration-150 outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                    isExtraActive
-                      ? "bg-primary/12 font-semibold text-primary"
-                      : "text-muted-foreground hover:bg-accent hover:text-accent-foreground",
-                  )}
-                  type="button"
-                >
-                  <span>Fitur Lain</span>
-                  <ChevronDown aria-hidden="true" className="size-3.5" />
-                </button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="min-w-44 rounded-xl">
-                {extraLinks.map((item) => (
-                  <DropdownMenuItem asChild key={item.to}>
-                    <Link
-                      className="cursor-pointer font-medium"
-                      to={`${item.to}${suffix}`}
-                    >
-                      {item.label}
-                    </Link>
-                  </DropdownMenuItem>
-                ))}
-              </DropdownMenuContent>
-            </DropdownMenu>
           </nav>
 
           <div className="flex shrink-0 items-center gap-2">
@@ -199,7 +143,7 @@ export function LandingLayout() {
                   aria-label="Navigasi utama (seluler)"
                   className="flex flex-1 flex-col gap-1 overflow-y-auto p-3"
                 >
-                  {allMobileLinks.map((item) => (
+                  {primaryLinks.map((item) => (
                     <NavLink
                       className={({ isActive }) =>
                         cn(
@@ -225,10 +169,7 @@ export function LandingLayout() {
                     asChild
                     className="w-full rounded-full bg-accent-lime font-semibold text-accent-lime-foreground hover:bg-accent-lime hover:brightness-95"
                   >
-                    <Link
-                      onClick={() => setMobileOpen(false)}
-                      to={`/laporan${suffix}`}
-                    >
+                    <Link onClick={() => setMobileOpen(false)} to={`/laporan${suffix}`}>
                       <FileDown aria-hidden="true" className="size-4" />
                       Unduh Laporan
                     </Link>

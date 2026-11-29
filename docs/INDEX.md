@@ -22,6 +22,7 @@ Aturan kanonik: satu fakta hidup di **satu** berkas. Bila fakta muncul di dua te
 | Menyentuh teks antarmuka (label, judul, tombol, status, URL, CSV) | `docs/KAMUS_KOSAKATA.md`, `GLOSSARY.md` |
 | Merancang/mengaudit UI publik & admin, tema OKLCH, peta, grafik, PDF | `docs/DESIGN.md` |
 | Rencana perombakan desain FE, token OKLCH, kosakata ID, & blueprint 19 layar | `docs/redesign/00-master-plan.md` |
+| Lanjutkan pekerjaan update UI & cache CDN yang belum selesai | `docs/ui-cache-update.md` |
 | Menambah/ubah tabel database, kolom, enum, JSONB, ERD, seed | `docs/DOMAIN_MODEL.md` |
 | Peran publik vs admin, auth JWT, siklus versi, wizard, audit log | `docs/ROLES_WORKFLOW.md` |
 | Konvensi REST API, auth header, format error, cache, CORS | `docs/api/README.md` |
@@ -42,7 +43,7 @@ Jika tugas menyentuh kode di `apps/api/` atau `apps/web/`, baca juga `AGENTS.md`
 
 | Berkas | Cakupan (scope) | Kanonik untuk | Sumber | Terverifikasi |
 |---|---|---|---|---|
-| `AGENTS.md` | tier-0: aturan selalu-aktif + router dokumen | protokol wajib agen, aturan inti, commit discipline | `docs-map.json`, `docs/RULES.md` | 2026-11-26 |
+| `AGENTS.md` | tier-0: aturan selalu-aktif + router dokumen | protokol wajib agen, aturan inti, commit discipline | `docs-map.json`, `docs/RULES.md` | 2026-11-29 |
 | `CLAUDE.md` | tier-0: konfigurasi Claude Code | impor `AGENTS.md`, penegakan hook Claude Code | `AGENTS.md`, `.claude/settings.json` | 2026-11-26 |
 | `apps/api/AGENTS.md` | konvensi backend | panduan FastAPI, SQLAlchemy, dan `riceguard_calc` | `apps/api/`, `packages/riceguard_calc/` | 2026-11-26 |
 | `apps/web/AGENTS.md` | konvensi frontend | panduan React, TypeScript, kosakata, dan tema | `apps/web/src/`, `docs/KAMUS_KOSAKATA.md` | 2026-11-26 |
@@ -82,6 +83,7 @@ Jika tugas menyentuh kode di `apps/api/` atau `apps/web/`, baca juga `AGENTS.md`
 | `docs/rekap-riceguard.md` | rekap Trello | snapshot status task tim per PIC (bukan spesifikasi produk) | Trello board 24 Nov | 2026-11-27 |
 | `docs/RiceGuard — PRD & Dokumen Teknis (FE + BE).md` | spesifikasi produk historis | PRD & checklist kriteria fitur awal (arsip rujukan) | `docs/` | 2026-11-26 |
 | `docs/redesign/00-master-plan.md` | rencana redesign FE | visi editorial agraria, sintesis referensi, peta 19 layar, urutan fase | `references/`, `apps/web/src/router.tsx` | 2026-11-29 |
+| `docs/ui-cache-update.md` | rencana kerja update UI & cache | status tiket UI/cache, spesifikasi cache CDN Vercel, titik lanjut | `apps/web/src/`, `apps/api/app/main.py`, `apps/api/app/services/cdn.py`, `vercel.json` | 2026-11-29 |
 | `docs/redesign/01-design-tokens.md` | token redesign FE | palet OKLCH `:root`/`.dark`, HUD peta, tipografi Manrope/Public Sans/JetBrains Mono, motion | `apps/web/src/styles/index.css`, `apps/web/index.html` | 2026-11-29 |
 | `docs/redesign/02-bahasa-kosakata.md` | kosakata redesign FE | pemetaan 100% Bahasa Indonesia baku (`Seimbang`, `Neraca Beras`, status versi) | `docs/KAMUS_KOSAKATA.md`, `apps/web/src/lib/status.ts` | 2026-11-29 |
 | `docs/redesign/03-shell-navigasi-peta.md` | shell & peta redesign | `LandingLayout`, `AppShellLayout`, `AdminLayout`, 404, komponen WebGIS HUD & arcs | `apps/web/src/components/layout/`, `apps/web/src/components/map/` | 2026-11-29 |

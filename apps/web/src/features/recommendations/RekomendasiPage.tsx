@@ -46,9 +46,6 @@ export function RekomendasiPage() {
               Tahun {activeYear}
               {versionNo !== undefined ? ` · v${versionNo}` : ""}
             </Badge>
-            <Badge className="text-xs" variant="outline">
-              Bukan rencana logistik
-            </Badge>
           </div>
         </header>
 

@@ -48,7 +48,7 @@ interface NavItem {
 }
 
 const UTAMA_NAV: NavItem[] = [
-  { to: "/dashboard", label: "Dasbor", icon: LayoutDashboard },
+  { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
   { to: "/peta", label: "Peta Beras", icon: MapIcon },
   { to: "/analisis", label: "Analisis Wilayah", icon: BarChart3 },
   { to: "/distribusi", label: "Distribusi", icon: Network },
@@ -63,7 +63,7 @@ function readInitialCollapsed(): boolean {
 }
 
 function resolvePageContext(pathname: string): { section: string; detail?: string } {
-  if (pathname === "/dashboard") return { section: "Dasbor" }
+  if (pathname === "/dashboard") return { section: "Dashboard" }
   if (pathname === "/peta") return { section: "Peta Beras" }
   if (pathname === "/analisis") return { section: "Analisis Wilayah" }
   if (pathname.startsWith("/analisis/")) {

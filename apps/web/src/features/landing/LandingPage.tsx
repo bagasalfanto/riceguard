@@ -247,7 +247,7 @@ export function LandingPage() {
                   size="lg"
                 >
                   <Link to={`/dashboard${tahunSuffix}`}>
-                    Buka Dasbor
+                    Buka Dashboard
                     <ArrowRight aria-hidden="true" className="size-4" />
                   </Link>
                 </Button>
@@ -265,7 +265,7 @@ export function LandingPage() {
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-2 pt-3">
+            <div className="flex flex-wrap items-center gap-2 pt-3">
               {sdg2 ? (
                 <Badge
                   className="max-w-full gap-1.5 rounded-full border-white/25 bg-white/14 px-3 py-1 text-xs font-medium whitespace-normal text-white backdrop-blur-md"
@@ -274,12 +274,7 @@ export function LandingPage() {
                   <Sprout aria-hidden="true" className="size-3.5 shrink-0" />
                   <span className="min-w-0 [overflow-wrap:anywhere]">{sdg2.title}</span>
                 </Badge>
-              ) : (
-                <span />
-              )}
-              <span className="text-[11px] text-white/75">
-                Foto: Terasering sawah Indonesia (arsip lokal RiceGuard)
-              </span>
+              ) : null}
             </div>
           </div>
         </div>
@@ -308,40 +303,31 @@ export function LandingPage() {
           />
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border bg-card px-4 py-3 text-xs">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="font-medium text-muted-foreground">Sebaran status:</span>
-            {SEMUA_STATUS.map((status) => {
-              const info = tampilanStatus(status)
-              return (
-                <Link
-                  className="inline-flex min-h-8 items-center"
-                  key={status}
-                  to={`/analisis?status=${status}${tahun ? `&tahun=${tahun}` : ""}`}
+        <div className="flex flex-wrap items-center gap-2 rounded-xl border bg-card px-4 py-3 text-xs">
+          <span className="font-medium text-muted-foreground">Sebaran status:</span>
+          {SEMUA_STATUS.map((status) => {
+            const info = tampilanStatus(status)
+            return (
+              <Link
+                className="inline-flex min-h-8 items-center"
+                key={status}
+                to={`/analisis?status=${status}${tahun ? `&tahun=${tahun}` : ""}`}
+              >
+                <Badge
+                  className={cn(
+                    "gap-1 px-2.5 py-1 tabular-nums transition-opacity hover:opacity-85",
+                    info.kelas,
+                  )}
+                  variant="outline"
                 >
-                  <Badge
-                    className={cn(
-                      "gap-1 px-2.5 py-1 tabular-nums transition-opacity hover:opacity-85",
-                      info.kelas,
-                    )}
-                    variant="outline"
-                  >
-                    <StatusIcon status={status} />
-                    <span>
-                      {info.label} {formatAngka(data.jumlah_status[status])}
-                    </span>
-                  </Badge>
-                </Link>
-              )
-            })}
-          </div>
-
-          <div className="text-muted-foreground tabular-nums">
-            Rasio swasembada{" "}
-            <strong className="font-semibold text-foreground">
-              {formatAngka(data.rasio_swasembada, 4)}
-            </strong>
-          </div>
+                  <StatusIcon status={status} />
+                  <span>
+                    {info.label} {formatAngka(data.jumlah_status[status])}
+                  </span>
+                </Badge>
+              </Link>
+            )
+          })}
         </div>
       </section>
 
@@ -411,8 +397,8 @@ export function LandingPage() {
             ) : geoQuery.data && mapProvincesQuery.data ? (
               <BaseMap
                 ariaLabel={`Pratinjau peta keseimbangan beras ${provinceCountText} provinsi tahun ${activeYear}`}
-                basemap="auto"
                 className="h-[300px] w-full lg:h-[320px]"
+                showReset={false}
               >
                 <ProvinceLayer
                   geoData={geoQuery.data}
@@ -510,7 +496,9 @@ export function LandingPage() {
               {batasan.title}
             </AlertTitle>
             <AlertDescription className="w-full min-w-0 gap-2">
-              <Teks>{batasan.body_md}</Teks>
+              <p className="w-full text-sm leading-relaxed whitespace-pre-line text-muted-foreground">
+                {batasan.body_md}
+              </p>
               <Link
                 className="inline-flex items-center gap-1 text-xs font-semibold text-primary underline decoration-primary/50 underline-offset-4 hover:text-primary/80"
                 to="/data#batasan"

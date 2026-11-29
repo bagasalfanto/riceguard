@@ -126,6 +126,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/het": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Het */
+        get: operations["list_het_api_v1_het_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/het/check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Check Het */
+        get: operations["check_het_api_v1_het_check_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/map/layers": {
         parameters: {
             query?: never;
@@ -1305,6 +1339,90 @@ export interface components {
             /** Detail */
             detail?: components["schemas"]["ValidationError"][];
         };
+        /** HetCheckResponse */
+        HetCheckResponse: {
+            /** Kode Bps */
+            kode_bps: string;
+            /** Provinsi */
+            provinsi: string;
+            /** Pulau */
+            pulau: string;
+            /** Wilayah No */
+            wilayah_no: number;
+            /** Wilayah Lampiran */
+            wilayah_lampiran: string;
+            /**
+             * Zona Het
+             * @enum {string}
+             */
+            zona_het: "I" | "II" | "III";
+            /**
+             * Jenis Beras
+             * @enum {string}
+             */
+            jenis_beras: "medium" | "premium";
+            /** Het Rp Kg */
+            het_rp_kg: number;
+            /** Harga Dibayar Rp Kg */
+            harga_dibayar_rp_kg: number;
+            /** Selisih Rp */
+            selisih_rp: number;
+            /** Selisih Persen */
+            selisih_persen: number;
+            /**
+             * Status Harga
+             * @enum {string}
+             */
+            status_harga: "di_bawah_het" | "sesuai_het" | "di_atas_het";
+            /** Satuan */
+            satuan: string;
+            sumber: components["schemas"]["HetSumberInfo"];
+        };
+        /** HetListResponse */
+        HetListResponse: {
+            sumber: components["schemas"]["HetSumberInfo"];
+            /** Satuan */
+            satuan: string;
+            /** Items */
+            items: components["schemas"]["HetProvinceItem"][];
+            /** Total */
+            total: number;
+        };
+        /** HetProvinceItem */
+        HetProvinceItem: {
+            /** Kode Bps */
+            kode_bps: string;
+            /** Kode Kemendagri */
+            kode_kemendagri: string;
+            /** Provinsi */
+            provinsi: string;
+            /** Pulau */
+            pulau: string;
+            /** Wilayah No */
+            wilayah_no: number;
+            /** Wilayah Lampiran */
+            wilayah_lampiran: string;
+            /**
+             * Zona Het
+             * @enum {string}
+             */
+            zona_het: "I" | "II" | "III";
+            /** Het Medium Rp Kg */
+            het_medium_rp_kg: number;
+            /** Het Premium Rp Kg */
+            het_premium_rp_kg: number;
+        };
+        /** HetSumberInfo */
+        HetSumberInfo: {
+            /** Dokumen */
+            dokumen: string;
+            /** Ditetapkan */
+            ditetapkan: string;
+            /** Url */
+            url: string;
+            /** Catatan */
+            catatan: string;
+        };
         /** MapLayerClass */
         MapLayerClass: {
             /** Min */
@@ -2106,6 +2224,59 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["RankingsResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_het_api_v1_het_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HetListResponse"];
+                };
+            };
+        };
+    };
+    check_het_api_v1_het_check_get: {
+        parameters: {
+            query: {
+                kode_bps: string;
+                jenis: string;
+                harga: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HetCheckResponse"];
                 };
             };
             /** @description Validation Error */
