@@ -2,7 +2,7 @@
 scope: ui-cache-update
 canonical-for: ["rencana update UI November 2026", "spesifikasi cache CDN Vercel", "tiket lanjutan update UI & cache"]
 sources: ["apps/web/src/", "apps/api/app/main.py", "apps/api/app/core/cache.py", "apps/api/app/routers/admin/versions.py", "vercel.json"]
-last-verified: 2026-11-29
+last-verified: 2026-11-30
 ---
 
 # Update UI & Cache — Rencana, Spesifikasi, dan Tiket
@@ -47,7 +47,7 @@ Jangan dibuka ulang tanpa persetujuan pemilik produk.
 5. Navbar Landing: `Rekomendasi` jadi tautan utama; `Tren Historis` tampil bila ≥ 2 tahun terpublikasi; `Prediksi AI` dipindah ke footer.
 6. Banner batasan klaim di tengah untuk **semua** halaman yang memakai `LimitationBanner`.
 7. Kartu sebaran status: angka besar dihapus, badge tetap tautan, urutan `Surplus → Defisit → Seimbang`, tinggi kartu disamakan dengan kartu KPI.
-8. Grafik neraca: bar **horizontal** 38 provinsi, urut neraca tertinggi → terendah, label nilai putih.
+8. Grafik neraca: bar **horizontal** 38 provinsi, urut neraca tertinggi → terendah, tanpa angka di bar (nilai hanya di tooltip berteks putih).
 9. Tab aktif memakai `bg-primary text-primary-foreground` di Analisis, Distribusi, dan Rekomendasi. Tombol aksi lain tetap `accent-lime`.
 10. Distribusi: kolom kiri peta `2/3`, kolom kanan konektivitas `1/3`, di dalam `max-w-7xl`, bukan full-bleed.
 11. Cache: hanya endpoint berat yang di-cache CDN; respons ber-`Authorization` tidak pernah di-cache.
@@ -84,7 +84,7 @@ Jangan dibuka ulang tanpa persetujuan pemilik produk.
 - Judul `Dashboard Ketahanan Beras Nasional`.
 - Kartu keempat: hanya `CardDescription` + badge status (urutan Surplus, Defisit, Seimbang), tanpa angka besar.
 - Grafik produksi vs kebutuhan punya pemilih urutan (`OPSI_URUTAN`): produksi turun/naik, kebutuhan terbesar/terkecil, nama A-Z/Z-A. Filter murni UI, tidak mengubah query API.
-- Grafik neraca: `BarChart layout="vertical"`, tinggi mengikuti jumlah provinsi, kontainer `max-h-[560px]` dengan scroll, label nilai putih `insideRight` dengan stroke gelap agar terbaca di bar terang.
+- Grafik neraca: `BarChart layout="vertical"`, tinggi mengikuti jumlah provinsi, kontainer `max-h-[560px]` dengan scroll, tanpa `LabelList`; nilai hanya di tooltip (`TOOLTIP_PUTIH`: latar gelap, teks putih).
 
 ### 3.5 Analisis & Distribusi
 
@@ -207,7 +207,7 @@ Sisa:
 
 ### T09 — Neraca beras horizontal
 
-**Status:** selesai. `GrafikNeraca` memakai `layout="vertical"`, tinggi adaptif, `max-h-[560px]`, label putih `insideRight`.
+**Status:** selesai. `GrafikNeraca` memakai `layout="vertical"`, tinggi adaptif, `max-h-[560px]`, tanpa angka di bar (tooltip putih).
 
 **Catatan:** `singkat()` dan `MAX_BARS_NERACA` tidak lagi dipakai grafik neraca; `singkat()` masih dipakai grafik produksi.
 

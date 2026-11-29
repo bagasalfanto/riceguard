@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { useMemo, useState } from "react"
 
 import { Button } from "@/components/ui/button"
 import { formatAngka } from "@/lib/format"
@@ -13,7 +13,8 @@ export function usePaginasi<T>(items: T[], resetKey = "", ukuran = UKURAN_HALAMA
   const requested = state.key === resetKey ? state.page : 1
   const page = Math.min(Math.max(1, requested), totalHalaman)
   const offset = (page - 1) * ukuran
-  const pageItems = items.slice(offset, offset + ukuran)
+  // Identitas array stabil: TanStack Table me-reset state tiap `data` baru, memicu loop render tanpa akhir.
+  const pageItems = useMemo(() => items.slice(offset, offset + ukuran), [items, offset, ukuran])
 
   return {
     page,

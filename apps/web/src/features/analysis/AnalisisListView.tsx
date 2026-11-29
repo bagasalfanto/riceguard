@@ -228,11 +228,11 @@ export function AnalisisListView() {
     () => [
       columnHelper.display({
         id: "no",
-        header: "Peringkat",
+        header: () => <div className="text-center">Peringkat</div>,
         cell: (info) => (
-          <span className="text-xs font-medium text-muted-foreground tabular-nums">
+          <div className="text-center text-xs font-medium text-muted-foreground tabular-nums">
             {tabelOffset + info.row.index + 1}
-          </span>
+          </div>
         ),
       }),
       columnHelper.accessor("provinsi", {
@@ -564,13 +564,13 @@ export function AnalisisListView() {
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <TabsList className="h-auto flex-wrap rounded-full bg-secondary p-1">
             <TabsTrigger
-              className="rounded-full px-4 text-xs font-medium data-[state=active]:bg-primary data-[state=active]:font-semibold data-[state=active]:text-primary-foreground data-[state=active]:shadow-none"
+              className="rounded-full px-4 text-xs font-medium data-[state=active]:bg-primary dark:data-[state=active]:border-transparent dark:data-[state=active]:bg-primary dark:data-[state=active]:text-primary-foreground data-[state=active]:font-semibold data-[state=active]:text-primary-foreground data-[state=active]:shadow-none"
               value="tabel"
             >
               Tabel {labelJumlah}
             </TabsTrigger>
             <TabsTrigger
-              className="rounded-full px-4 text-xs font-medium data-[state=active]:bg-primary data-[state=active]:font-semibold data-[state=active]:text-primary-foreground data-[state=active]:shadow-none"
+              className="rounded-full px-4 text-xs font-medium data-[state=active]:bg-primary dark:data-[state=active]:border-transparent dark:data-[state=active]:bg-primary dark:data-[state=active]:text-primary-foreground data-[state=active]:font-semibold data-[state=active]:text-primary-foreground data-[state=active]:shadow-none"
               value="ranking"
             >
               Peringkat Wilayah

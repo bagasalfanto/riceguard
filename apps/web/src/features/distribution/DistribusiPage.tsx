@@ -292,7 +292,7 @@ export function DistribusiPage() {
           </div>
         ) : null}
 
-<div className="grid gap-4 lg:grid-cols-3 lg:items-start">
+        <div className="mx-auto grid w-full max-w-7xl gap-4 px-4 py-6 sm:px-6 lg:grid-cols-3 lg:items-start">
           <div className="min-w-0 overflow-hidden rounded-xl border bg-card lg:col-span-2">
             <SupplyDemandMap
               deficitCodes={deficitCodes}
@@ -345,19 +345,19 @@ export function DistribusiPage() {
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <TabsList className="h-auto w-fit max-w-full flex-wrap rounded-full bg-secondary p-1">
               <TabsTrigger
-                className="rounded-full px-4 text-xs font-medium data-[state=active]:bg-primary data-[state=active]:font-semibold data-[state=active]:text-primary-foreground data-[state=active]:shadow-none"
+                className="rounded-full px-4 text-xs font-medium data-[state=active]:bg-primary dark:data-[state=active]:border-transparent dark:data-[state=active]:bg-primary dark:data-[state=active]:text-primary-foreground data-[state=active]:font-semibold data-[state=active]:text-primary-foreground data-[state=active]:shadow-none"
                 value="surplus"
               >
                 Provinsi Surplus ({surplus.length})
               </TabsTrigger>
               <TabsTrigger
-                className="rounded-full px-4 text-xs font-medium data-[state=active]:bg-primary data-[state=active]:font-semibold data-[state=active]:text-primary-foreground data-[state=active]:shadow-none"
+                className="rounded-full px-4 text-xs font-medium data-[state=active]:bg-primary dark:data-[state=active]:border-transparent dark:data-[state=active]:bg-primary dark:data-[state=active]:text-primary-foreground data-[state=active]:font-semibold data-[state=active]:text-primary-foreground data-[state=active]:shadow-none"
                 value="defisit"
               >
                 Provinsi Defisit ({defisit.length})
               </TabsTrigger>
               <TabsTrigger
-                className="rounded-full px-4 text-xs font-medium data-[state=active]:bg-primary data-[state=active]:font-semibold data-[state=active]:text-primary-foreground data-[state=active]:shadow-none"
+                className="rounded-full px-4 text-xs font-medium data-[state=active]:bg-primary dark:data-[state=active]:border-transparent dark:data-[state=active]:bg-primary dark:data-[state=active]:text-primary-foreground data-[state=active]:font-semibold data-[state=active]:text-primary-foreground data-[state=active]:shadow-none"
                 value="matriks"
               >
                 Matriks Jarak Garis Lurus

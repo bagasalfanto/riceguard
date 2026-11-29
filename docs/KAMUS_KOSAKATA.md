@@ -73,7 +73,7 @@ Dilarang memakai sinonim bergantian untuk entitas, aksi, atau status yang sama. 
 | `/` | `Beranda` / Logo `RiceGuard` | `LandingPage` | `LandingLayout` (navbar pil mengambang); seluruh teks dari `/content` dan `/sources` |
 | `/dashboard` | `Dashboard` | `DashboardPage` | `AppShellLayout` standar; `LimitationBanner` aktif |
 | `/peta` | `Peta Beras` | `PetaPage` | `AppShellLayout` kanvas penuh + HUD frosted-light; `LimitationBanner` aktif |
-| `/analisis` | `Analisis Wilayah` | `AnalisisPage` (`AnalisisListView`) | Daftar & peringkat 38 provinsi |
+| `/analisis` | `Analisis Wilayah` | `AnalisisPage` (`AnalisisListView`) | Daftar & peringkat 38 provinsi; tab aktif `Tabel`/`Peringkat Wilayah` berlatar hijau (`bg-primary`) di tema terang dan gelap; kolom `Peringkat` rata tengah |
 | `/analisis/:kode` | Klik baris/panel provinsi | `AnalisisPage` (`AnalisisDetailView`) | Detail rumus terisi & 404 jika invalid |
 | `/distribusi` | `Distribusi` | `DistribusiPage` | `AppShellLayout` kanvas penuh + lengkung Bezier; `LimitationBanner` aktif |
 | `/rekomendasi` | `Rekomendasi` | `RekomendasiPage` (tab `Rekomendasi Resmi`) | `LimitationBanner` aktif |

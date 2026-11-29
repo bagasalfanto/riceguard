@@ -62,6 +62,14 @@ const TOOLTIP_STYLE = {
   fontSize: "12px",
 }
 
+/** Tooltip neraca: latar gelap dan teks putih di semua tema, bukan warna seri. */
+const TOOLTIP_PUTIH = {
+  ...TOOLTIP_STYLE,
+  backgroundColor: "rgba(15, 23, 42, 0.95)",
+  borderColor: "rgba(255, 255, 255, 0.15)",
+  color: "#ffffff",
+}
+
 const MAX_BARS_PRODUKSI = 50
 
 type UrutanProduksi =
@@ -308,7 +316,9 @@ function GrafikNeraca({ data }: { data: ProvinceItem[] }) {
               width={128}
             />
             <Tooltip
-              contentStyle={TOOLTIP_STYLE}
+              contentStyle={TOOLTIP_PUTIH}
+              itemStyle={{ color: "#ffffff" }}
+              labelStyle={{ color: "#ffffff" }}
               formatter={(nilai) => {
                 const num = Number(nilai ?? 0)
                 const sign = num > 0 ? "+" : ""
@@ -330,17 +340,6 @@ function GrafikNeraca({ data }: { data: ProvinceItem[] }) {
               {terurut.map((p) => (
                 <Cell fill={WARNA[p.status as StatusProvinsi]} key={p.kode_bps} />
               ))}
-              <LabelList
-                dataKey="rice_balance_ton"
-                fill="#ffffff"
-                fontSize={10}
-                formatter={(nilai) => {
-                  const num = Number(nilai ?? 0)
-                  return `${num > 0 ? "+" : ""}${formatTon(num)}`
-                }}
-                position="insideRight"
-                style={{ paintOrder: "stroke", stroke: "rgba(0,0,0,0.35)", strokeWidth: 2 }}
-              />
             </Bar>
           </BarChart>
         </ResponsiveContainer>
