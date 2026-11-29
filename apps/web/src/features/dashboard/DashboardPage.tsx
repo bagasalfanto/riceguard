@@ -1,3 +1,4 @@
+import { useState } from "react"
 import {
   AlertCircle,
   ArrowDownRight,
@@ -36,7 +37,7 @@ import {
 } from "@/features/dashboard/dashboardData"
 import { useTahun } from "@/hooks/useTahun"
 import { formatAngka, formatPersen, formatTon } from "@/lib/format"
-import { SEMUA_STATUS, tampilanStatus, type StatusProvinsi } from "@/lib/status"
+import { tampilanStatus, type StatusProvinsi } from "@/lib/status"
 import type { ProvinceItem, PulauBreakdown } from "@/lib/tipe-api"
 import { cn } from "@/lib/utils"
 
@@ -62,7 +63,25 @@ const TOOLTIP_STYLE = {
 }
 
 const MAX_BARS_PRODUKSI = 50
-const MAX_BARS_NERACA = 40
+
+type UrutanProduksi =
+  | "produksi-desc"
+  | "produksi-asc"
+  | "kebutuhan-desc"
+  | "kebutuhan-asc"
+  | "nama-asc"
+  | "nama-desc"
+
+const OPSI_URUTAN: Array<{ id: UrutanProduksi; label: string }> = [
+  { id: "produksi-desc", label: "Produksi tertinggi" },
+  { id: "produksi-asc", label: "Produksi terendah" },
+  { id: "kebutuhan-desc", label: "Kebutuhan terbesar" },
+  { id: "kebutuhan-asc", label: "Kebutuhan terkecil" },
+  { id: "nama-asc", label: "Nama provinsi A-Z" },
+  { id: "nama-desc", label: "Nama provinsi Z-A" },
+]
+
+const URUTAN_STATUS: StatusProvinsi[] = ["surplus", "defisit", "balanced"]
 
 const PALET_PULAU = [
   { color: "var(--seq-5)", labelFill: "var(--background)" },
@@ -157,7 +176,13 @@ function KartuKpi({
   )
 }
 
-function GrafikProduksiKebutuhan({ data }: { data: ProvinceItem[] }) {
+function GrafikProduksiKebutuhan({
+  data,
+  urutan,
+}: {
+  data: ProvinceItem[]
+  urutan: UrutanProduksi
+}) {
   if (data.length === 0) {
     return (
       <div className="flex h-44 items-center justify-center rounded-lg border border-dashed bg-muted/25 px-4 text-center text-sm text-muted-foreground">
@@ -166,7 +191,15 @@ function GrafikProduksiKebutuhan({ data }: { data: ProvinceItem[] }) {
     )
   }
 
-  const terurut = [...data].sort((a, b) => b.produksi_beras_ton - a.produksi_beras_ton)
+  const pembanding: Record<UrutanProduksi, (a: ProvinceItem, b: ProvinceItem) => number> = {
+    "produksi-desc": (a, b) => b.produksi_beras_ton - a.produksi_beras_ton,
+    "produksi-asc": (a, b) => a.produksi_beras_ton - b.produksi_beras_ton,
+    "kebutuhan-desc": (a, b) => b.kebutuhan_beras_ton - a.kebutuhan_beras_ton,
+    "kebutuhan-asc": (a, b) => a.kebutuhan_beras_ton - b.kebutuhan_beras_ton,
+    "nama-asc": (a, b) => a.provinsi.localeCompare(b.provinsi, "id-ID"),
+    "nama-desc": (a, b) => b.provinsi.localeCompare(a.provinsi, "id-ID"),
+  }
+  const terurut = [...data].sort(pembanding[urutan])
   const terbatas = terurut.length > MAX_BARS_PRODUKSI
   const tampil = terbatas ? terurut.slice(0, MAX_BARS_PRODUKSI) : terurut
   const lebar = Math.max(640, tampil.length * 22)
@@ -175,8 +208,8 @@ function GrafikProduksiKebutuhan({ data }: { data: ProvinceItem[] }) {
     <div className="space-y-2">
       {terbatas ? (
         <p className="px-2 text-xs text-muted-foreground tabular-nums">
-          Menampilkan {MAX_BARS_PRODUKSI} dari {formatAngka(terurut.length)} provinsi (produksi
-          terbesar).
+          Menampilkan {MAX_BARS_PRODUKSI} dari {formatAngka(terurut.length)} provinsi sesuai urutan
+          terpilih.
         </p>
       ) : null}
       <div className="overflow-x-auto pb-2">
@@ -248,81 +281,70 @@ function GrafikNeraca({ data }: { data: ProvinceItem[] }) {
   }
 
   const terurut = [...data].sort((a, b) => b.rice_balance_ton - a.rice_balance_ton)
-  const terbatas = terurut.length > MAX_BARS_NERACA
-  const setengah = Math.floor(MAX_BARS_NERACA / 2)
-  const tampil = terbatas
-    ? [...terurut.slice(0, setengah), ...terurut.slice(-setengah)]
-    : terurut
-  const statusByProvinsi = new Map(tampil.map((p) => [p.provinsi, p.status]))
-  const lebar = Math.max(520, tampil.length * 22)
+  const tinggi = Math.max(360, terurut.length * 22 + 24)
 
   return (
-    <div className="space-y-2">
-      {terbatas ? (
-        <p className="px-2 text-xs text-muted-foreground tabular-nums">
-          Menampilkan {MAX_BARS_NERACA} dari {formatAngka(terurut.length)} provinsi ({setengah}{" "}
-          neraca tertinggi dan {setengah} terendah).
-        </p>
-      ) : null}
-      <div className="overflow-x-auto pb-2">
-        <div className="w-full" style={{ minWidth: lebar }}>
-          <ChartContainer
-            height={340}
-            label="Grafik neraca beras per provinsi, warna mengikuti status"
+    <div className="max-h-[560px] overflow-y-auto pr-1">
+      <ChartContainer
+        height={tinggi}
+        label="Grafik neraca beras per provinsi, warna mengikuti status"
+      >
+        <ResponsiveContainer height="100%" width="100%">
+          <BarChart
+            accessibilityLayer
+            data={terurut}
+            layout="vertical"
+            margin={{ bottom: 4, left: 4, right: 12, top: 4 }}
           >
-            <ResponsiveContainer height="100%" width="100%">
-              <BarChart
-                accessibilityLayer
-                data={tampil}
-                margin={{ bottom: 56, left: 8, right: 8, top: 8 }}
-              >
-                <CartesianGrid stroke="var(--border)" strokeDasharray="3 3" vertical={false} />
-                <ReferenceLine stroke="var(--muted-foreground)" strokeOpacity={0.5} y={0} />
-                <XAxis
-                  angle={-45}
-                  dataKey="provinsi"
-                  height={70}
-                  interval={0}
-                  textAnchor="end"
-                  tick={{ fill: "var(--muted-foreground)", fontSize: 10 }}
-                  tickFormatter={singkat}
-                />
-                <YAxis
-                  label={{
-                    angle: -90,
-                    dx: -2,
-                    fill: "var(--muted-foreground)",
-                    fontSize: 10,
-                    position: "insideLeft",
-                    value: "ton",
-                  }}
-                  tick={{ fill: "var(--muted-foreground)", fontSize: 10 }}
-                  tickFormatter={formatSumbuTon}
-                  width={68}
-                />
-                <Tooltip
-                  contentStyle={TOOLTIP_STYLE}
-                  formatter={(nilai) => {
-                    const num = Number(nilai ?? 0)
-                    const sign = num > 0 ? "+" : ""
-                    return [`${sign}${formatTon(num)}`, "Neraca Beras"]
-                  }}
-                  labelFormatter={(label) => {
-                    const nama = String(label ?? "")
-                    const st = statusByProvinsi.get(nama)
-                    return st ? `${nama} (${tampilanStatus(st).label})` : nama
-                  }}
-                />
-                <Bar dataKey="rice_balance_ton" name="Neraca Beras" radius={[3, 3, 0, 0]}>
-                  {tampil.map((p) => (
-                    <Cell fill={WARNA[p.status as StatusProvinsi]} key={p.kode_bps} />
-                  ))}
-                </Bar>
-              </BarChart>
-            </ResponsiveContainer>
-          </ChartContainer>
-        </div>
-      </div>
+            <CartesianGrid horizontal={false} stroke="var(--border)" strokeDasharray="3 3" />
+            <ReferenceLine stroke="var(--muted-foreground)" strokeOpacity={0.5} x={0} />
+            <XAxis hide tickFormatter={formatSumbuTon} type="number" />
+            <YAxis
+              dataKey="provinsi"
+              interval={0}
+              tick={{ fill: "var(--foreground)", fontSize: 10 }}
+              tickLine={false}
+              type="category"
+              width={128}
+            />
+            <Tooltip
+              contentStyle={TOOLTIP_STYLE}
+              formatter={(nilai) => {
+                const num = Number(nilai ?? 0)
+                const sign = num > 0 ? "+" : ""
+                return [`${sign}${formatTon(num)}`, "Neraca Beras"]
+              }}
+              labelFormatter={(label) => {
+                const nama = String(label ?? "")
+                const st = data.find((p) => p.provinsi === nama)?.status
+                return st ? `${nama} (${tampilanStatus(st).label})` : nama
+              }}
+            />
+            <Bar
+              background={{ fill: "var(--muted)", radius: 3 }}
+              barSize={14}
+              dataKey="rice_balance_ton"
+              name="Neraca Beras"
+              radius={[0, 3, 3, 0]}
+            >
+              {terurut.map((p) => (
+                <Cell fill={WARNA[p.status as StatusProvinsi]} key={p.kode_bps} />
+              ))}
+              <LabelList
+                dataKey="rice_balance_ton"
+                fill="#ffffff"
+                fontSize={10}
+                formatter={(nilai) => {
+                  const num = Number(nilai ?? 0)
+                  return `${num > 0 ? "+" : ""}${formatTon(num)}`
+                }}
+                position="insideRight"
+                style={{ paintOrder: "stroke", stroke: "rgba(0,0,0,0.35)", strokeWidth: 2 }}
+              />
+            </Bar>
+          </BarChart>
+        </ResponsiveContainer>
+      </ChartContainer>
     </div>
   )
 }
@@ -508,6 +530,7 @@ function DaftarPeringkat({ by, tahun }: { by: ByRanking; tahun?: number }) {
 
 export function DashboardPage() {
   const { tahun } = useTahun()
+  const [urutan, setUrutan] = useState<UrutanProduksi>("produksi-desc")
   const tahunSuffix = tahun ? `?tahun=${tahun}` : ""
   const summary = useSummary(tahun)
   const provinces = useProvinces(tahun)
@@ -522,7 +545,7 @@ export function DashboardPage() {
         <div className="mx-auto w-full max-w-3xl px-4 py-8 sm:px-6">
           <Alert variant="destructive">
             <AlertCircle aria-hidden="true" />
-            <AlertTitle>Gagal memuat dasbor</AlertTitle>
+            <AlertTitle>Gagal memuat dashboard</AlertTitle>
             <AlertDescription className="flex flex-wrap items-center justify-between gap-2">
               <span>
                 {error instanceof Error ? error.message : "Terjadi kesalahan saat memuat data."}
@@ -571,15 +594,6 @@ export function DashboardPage() {
   const items = provinces.data.items
   const totalProvinsi = provinces.data.total ?? items.length
   const jumlahTeks = formatAngka(totalProvinsi)
-  const totalProduksi = items.reduce(
-    (n, p) => n + (Number.isFinite(p.produksi_beras_ton) ? p.produksi_beras_ton : 0),
-    0,
-  )
-  const totalKebutuhan = items.reduce(
-    (n, p) => n + (Number.isFinite(p.kebutuhan_beras_ton) ? p.kebutuhan_beras_ton : 0),
-    0,
-  )
-  const selisih = Math.abs(totalProduksi - data.produksi_beras_ton)
   const balanceSign = Number.isFinite(data.rice_balance_ton) && data.rice_balance_ton > 0 ? "+" : ""
 
   return (
@@ -590,7 +604,7 @@ export function DashboardPage() {
         <header className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div className="min-w-0 space-y-1">
             <h1 className="font-display text-2xl leading-[1.2] font-bold tracking-[-0.02em] sm:text-[1.75rem]">
-              Dasbor Ketahanan Beras Nasional
+              Dashboard Ketahanan Beras Nasional
             </h1>
             <p className="text-sm text-muted-foreground tabular-nums">
               Gambaran nasional produksi dan kebutuhan beras {jumlahTeks} provinsi, data{" "}
@@ -641,14 +655,9 @@ export function DashboardPage() {
               <CardDescription className="text-xs font-medium">
                 Sebaran Status Provinsi
               </CardDescription>
-              <CardTitle className="min-w-0 text-xl font-bold tracking-tight tabular-nums [overflow-wrap:anywhere] sm:text-2xl">
-                {formatAngka(data.jumlah_status.surplus)} /{" "}
-                {formatAngka(data.jumlah_status.balanced)} /{" "}
-                {formatAngka(data.jumlah_status.defisit)}
-              </CardTitle>
             </CardHeader>
-            <CardContent className="flex flex-wrap gap-2">
-              {SEMUA_STATUS.map((status) => {
+            <CardContent className="flex min-w-0 flex-wrap gap-2">
+              {URUTAN_STATUS.map((status) => {
                 const info = tampilanStatus(status)
                 return (
                   <Link
@@ -683,16 +692,34 @@ export function DashboardPage() {
           <div className="grid gap-4 lg:grid-cols-2">
             <Card className="min-w-0 gap-3 py-5 shadow-none lg:col-span-2">
               <CardHeader className="px-5">
-                <CardTitle className="font-display text-base font-bold">
-                  Produksi vs Kebutuhan per Provinsi
-                </CardTitle>
-                <CardDescription className="tabular-nums">
-                  Urut produksi menurun ({formatAngka(items.length)} provinsi). Geser ke samping pada
-                  layar sempit.
-                </CardDescription>
+                <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
+                  <div className="min-w-0 space-y-1.5">
+                    <CardTitle className="font-display text-base font-bold">
+                      Produksi vs Kebutuhan per Provinsi
+                    </CardTitle>
+                    <CardDescription className="tabular-nums">
+                      {formatAngka(items.length)} provinsi.
+                    </CardDescription>
+                  </div>
+                  <label className="flex shrink-0 items-center gap-2 text-xs">
+                    <span className="text-muted-foreground">Urutkan:</span>
+                    <select
+                      aria-label="Urutkan grafik produksi dan kebutuhan"
+                      className="h-9 rounded-lg border bg-background px-2.5 text-xs font-medium text-foreground focus-visible:outline-2 focus-visible:outline-ring"
+                      onChange={(e) => setUrutan(e.target.value as UrutanProduksi)}
+                      value={urutan}
+                    >
+                      {OPSI_URUTAN.map((opt) => (
+                        <option key={opt.id} value={opt.id}>
+                          {opt.label}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                </div>
               </CardHeader>
               <CardContent className="px-5">
-                <GrafikProduksiKebutuhan data={items} />
+                <GrafikProduksiKebutuhan data={items} urutan={urutan} />
               </CardContent>
             </Card>
 
@@ -745,16 +772,6 @@ export function DashboardPage() {
             <DaftarPeringkat by="defisit" tahun={tahun} />
           </div>
         </section>
-
-        <p className="text-xs text-muted-foreground tabular-nums [overflow-wrap:anywhere]">
-          Catatan rekonsiliasi: Jumlah {formatAngka(items.length)}
-          {totalProvinsi > items.length ? ` dari ${jumlahTeks}` : ""} baris provinsi ={" "}
-          {formatTon(totalProduksi)} produksi (selisih {formatTon(selisih)} dari ringkasan nasional)
-          dan {formatTon(totalKebutuhan)} kebutuhan.
-          {totalProvinsi > items.length
-            ? " Sebagian baris provinsi belum termuat penuh sehingga jumlah baris belum mencerminkan seluruh data."
-            : ""}
-        </p>
       </div>
     </>
   )

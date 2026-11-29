@@ -92,7 +92,7 @@ export function SupplyDemandMap({
 
   return (
     <>
-      <div className="relative w-full border-b bg-muted/30">
+      <div className="relative w-full overflow-hidden bg-card">
         {error ? (
           <div className="mx-auto max-w-4xl px-4 py-8">
             <Alert variant="destructive">
@@ -118,8 +118,7 @@ export function SupplyDemandMap({
           <>
             <BaseMap
               ariaLabel="Peta alur alokasi surplus ke defisit antar provinsi Indonesia"
-              basemap="auto"
-              className="h-[460px] w-full lg:h-[580px]"
+              className="h-[420px] w-full lg:h-[560px]"
               focusTarget={focusTarget}
               hideDefaultBorder
               onResetView={() => setFocusTarget(null)}

@@ -418,7 +418,6 @@ function HistoricalMapSnapshot({
         ) : (
           <BaseMap
             ariaLabel={`Peta historis status neraca beras tahun ${selectedYear}`}
-            basemap="esri-light"
             className="h-[380px] w-full lg:h-[420px]"
             overlay={<MapLegend layerData={layerQuery.data} />}
           >

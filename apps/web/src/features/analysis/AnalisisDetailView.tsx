@@ -634,7 +634,6 @@ export function AnalisisDetailView({ kode }: { kode: string }) {
             ) : geoQuery.data && mapProvincesQuery.data ? (
               <BaseMap
                 ariaLabel={`Peta mini ${detail.provinsi}`}
-                basemap="auto"
                 className="h-[290px] w-full lg:h-full lg:min-h-[300px]"
                 focusTarget={focusTarget}
               >

@@ -20,6 +20,7 @@ Dokumentasi di bawah dioptimalkan untuk AI coding agent: modular per domain, sat
 - docs/redesign/01-design-tokens.md: spesifikasi token OKLCH `:root`/`.dark`, HUD peta, tipografi (`Manrope`, `Public Sans`, `JetBrains Mono`), dan gerak UI.
 - docs/redesign/02-bahasa-kosakata.md: pemetaan rombak 100% Bahasa Indonesia baku lintas 7 permukaan dan delta `docs/KAMUS_KOSAKATA.md`.
 - docs/redesign/03-shell-navigasi-peta.md: arsitektur `LandingLayout`, `AppShellLayout`, `AdminLayout`, dan peta WebGIS full-canvas + HUD frosted-light.
+- docs/ui-cache-update.md: rencana, spesifikasi, dan tiket lanjutan update UI + cache CDN Vercel, lengkap dengan status per tiket dan titik lanjut.
 
 ## Arsitektur & Domain
 

@@ -253,17 +253,6 @@ export function AnalisisListView() {
           )
         },
       }),
-      columnHelper.accessor("pulau", {
-        header: "Pulau",
-        cell: (info) => (
-          <span
-            className="block max-w-[120px] truncate text-xs text-muted-foreground"
-            title={info.getValue()}
-          >
-            {info.getValue()}
-          </span>
-        ),
-      }),
       columnHelper.accessor("penduduk_jiwa", {
         header: () => (
           <div className="text-right">
@@ -458,13 +447,13 @@ export function AnalisisListView() {
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <TabsList className="h-auto flex-wrap rounded-full bg-secondary p-1">
             <TabsTrigger
-              className="rounded-full px-4 text-xs font-medium data-[state=active]:bg-accent-lime data-[state=active]:font-semibold data-[state=active]:text-accent-lime-foreground data-[state=active]:shadow-none"
+              className="rounded-full px-4 text-xs font-medium data-[state=active]:bg-primary data-[state=active]:font-semibold data-[state=active]:text-primary-foreground data-[state=active]:shadow-none"
               value="tabel"
             >
               Tabel {labelJumlah}
             </TabsTrigger>
             <TabsTrigger
-              className="rounded-full px-4 text-xs font-medium data-[state=active]:bg-accent-lime data-[state=active]:font-semibold data-[state=active]:text-accent-lime-foreground data-[state=active]:shadow-none"
+              className="rounded-full px-4 text-xs font-medium data-[state=active]:bg-primary data-[state=active]:font-semibold data-[state=active]:text-primary-foreground data-[state=active]:shadow-none"
               value="ranking"
             >
               Peringkat Wilayah
@@ -509,7 +498,7 @@ export function AnalisisListView() {
               <span className="text-muted-foreground">Status:</span>
               <select
                 aria-label="Filter status"
-                className="h-9 min-w-0 max-w-full rounded-lg border bg-background px-3 text-xs font-medium text-foreground focus-visible:outline-2 focus-visible:outline-ring"
+                className="h-9 w-full rounded-lg border bg-background px-3 text-xs font-medium text-foreground focus-visible:outline-2 focus-visible:outline-ring sm:w-44"
                 onChange={(e) => updateParams({ status: e.target.value || null })}
                 value={statusFilter}
               >
@@ -526,7 +515,7 @@ export function AnalisisListView() {
               <span className="text-muted-foreground">Pulau:</span>
               <select
                 aria-label="Filter pulau"
-                className="h-9 min-w-0 max-w-full rounded-lg border bg-background px-3 text-xs font-medium text-foreground focus-visible:outline-2 focus-visible:outline-ring"
+                className="h-9 w-full rounded-lg border bg-background px-3 text-xs font-medium text-foreground focus-visible:outline-2 focus-visible:outline-ring sm:w-44"
                 onChange={(e) => updateParams({ pulau: e.target.value || null })}
                 value={pulauFilter}
               >

@@ -1,7 +1,7 @@
-import { useEffect, useRef, type ReactNode } from "react"
+import { useEffect, useRef, useState, type ReactNode } from "react"
 import L from "leaflet"
 import "leaflet/dist/leaflet.css"
-import { RotateCcw } from "lucide-react"
+import { Layers, RotateCcw } from "lucide-react"
 import { MapContainer, TileLayer, ZoomControl, useMap } from "react-leaflet"
 
 import { Button } from "@/components/ui/button"
@@ -16,6 +16,17 @@ const INDONESIA_BOUNDS: L.LatLngBoundsExpression = [
   [10, 144],
 ]
 
+export const BASEMAP_DEFAULT: BasemapId = "esri-dark"
+
+export const BASEMAP_OPTIONS: Array<{ id: BasemapId; label: string }> = [
+  { id: "esri-dark", label: "Esri Dark Gray" },
+  { id: "esri-light", label: "Esri Light Gray" },
+  { id: "satellite", label: "Esri Satelit" },
+  { id: "osm", label: "OpenStreetMap" },
+  { id: "minimal", label: "Canvas Polos" },
+  { id: "auto", label: "Otomatis (ikut tema)" },
+]
+
 type TileSpec = {
   url: string
   attribution: string
@@ -25,12 +36,12 @@ type TileSpec = {
 const TILE_SPECS: Record<Exclude<BasemapId, "auto" | "minimal">, TileSpec> = {
   "esri-light": {
     url: "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}",
-    attribution: "&copy; Esri &mdash; Light Gray Canvas",
+    attribution: "&copy; Esri - Light Gray Canvas",
     maxZoom: 16,
   },
   "esri-dark": {
     url: "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}",
-    attribution: "&copy; Esri &mdash; Dark Gray Canvas",
+    attribution: "&copy; Esri - Dark Gray Canvas",
     maxZoom: 16,
   },
   osm: {
@@ -161,7 +172,7 @@ function ResetViewControl({ onReset }: { onReset?: () => void }) {
   const map = useMap()
 
   return (
-    <div className="pointer-events-auto absolute top-3 right-3 z-[450]">
+    <div className="pointer-events-auto absolute right-12 bottom-3 z-[450]">
       <Button
         aria-label="Reset tampilan peta ke seluruh Indonesia"
         className="h-9 gap-1.5 rounded-full border-(--hud-border) bg-(--hud-bg) px-3 text-xs font-medium text-foreground shadow-(--hud-shadow) backdrop-blur-md hover:bg-card"
@@ -182,35 +193,78 @@ function ResetViewControl({ onReset }: { onReset?: () => void }) {
   )
 }
 
+/** Pemilih tema peta. Dipakai langsung oleh BaseMap dan oleh HUD kustom halaman Peta. */
+export function BasemapSelect({
+  value,
+  onChange,
+  className,
+}: {
+  value: BasemapId
+  onChange: (value: BasemapId) => void
+  className?: string
+}) {
+  return (
+    <label className={cn("flex items-center gap-1.5", className)}>
+      <span className="sr-only">Pilih tema peta</span>
+      <Layers aria-hidden="true" className="size-3.5 shrink-0 text-primary" />
+      <select
+        aria-label="Pilih tema peta"
+        className="h-9 min-w-0 rounded-full border border-(--hud-border) bg-card px-3 text-xs font-medium text-foreground focus-visible:outline-2 focus-visible:outline-ring"
+        onChange={(e) => onChange(e.target.value as BasemapId)}
+        value={value}
+      >
+        {BASEMAP_OPTIONS.map((opt) => (
+          <option key={opt.id} value={opt.id}>
+            {opt.label}
+          </option>
+        ))}
+      </select>
+    </label>
+  )
+}
+
 export interface BaseMapProps {
   basemap?: BasemapId
+  onBasemapChange?: (value: BasemapId) => void
+  showBasemapSelector?: boolean
   focusTarget?: MapFocusTarget | null
   syncView?: MapViewState | null
   onViewChange?: (view: MapViewState) => void
   ariaLabel?: string
   className?: string
   hideDefaultBorder?: boolean
+  showReset?: boolean
   overlay?: ReactNode
   onResetView?: () => void
   children?: ReactNode
 }
 
 export function BaseMap({
-  basemap = "esri-light",
+  basemap,
+  onBasemapChange,
+  showBasemapSelector = true,
   focusTarget = null,
   syncView = null,
   onViewChange,
   ariaLabel = "Peta interaktif keseimbangan beras Indonesia",
   className = "h-[520px] w-full",
   hideDefaultBorder = false,
+  showReset = true,
   overlay,
   onResetView,
   children,
 }: BaseMapProps) {
   const { tema } = useTema()
+  const [internalBasemap, setInternalBasemap] = useState<BasemapId>(BASEMAP_DEFAULT)
+
+  const activeBasemap = basemap ?? internalBasemap
+  const setBasemap = (value: BasemapId) => {
+    setInternalBasemap(value)
+    onBasemapChange?.(value)
+  }
 
   const resolvedBasemap: Exclude<BasemapId, "auto"> =
-    basemap === "auto" ? (tema === "gelap" ? "esri-dark" : "esri-light") : basemap
+    activeBasemap === "auto" ? (tema === "gelap" ? "esri-dark" : "esri-light") : activeBasemap
 
   const tileSpec = resolvedBasemap === "minimal" ? null : TILE_SPECS[resolvedBasemap]
 
@@ -248,9 +302,15 @@ export function BaseMap({
         <MapAutoResize />
         <MapFlyController focusTarget={focusTarget} />
         <MapSyncController onViewChange={onViewChange} syncView={syncView} />
-        <ResetViewControl onReset={onResetView} />
+        {showReset ? <ResetViewControl onReset={onResetView} /> : null}
         {children}
       </MapContainer>
+
+      {showBasemapSelector ? (
+        <div className="pointer-events-auto absolute top-3 right-3 z-[450] rounded-full border border-(--hud-border) bg-(--hud-bg) p-0.5 shadow-(--hud-shadow) backdrop-blur-md">
+          <BasemapSelect onChange={setBasemap} value={activeBasemap} />
+        </div>
+      ) : null}
 
       {overlay}
     </div>
