@@ -15,7 +15,19 @@ def get_engine():
     url = get_settings().database_url
     if not url:
         raise RuntimeError("DATABASE_URL belum diisi (apps/api/.env)")
-    return create_engine(url, pool_pre_ping=True, future=True)
+    # Pooler Supabase mode sesi hanya mengizinkan 15 klien total; tiap instance serverless
+    # harus kecil agar tidak memicu EMAXCONNSESSION (500). Request lebih banyak mengantre.
+    kwargs: dict = {
+        "pool_pre_ping": True,
+        "pool_size": 2,
+        "max_overflow": 1,
+        "pool_timeout": 20,
+        "pool_recycle": 240,
+    }
+    # Pooler mode transaksi (port 6543) tidak mendukung prepared statement server-side.
+    if ":6543/" in url:
+        kwargs["connect_args"] = {"prepare_threshold": None}
+    return create_engine(url, future=True, **kwargs)
 
 
 @lru_cache

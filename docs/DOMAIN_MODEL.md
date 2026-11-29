@@ -194,6 +194,7 @@ erDiagram
 ## 4. Keamanan RLS, Storage & Seed Awal
 
 - **Row Level Security:** Loop `do $$ ... alter table public.%I enable row level security ... $$` di `0001_init.sql` mengaktifkan RLS di seluruh 9 tabel tanpa policy `anon`/`authenticated`. PostgREST publik ditolak total; hanya koneksi server FastAPI yang mengakses tabel.
+- **Pool Koneksi:** `apps/api/app/db/session.py` membatasi pool per instance (`pool_size=2`, `max_overflow=1`, `pool_timeout=20`, `pool_recycle=240`) karena pooler Supabase mode sesi (port 5432) hanya mengizinkan 15 klien total; di atas itu server membalas `EMAXCONNSESSION` dan API 500. Untuk Vercel disarankan pooler mode transaksi (port 6543): engine otomatis memakai `prepare_threshold=None` bila URL memuat `:6543/`.
 - **Storage Bucket Privat:** Bucket `raw-uploads` menyimpan arsip unggahan mentah pada path `<tahun>/<version_id>/<nama_file>` (`apps/api/app/services/storage.py`) memakai `SUPABASE_SERVICE_ROLE_KEY`. Endpoint publik `/exports/raw/{nama_file}` hanya mengizinkan file milik versi `published` yang terdaftar dalam allowlist `source_files`.
 - **Seed Awal:**
   - `supabase/seed/0001_static.sql`: menyemai 38 baris `provinces`, 4 baris `data_sources`, dan 6 kunci `site_content` secara idempoten (`ON CONFLICT DO NOTHING`).
