@@ -151,7 +151,7 @@ Label yang **tidak** dipakai lagi: `Bukan rencana logistik`, `Catatan rekonsilia
 
 ### 6.1 Pemformat Frontend (`apps/web/src/lib/format.ts`)
 
-Seluruh nilai kosong atau tidak terhingga (`null`, `undefined`, `NaN`, `Infinity`) menampilkan em-dash `"—"`. Paginasi tabel klien (`table-pager.tsx`) memakai label baku `Menampilkan a-b dari N` dengan tombol `Sebelumnya` / `Berikutnya`, dan ringkasan jumlah provinsi mengikuti data aktif. Pemisah ribuan `.` dan desimal `,` (`Intl.NumberFormat("id-ID")`): Rentang dan pemisah judul memakai `-` atau `:`, bukan em/en dash; label navigasi memakai `Dashboard`, bukan "Dasbor" (termasuk `Header.tsx`); rentang ambang di `AnalisisDetailView.tsx` (`90% (0,90) - 100% (1,00)`) ikut aturan yang sama.
+Seluruh nilai kosong atau tidak terhingga (`null`, `undefined`, `NaN`, `Infinity`) menampilkan em-dash `"—"`. Paginasi tabel klien (`table-pager.tsx`) memakai label baku `Menampilkan a-b dari N` dengan tombol `Sebelumnya` / `Berikutnya`, dan ringkasan jumlah provinsi mengikuti data aktif. Pemisah ribuan `.` dan desimal `,` (`Intl.NumberFormat("id-ID")`): Rentang dan pemisah judul memakai `-` atau `:`, bukan em/en dash; label navigasi memakai `Dashboard`, bukan "Dasbor" (termasuk `Header.tsx`); rentang ambang di `AnalisisDetailView.tsx` (`90% (0,90) - 100% (1,00)`) ikut aturan yang sama, begitu pula `Surplus-Defisit` di `reportsData.ts` dan rentang kelas legenda di `mapData.ts` (`a - b ton`).
 
 - `formatTon(nilai, desimal = 0)` → `"34.690.959 ton"`
 - `formatJiwa(nilai)` → `"5.631.760 jiwa"`

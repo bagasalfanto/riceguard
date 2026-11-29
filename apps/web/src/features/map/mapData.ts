@@ -152,7 +152,7 @@ function buildQuantileClasses(
       classes.push({
         min: cMin,
         max: cMax,
-        label: `${formatAngka(Math.round(cMin))} – ${formatAngka(Math.round(cMax))} ton`,
+        label: `${formatAngka(Math.round(cMin))} - ${formatAngka(Math.round(cMax))} ton`,
         color_token: SEQ_TOKENS[tokenIdx],
       })
     }

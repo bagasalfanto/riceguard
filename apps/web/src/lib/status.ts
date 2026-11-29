@@ -28,7 +28,7 @@ const TAMPILAN: Record<StatusProvinsi, TampilanStatus> = {
     kelas: "border-status-balanced/40 bg-status-balanced/15 text-status-balanced-fg",
     warna: "var(--status-balanced)",
     pola: "garis",
-    keterangan: "Produksi memenuhi 90–100% kebutuhan (kriteria swasembada FAO 1999)",
+    keterangan: "Produksi memenuhi 90-100% kebutuhan (kriteria swasembada FAO 1999)",
   },
   defisit: {
     label: "Defisit",

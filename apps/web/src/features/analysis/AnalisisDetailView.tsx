@@ -683,7 +683,7 @@ export function AnalisisDetailView({ kode }: { kode: string }) {
             <div className="p-5">
               <div className="rounded-xl bg-muted/45 p-4 text-sm text-muted-foreground [overflow-wrap:anywhere]">
                 {detail.catatan ??
-                  "Provinsi kategori seimbang (rasio 0,90–1,00) tidak ikut pencocokan distribusi."}
+                  "Provinsi kategori seimbang (rasio 0,90-1,00) tidak ikut pencocokan distribusi."}
               </div>
             </div>
           ) : detail.rekomendasi_terkait.length === 0 ? (
