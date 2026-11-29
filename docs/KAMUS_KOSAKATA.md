@@ -71,7 +71,7 @@ Dilarang memakai sinonim bergantian untuk entitas, aksi, atau status yang sama. 
 | Path | Label Navigasi / Pemicu | Komponen Halaman | Catatan |
 |---|---|---|---|
 | `/` | `Beranda` / Logo `RiceGuard` | `LandingPage` | `LandingLayout` (navbar pil mengambang); seluruh teks dari `/content` dan `/sources` |
-| `/dashboard` | `Dashboard` | `DashboardPage` | `AppShellLayout` standar; KPI ringkas (`juta ton`), grafik `Neraca per Provinsi`, kontribusi pulau, peringkat bertab |
+| `/dashboard` | `Dashboard` | `DashboardPage` | `AppShellLayout` standar (sidebar `256px`/`72px` dengan `aria-label` & `Tooltip` saat terlipat); KPI ringkas (`juta ton`), grafik `Neraca per Provinsi`, kontribusi pulau, peringkat bertab |
 | `/peta` | `Peta Beras` | `PetaPage` | `AppShellLayout` kanvas penuh + HUD frosted-light; `LimitationBanner` aktif |
 | `/analisis` | `Analisis Wilayah` | `AnalisisPage` (`AnalisisListView`) | Daftar & peringkat 38 provinsi; tab aktif `Tabel`/`Peringkat Wilayah` berlatar hijau (`bg-primary`) di tema terang dan gelap; kolom `Peringkat` rata tengah |
 | `/analisis/:kode` | Klik baris/panel provinsi | `AnalisisPage` (`AnalisisDetailView`) | Detail rumus terisi & 404 jika invalid |
