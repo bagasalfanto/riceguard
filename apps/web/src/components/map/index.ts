@@ -1,4 +1,9 @@
 export { BaseMap, type BaseMapProps, type MapFocusTarget } from "./BaseMap"
+export {
+  FlowDetailSheet,
+  type FlowDetailItem,
+  type FlowDetailSheetProps,
+} from "./FlowDetailSheet"
 export { FlowLines, type FlowLinesProps } from "./FlowLines"
 export { MapLegend } from "./MapLegend"
 export { ProvinceLayer, type ProvinceLayerProps } from "./ProvinceLayer"

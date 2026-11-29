@@ -1,6 +1,9 @@
 import { useQuery, type QueryClient } from "@tanstack/react-query"
 
-import type { ValidationRuleItem } from "@/features/data/dataTransparencyData"
+import type {
+  ValidationRuleItem,
+  ValidationRuleStatus,
+} from "@/features/data/dataTransparencyData"
 import { apiGet } from "@/lib/api"
 import type { ContentItem, ProvinceItem, RecommendationItem } from "@/lib/tipe-api"
 
@@ -143,7 +146,7 @@ export interface AuditLogItem {
   actor: string | null
   actor_nama: string | null
   action: AuditAction | string
-  entity: string
+  entity: string | null
   entity_id: string | null
   detail: unknown
 }
@@ -160,20 +163,40 @@ export const VERSION_STATUS_META: Record<
   { label: string; badgeClass: string; description: string }
 > = {
   draft: {
-    label: "Draft",
-    badgeClass: "border-amber-500/40 bg-amber-500/10 text-amber-700 dark:text-amber-300",
-    description: "Dapat diedit per provinsi, dihitung ulang, di-preview, dipublish, atau dihapus.",
+    label: "Draf",
+    badgeClass: "border-status-balanced/40 bg-status-balanced/15 text-status-balanced-fg",
+    description:
+      "Dapat disunting per provinsi, dihitung ulang, dipratinjau, dipublikasikan, atau dihapus.",
   },
   published: {
-    label: "Published",
-    badgeClass:
-      "border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300",
-    description: "Aktif ditampilkan ke publik. Hanya dapat diduplikat menjadi draft baru atau diunduh.",
+    label: "Dipublikasikan",
+    badgeClass: "border-status-surplus/35 bg-status-surplus/12 text-status-surplus-fg",
+    description:
+      "Ditampilkan di halaman publik. Hanya dapat diduplikat menjadi draf baru atau diunduh.",
   },
   archived: {
-    label: "Archived",
+    label: "Diarsipkan",
     badgeClass: "border-border bg-muted text-muted-foreground",
-    description: "Versi terdahulu. Dapat di-rollback menjadi published, diduplikat, atau diunduh.",
+    description:
+      "Versi terdahulu. Dapat dipulihkan menjadi Dipublikasikan, diduplikat menjadi draf baru, atau diunduh.",
+  },
+}
+
+export const VALIDATION_STYLE: Record<
+  ValidationRuleStatus,
+  { label: string; badgeClass: string }
+> = {
+  lulus: {
+    label: "Lulus",
+    badgeClass: "border-status-surplus/35 bg-status-surplus/12 text-status-surplus-fg",
+  },
+  peringatan: {
+    label: "Peringatan",
+    badgeClass: "border-status-balanced/40 bg-status-balanced/15 text-status-balanced-fg",
+  },
+  gagal: {
+    label: "Gagal",
+    badgeClass: "border-status-defisit/35 bg-status-defisit/12 text-status-defisit-fg",
   },
 }
 
@@ -182,46 +205,49 @@ export const AUDIT_ACTION_META: Record<
   { label: string; badgeClass: string }
 > = {
   upload: {
-    label: "Upload",
-    badgeClass: "border-sky-500/40 bg-sky-500/10 text-sky-700 dark:text-sky-300",
+    label: "Unggah",
+    badgeClass: "border-sky-600/35 bg-sky-500/12 text-sky-800 dark:border-sky-400/35 dark:text-sky-200",
   },
   edit_provinsi: {
     label: "Edit Provinsi",
-    badgeClass: "border-amber-500/40 bg-amber-500/10 text-amber-700 dark:text-amber-300",
+    badgeClass: "border-status-balanced/40 bg-status-balanced/15 text-status-balanced-fg",
   },
   recompute: {
     label: "Hitung Ulang",
-    badgeClass: "border-indigo-500/40 bg-indigo-500/10 text-indigo-700 dark:text-indigo-300",
+    badgeClass:
+      "border-indigo-600/35 bg-indigo-500/12 text-indigo-800 dark:border-indigo-400/35 dark:text-indigo-200",
   },
   publish: {
-    label: "Publish",
-    badgeClass:
-      "border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300",
+    label: "Publikasikan",
+    badgeClass: "border-status-surplus/35 bg-status-surplus/12 text-status-surplus-fg",
   },
   rollback: {
-    label: "Rollback",
-    badgeClass: "border-orange-500/40 bg-orange-500/10 text-orange-700 dark:text-orange-300",
+    label: "Pulihkan Versi",
+    badgeClass:
+      "border-orange-600/35 bg-orange-500/12 text-orange-800 dark:border-orange-400/35 dark:text-orange-200",
   },
   duplicate: {
     label: "Duplikat",
-    badgeClass: "border-violet-500/40 bg-violet-500/10 text-violet-700 dark:text-violet-300",
+    badgeClass:
+      "border-violet-600/35 bg-violet-500/12 text-violet-800 dark:border-violet-400/35 dark:text-violet-200",
   },
   hapus_draft: {
-    label: "Hapus Draft",
-    badgeClass: "border-red-500/40 bg-red-500/10 text-red-700 dark:text-red-300",
+    label: "Hapus Draf",
+    badgeClass: "border-status-defisit/35 bg-status-defisit/12 text-status-defisit-fg",
   },
   edit_konten: {
     label: "Edit Konten",
-    badgeClass: "border-teal-500/40 bg-teal-500/10 text-teal-700 dark:text-teal-300",
+    badgeClass: "border-primary/35 bg-primary/10 text-primary",
   },
   edit_sumber: {
     label: "Edit Sumber",
-    badgeClass: "border-cyan-500/40 bg-cyan-500/10 text-cyan-700 dark:text-cyan-300",
+    badgeClass:
+      "border-teal-600/35 bg-teal-500/12 text-teal-800 dark:border-teal-400/35 dark:text-teal-200",
   },
 }
 
 export const CONTENT_KEY_PRESETS: Array<{ key: string; label: string }> = [
-  { key: "hero", label: "Hero Landing" },
+  { key: "hero", label: "Hero Beranda" },
   { key: "about", label: "Tentang RiceGuard" },
   { key: "sdg2", label: "Konteks SDG 2" },
   { key: "how_it_works", label: "Cara Kerja" },

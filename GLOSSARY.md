@@ -10,25 +10,25 @@ Istilah domain untuk keseimbangan produksi–kebutuhan beras 38 provinsi dan alo
 Satu set angka 38 provinsi untuk satu tahun, dengan nomor versi dan status. Publik hanya membaca versi yang sedang published.
 *Avoid*: snapshot, batch, rilis
 
-**Published / draft / archived**:
-Status versi dataset. Published = dibaca publik dan dipakai semua fitur; draft = masih bisa diedit admin dan hanya terlihat lewat preview admin; archived = versi lama yang bisa dipulihkan lewat rollback.
+**Dipublikasikan / Draf / Diarsipkan (`published` / `draft` / `archived`)**:
+Status versi dataset. `published` (`Dipublikasikan`) = dibaca publik dan dipakai semua fitur; `draft` (`Draf`) = masih bisa diedit admin dan hanya terlihat lewat preview admin; `archived` (`Diarsipkan`) = versi lama yang bisa dipulihkan lewat rollback.
 *Avoid*: aktif, final, terbit
 
 **Kebutuhan beras**:
 Jumlah beras yang dibutuhkan penduduk satu wilayah dalam setahun, dihitung dari penduduk dikali konsumsi per kapita.
 *Avoid*: demand, konsumsi nasional
 
-**Rice balance**:
+**Neraca Beras (`rice_balance_ton`)**:
 Produksi beras dikurangi kebutuhan beras. Nilainya bisa negatif. Ini **bukan** stok beras.
-*Avoid*: stok, saldo, surplus (untuk kolom ini)
+*Avoid*: stok, saldo, surplus (untuk kolom ini), Rice balance (di teks UI)
 
 **Rasio swasembada**:
 Produksi beras dibagi kebutuhan beras.
 *Avoid*: rasio produksi, self-sufficiency
 
-**Surplus / balanced / defisit**:
-Kategori status satu provinsi. Surplus jika balance di atas 0 (rasio di atas 1); balanced jika rasio antara 0,90 dan 1; defisit jika rasio di bawah 0,90. Status mengikuti kolom `status`, bukan tanda rice balance.
-*Avoid*: untung/rugi, lebih/kurang
+**Surplus / Seimbang / Defisit (`surplus` / `balanced` / `defisit`)**:
+Kategori status satu provinsi. Surplus jika balance di atas 0 (rasio di atas 1); Seimbang (`balanced`) jika rasio antara 0,90 dan 1; Defisit jika rasio di bawah 0,90. Status mengikuti kolom `status`, bukan tanda neraca beras.
+*Avoid*: untung/rugi, lebih/kurang, Balanced (di teks UI)
 
 **Rekomendasi distribusi**:
 Pasangan pemasok–penerima beserta jumlah ton yang dialokasikan, dihasilkan algoritma matching dari data satu versi dataset. Rekomendasi bersifat potensial, bukan rencana logistik.

@@ -1,5 +1,5 @@
 /**
- * Kontrak data, query TanStack, dan helper unduhan untuk halaman Reports & Export (`/laporan`).
+ * Kontrak data, query TanStack, dan helper unduhan untuk halaman Pusat Laporan & Ekspor (`/laporan`).
  * Semua angka dan teks berasal dari API — tidak ada rumus atau kalkulasi di sini.
  */
 import { useQuery } from "@tanstack/react-query"
@@ -46,56 +46,56 @@ export interface KonfigurasiLaporan {
 export const KONFIGURASI_LAPORAN: KonfigurasiLaporan[] = [
   {
     jenis: "nasional",
-    judul: "National Rice Security Report",
+    judul: "Laporan Ketahanan Beras Nasional",
     deskripsi:
       "Ringkasan ketahanan pangan beras nasional: KPI utama, peta surplus–defisit, peringkat 5 provinsi tertinggi/terendah, serta batasan klaim.",
     formatTersedia: ["pdf"],
     butuhProvinsi: false,
     seksi: [
-      "KPI Nasional (produksi, kebutuhan, balance, rasio)",
+      "KPI Nasional (produksi, kebutuhan, neraca beras, rasio swasembada)",
       "Peta Surplus–Defisit 38 Provinsi",
-      "Top-5 Provinsi Surplus & Defisit",
+      "5 Provinsi Surplus & Defisit Tertinggi",
       "Ringkasan per Pulau & Batasan Klaim",
     ],
   },
   {
     jenis: "provinsi",
-    judul: "Regional Analysis Report",
+    judul: "Laporan Analisis Wilayah",
     deskripsi:
-      "Analisis satu provinsi: angka produksi, penduduk, konsumsi, rumus terisi, distribusi terkait, dan ringkasan kondisi wilayah.",
+      "Profil satu provinsi: angka produksi, penduduk, konsumsi, rumus terisi dari API, alur alokasi terkait, dan ringkasan kondisi wilayah.",
     formatTersedia: ["pdf"],
     butuhProvinsi: true,
     seksi: [
       "Profil Wilayah (kode BPS, pulau, jumlah penduduk)",
-      "Angka Produksi, Kebutuhan, Balance, Rasio & Status",
+      "Angka Produksi, Kebutuhan, Neraca Beras, Rasio & Status",
       "Langkah Perhitungan Terisi dari API",
       "Daftar Rekomendasi Distribusi Terkait Provinsi",
     ],
   },
   {
     jenis: "surplus-defisit",
-    judul: "Surplus-Deficit Report",
+    judul: "Laporan Surplus–Defisit",
     deskripsi:
-      "Daftar lengkap 38 provinsi dikelompokkan per status (surplus, balanced, defisit) beserta peta sebaran status.",
+      "Daftar lengkap 38 provinsi dikelompokkan per status (Surplus, Seimbang, Defisit) beserta peta sebaran status.",
     formatTersedia: ["pdf", "csv", "excel"],
     butuhProvinsi: false,
     seksi: [
       "Ringkasan Jumlah Provinsi per Status",
-      "Daftar 38 Provinsi per Status (Surplus / Balanced / Defisit)",
+      "Daftar 38 Provinsi per Status (Surplus / Seimbang / Defisit)",
       "Peta Sebaran Status Surplus–Defisit",
     ],
   },
   {
     jenis: "rekomendasi",
-    judul: "Distribution Recommendation Report",
+    judul: "Laporan Rekomendasi Distribusi",
     deskripsi:
-      "Tabel rekomendasi distribusi antarprovinsi, penjelasan deterministik tiap alokasi, dan peta garis aliran distribusi.",
+      "Tabel rekomendasi distribusi antarprovinsi, penjelasan deterministik tiap alokasi, dan peta alur alokasi berdasarkan jarak garis lurus.",
     formatTersedia: ["pdf", "csv", "excel"],
     butuhProvinsi: false,
     seksi: [
-      "Ringkasan Total Alokasi & Pasangan Provinsi",
-      "Tabel Rekomendasi Distribusi (Asal, Tujuan, Volume, Jarak)",
-      "Penjelasan Alokasi & Peta Garis Aliran",
+      "Ringkasan Total Alokasi & Jumlah Alur Alokasi",
+      "Tabel Rekomendasi Distribusi (Pemasok, Penerima, Volume, Jarak Garis Lurus)",
+      "Penjelasan Alokasi & Peta Alur Alokasi",
     ],
   },
 ]
@@ -145,7 +145,7 @@ export function describeReportError(err: unknown): ReportDownloadErrorInfo {
         kode: err.code,
         message:
           err.message ||
-          "Data laporan atau versi published untuk tahun/provinsi tersebut tidak ditemukan.",
+          "Data laporan atau versi dipublikasikan untuk tahun/provinsi tersebut tidak ditemukan.",
       }
     }
     if (err.code === "INVALID_PARAMS" || err.status === 400) {

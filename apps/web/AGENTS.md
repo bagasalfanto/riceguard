@@ -18,7 +18,7 @@ Panduan tambahan untuk berkas di `apps/web/`. Aturan root di `../../AGENTS.md` t
 | `features/*` | Halaman dan hook data per domain (`landing`, `dashboard`, `map`, `analysis`, `distribution`, `recommendations`, `trends`, `data`, `reports`, `forecast`, `admin`) |
 | `components/ui/` | Primitif shadcn/ui (Radix + Tailwind CSS v4) |
 | `components/layout/` | `PublicLayout`, `AdminLayout`, `Header`, `Footer`, `YearSelect`, `LimitationBanner` |
-| `components/map/` | `BaseMap`, `ProvinceLayer`, `FlowLines`, `MapLegend`, `ProvinceSearch` (Leaflet + GeoJSON) |
+| `components/map/` | `BaseMap`, `ProvinceLayer`, `FlowLines`, `FlowDetailSheet`, `MapLegend`, `ProvinceSearch` (Leaflet + GeoJSON) |
 | `components/charts/` | `ChartContainer` (tinggi tetap), `TrendLineChart` (Recharts) |
 | `hooks/` | `useTahun`, `useTema`, `useAdminSession` |
 | `lib/` | `api.ts`, `api-types.ts`, `tipe-api.ts`, `format.ts`, `status.ts`, `supabase.ts`, `utils.ts` |

@@ -2,12 +2,14 @@ import { Fragment, useEffect, useState, type FormEvent, type ReactNode } from "r
 import { useQueryClient } from "@tanstack/react-query"
 import {
   AlertCircle,
+  CheckCircle2,
   Database,
   ExternalLink,
   FileText,
   Loader2,
   Pencil,
   Plus,
+  RotateCcw,
   Save,
 } from "lucide-react"
 import { toast } from "sonner"
@@ -36,6 +38,7 @@ import {
 } from "@/features/admin/adminData"
 import { formatTanggalWaktuId, useDataSources } from "@/features/data/dataTransparencyData"
 import { apiPut } from "@/lib/api"
+import { formatAngka } from "@/lib/format"
 import type { ContentItem, SourceItem } from "@/lib/tipe-api"
 import { cn } from "@/lib/utils"
 
@@ -110,7 +113,7 @@ function MarkdownPreview({ markdown }: { markdown: string }) {
 
     if (stripped.startsWith("## ")) {
       blocks.push(
-        <h2 key={`h2-${i}`} className="text-lg font-semibold">
+        <h2 key={`h2-${i}`} className="font-display text-lg font-semibold">
           {renderInlineMarkdown(stripped.slice(3))}
         </h2>,
       )
@@ -120,9 +123,9 @@ function MarkdownPreview({ markdown }: { markdown: string }) {
 
     if (stripped.startsWith("# ")) {
       blocks.push(
-        <h1 key={`h1-${i}`} className="text-xl font-semibold">
+        <h2 key={`h1-${i}`} className="font-display text-xl font-semibold">
           {renderInlineMarkdown(stripped.slice(2))}
-        </h1>,
+        </h2>,
       )
       i += 1
       continue
@@ -177,7 +180,7 @@ function MarkdownPreview({ markdown }: { markdown: string }) {
     )
   }
 
-  return <div className="space-y-3">{blocks}</div>
+  return <div className="min-w-0 space-y-3 [overflow-wrap:anywhere]">{blocks}</div>
 }
 
 interface SourceDraftValues {
@@ -240,11 +243,24 @@ export function AdminContentPage() {
     }
   }
 
+  const activeContentMeta = contentItems.find((item) => item.key === selectedKey)
+  const isContentDirty = Boolean(
+    selectedKey &&
+      (!activeContentMeta ||
+        title !== activeContentMeta.title ||
+        bodyMd !== activeContentMeta.body_md),
+  )
+
+  function handleResetContent() {
+    if (!selectedKey) return
+    selectContentItem(selectedKey)
+  }
+
   async function handleSaveContent(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     const key = selectedKey.trim()
     if (!key) {
-      toast.error("Pilih atau buat key konten terlebih dahulu.")
+      toast.error("Pilih atau buat kunci konten terlebih dahulu.")
       return
     }
     if (!title.trim()) {
@@ -259,7 +275,7 @@ export function AdminContentPage() {
         body_md: bodyMd,
       })
       await invalidateContentQueries(queryClient)
-      toast.success(`Konten "${key}" berhasil disimpan dan langsung aktif di situs publik.`)
+      toast.success(`Konten "${key}" berhasil disimpan dan langsung tayang di situs publik.`)
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Gagal menyimpan konten.")
     } finally {
@@ -275,7 +291,9 @@ export function AdminContentPage() {
       .replace(/\s+/g, "_")
       .replace(/[^a-z0-9_-]/g, "")
     if (!clean) {
-      toast.error("Masukkan nama key yang valid (huruf kecil, angka, garis bawah, atau tanda hubung).")
+      toast.error(
+        "Masukkan nama kunci yang valid (huruf kecil, angka, garis bawah, atau tanda hubung).",
+      )
       return
     }
     setNewKeyOpen(false)
@@ -290,10 +308,20 @@ export function AdminContentPage() {
       instansi: source.instansi,
       tabel_resmi: source.tabel_resmi ?? "",
       tahun: source.tahun ? String(source.tahun) : "",
-      diperbarui: source.diperbarui ?? "",
+      diperbarui: source.diperbarui ? source.diperbarui.slice(0, 10) : "",
       url: source.url ?? "",
     })
   }
+
+  const isSourceDirty = Boolean(
+    editingSource &&
+      (sourceValues.nama !== editingSource.nama ||
+        sourceValues.instansi !== editingSource.instansi ||
+        sourceValues.tabel_resmi !== (editingSource.tabel_resmi ?? "") ||
+        sourceValues.tahun !== (editingSource.tahun ? String(editingSource.tahun) : "") ||
+        sourceValues.diperbarui !== (editingSource.diperbarui?.slice(0, 10) ?? "") ||
+        sourceValues.url !== (editingSource.url ?? "")),
+  )
 
   async function handleSaveSource(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -304,7 +332,10 @@ export function AdminContentPage() {
     }
 
     const parsedYear = sourceValues.tahun.trim() ? Number(sourceValues.tahun.trim()) : null
-    if (parsedYear !== null && (!Number.isInteger(parsedYear) || parsedYear < 1900 || parsedYear > 2100)) {
+    if (
+      parsedYear !== null &&
+      (!Number.isInteger(parsedYear) || parsedYear < 1900 || parsedYear > 2100)
+    ) {
       toast.error("Tahun sumber data tidak valid.")
       return
     }
@@ -329,34 +360,35 @@ export function AdminContentPage() {
     }
   }
 
-  const activeContentMeta = contentItems.find((item) => item.key === selectedKey)
   const missingPresets = CONTENT_KEY_PRESETS.filter(
     (preset) => !contentItems.some((item) => item.key === preset.key),
   )
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Kelola Konten &amp; Sumber Data</h1>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Perubahan konten narasi dan sumber data langsung berlaku di halaman publik tanpa
-          memerlukan deploy ulang, dan tercatat di audit log.
+      <header className="space-y-1">
+        <h1 className="font-display text-2xl leading-[1.2] font-bold tracking-[-0.02em] sm:text-[1.75rem]">
+          Pengelolaan Konten &amp; Sumber Data
+        </h1>
+        <p className="text-sm text-muted-foreground">
+          Perubahan konten narasi dan metadata sumber data langsung berlaku di halaman publik tanpa
+          deploy ulang, serta tercatat pada log aktivitas.
         </p>
-      </div>
+      </header>
 
-      <Tabs defaultValue="content">
+      <Tabs className="gap-4" defaultValue="content">
         <TabsList>
-          <TabsTrigger value="content">
+          <TabsTrigger className="tabular-nums" value="content">
             <FileText aria-hidden="true" className="size-4" />
-            Blok Konten ({contentItems.length})
+            Konten Beranda ({formatAngka(contentItems.length)})
           </TabsTrigger>
-          <TabsTrigger value="sources">
+          <TabsTrigger className="tabular-nums" value="sources">
             <Database aria-hidden="true" className="size-4" />
-            Sumber Data ({sources.length})
+            Sumber Data Resmi ({formatAngka(sources.length)})
           </TabsTrigger>
         </TabsList>
 
-        <TabsContent className="mt-4" value="content">
+        <TabsContent value="content">
           {contentQuery.error ? (
             <Alert variant="destructive">
               <AlertCircle aria-hidden="true" />
@@ -374,37 +406,39 @@ export function AdminContentPage() {
             </Alert>
           ) : (
             <div className="grid gap-6 lg:grid-cols-[260px_1fr]">
-              <Card className="h-fit">
-                <CardHeader className="pb-3">
+              <Card className="h-fit min-w-0 shadow-none" density="compact">
+                <CardHeader className="border-b">
                   <div className="flex items-center justify-between gap-2">
-                    <CardTitle className="text-base">Daftar Key</CardTitle>
+                    <CardTitle className="font-display text-base font-semibold tracking-[-0.015em]">
+                      Daftar Kunci
+                    </CardTitle>
                     <Button
                       onClick={() => setNewKeyOpen(true)}
-                      size="xs"
+                      size="sm"
                       type="button"
                       variant="outline"
                     >
-                      <Plus aria-hidden="true" className="size-3" />
+                      <Plus aria-hidden="true" className="size-3.5" />
                       Tambah
                     </Button>
                   </div>
                   <CardDescription>Pilih blok teks untuk disunting.</CardDescription>
                 </CardHeader>
-                <CardContent className="space-y-2">
+                <CardContent className="min-w-0 space-y-2">
                   {contentQuery.isLoading ? (
                     <div className="space-y-2">
-                      <Skeleton className="h-9 w-full" />
-                      <Skeleton className="h-9 w-full" />
-                      <Skeleton className="h-9 w-full" />
+                      <Skeleton className="h-10 w-full" />
+                      <Skeleton className="h-10 w-full" />
+                      <Skeleton className="h-10 w-full" />
                     </div>
                   ) : (
                     <>
-                      <div className="flex flex-col gap-1">
+                      <div className="flex min-w-0 flex-col gap-1">
                         {contentItems.map((item) => (
                           <button
                             key={item.key}
                             className={cn(
-                              "flex flex-col items-start rounded-md border px-3 py-2 text-left text-sm transition-colors",
+                              "flex w-full min-w-0 flex-col items-start rounded-lg border px-3 py-2 text-left text-sm transition-colors duration-150",
                               selectedKey === item.key
                                 ? "border-primary bg-primary/10 text-primary"
                                 : "border-transparent hover:bg-accent",
@@ -412,33 +446,43 @@ export function AdminContentPage() {
                             onClick={() => selectContentItem(item.key)}
                             type="button"
                           >
-                            <span className="font-mono text-xs font-semibold">{item.key}</span>
-                            <span className="line-clamp-1 text-xs text-muted-foreground">
+                            <span
+                              className="w-full truncate font-mono text-xs font-semibold"
+                              title={item.key}
+                            >
+                              {item.key}
+                            </span>
+                            <span
+                              className="line-clamp-1 w-full text-xs text-muted-foreground [overflow-wrap:anywhere]"
+                              title={item.title}
+                            >
                               {item.title}
                             </span>
                           </button>
                         ))}
                       </div>
 
-                      {selectedKey &&
-                      !contentItems.some((item) => item.key === selectedKey) ? (
-                        <div className="rounded-md border border-dashed border-primary/50 bg-primary/5 px-3 py-2 text-xs">
-                          <span className="font-mono font-semibold">{selectedKey}</span>
-                          <p className="text-muted-foreground">Key baru (belum disimpan)</p>
+                      {selectedKey && !contentItems.some((item) => item.key === selectedKey) ? (
+                        <div className="min-w-0 rounded-lg border border-dashed border-primary/50 bg-primary/5 px-3 py-2 text-xs">
+                          <p className="truncate font-mono font-semibold" title={selectedKey}>
+                            {selectedKey}
+                          </p>
+                          <p className="text-muted-foreground">Kunci baru (belum disimpan)</p>
                         </div>
                       ) : null}
 
                       {missingPresets.length > 0 ? (
-                        <div className="border-t pt-3">
-                          <p className="mb-1.5 text-xs font-medium text-muted-foreground">
+                        <div className="space-y-2 border-t pt-3">
+                          <p className="text-xs font-medium text-muted-foreground">
                             Preset Belum Dibuat
                           </p>
-                          <div className="flex flex-wrap gap-1">
+                          <div className="flex flex-wrap gap-2">
                             {missingPresets.map((preset) => (
                               <Button
                                 key={preset.key}
+                                className="max-w-full truncate font-mono text-xs"
                                 onClick={() => selectContentItem(preset.key)}
-                                size="xs"
+                                size="sm"
                                 type="button"
                                 variant="secondary"
                               >
@@ -453,33 +497,58 @@ export function AdminContentPage() {
                 </CardContent>
               </Card>
 
-              <Card>
+              <Card className="min-w-0 shadow-none">
                 <CardHeader>
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div>
-                      <CardTitle className="text-base">
+                    <div className="min-w-0 space-y-1">
+                      <CardTitle className="font-display text-base font-semibold tracking-[-0.015em] [overflow-wrap:anywhere]">
                         Editor Konten {selectedKey ? `· ${selectedKey}` : ""}
                       </CardTitle>
-                      <CardDescription>
+                      <CardDescription className="tabular-nums">
                         {activeContentMeta
                           ? `Terakhir diperbarui ${formatTanggalWaktuId(activeContentMeta.updated_at)}`
-                          : "Pilih atau tambah key untuk mulai menyunting."}
+                          : "Pilih atau tambah kunci konten untuk mulai menyunting."}
                       </CardDescription>
                     </div>
-                    {selectedKey ? (
-                      <Badge className="font-mono" variant="outline">
-                        {selectedKey}
-                      </Badge>
-                    ) : null}
+                    <div className="flex max-w-full flex-wrap items-center gap-2">
+                      {selectedKey ? (
+                        isContentDirty ? (
+                          <Badge
+                            className="border-status-balanced/40 bg-status-balanced/15 text-status-balanced-fg"
+                            variant="outline"
+                          >
+                            Belum disimpan
+                          </Badge>
+                        ) : (
+                          <Badge
+                            className="border-status-surplus/35 bg-status-surplus/12 text-status-surplus-fg"
+                            variant="outline"
+                          >
+                            <CheckCircle2 aria-hidden="true" className="size-3" />
+                            Tersimpan
+                          </Badge>
+                        )
+                      ) : null}
+                      {selectedKey ? (
+                        <Badge
+                          className="max-w-[200px] font-mono"
+                          title={selectedKey}
+                          variant="outline"
+                        >
+                          <span className="min-w-0 truncate">{selectedKey}</span>
+                        </Badge>
+                      ) : null}
+                    </div>
                   </div>
                 </CardHeader>
-                <CardContent>
+                <CardContent className="min-w-0">
                   <form className="space-y-4" onSubmit={(e) => void handleSaveContent(e)}>
                     <div className="space-y-1.5">
                       <Label htmlFor="content-title">Judul Blok</Label>
                       <Input
                         disabled={!selectedKey || savingContent}
                         id="content-title"
+                        maxLength={200}
                         onChange={(e) => setTitle(e.target.value)}
                         placeholder="Judul bagian konten"
                         required
@@ -487,18 +556,19 @@ export function AdminContentPage() {
                       />
                     </div>
 
-                    <Tabs defaultValue="editor">
+                    <Tabs className="gap-3" defaultValue="editor">
                       <TabsList>
                         <TabsTrigger value="editor">Editor Markdown</TabsTrigger>
                         <TabsTrigger value="preview">Pratinjau Hasil</TabsTrigger>
                         <TabsTrigger value="split">Berdampingan</TabsTrigger>
                       </TabsList>
 
-                      <TabsContent className="mt-3" value="editor">
+                      <TabsContent value="editor">
                         <Textarea
                           className="min-h-64 font-mono text-sm"
                           disabled={!selectedKey || savingContent}
                           id="content-body"
+                          maxLength={20000}
                           onChange={(e) => setBodyMd(e.target.value)}
                           placeholder="Tulis isi Markdown di sini (boleh dikosongkan untuk mengosongkan blok)..."
                           rows={12}
@@ -506,31 +576,46 @@ export function AdminContentPage() {
                         />
                       </TabsContent>
 
-                      <TabsContent className="mt-3" value="preview">
-                        <div className="min-h-64 rounded-lg border bg-card p-4">
+                      <TabsContent value="preview">
+                        <div className="min-h-64 min-w-0 rounded-xl border bg-muted/20 p-4 [overflow-wrap:anywhere]">
                           <MarkdownPreview markdown={bodyMd} />
                         </div>
                       </TabsContent>
 
-                      <TabsContent className="mt-3" value="split">
+                      <TabsContent value="split">
                         <div className="grid gap-4 md:grid-cols-2">
                           <Textarea
-                            className="min-h-64 font-mono text-sm"
+                            className="min-h-64 min-w-0 font-mono text-sm"
                             disabled={!selectedKey || savingContent}
+                            maxLength={20000}
                             onChange={(e) => setBodyMd(e.target.value)}
                             placeholder="Tulis isi Markdown..."
                             rows={12}
                             value={bodyMd}
                           />
-                          <div className="min-h-64 rounded-lg border bg-card p-4">
+                          <div className="min-h-64 min-w-0 rounded-xl border bg-muted/20 p-4 [overflow-wrap:anywhere]">
                             <MarkdownPreview markdown={bodyMd} />
                           </div>
                         </div>
                       </TabsContent>
                     </Tabs>
 
-                    <div className="flex justify-end">
-                      <Button disabled={!selectedKey || savingContent} type="submit">
+                    <div className="flex flex-wrap items-center justify-end gap-2 border-t pt-4">
+                      {isContentDirty && activeContentMeta ? (
+                        <Button
+                          disabled={savingContent}
+                          onClick={handleResetContent}
+                          type="button"
+                          variant="outline"
+                        >
+                          <RotateCcw aria-hidden="true" className="size-4" />
+                          Batalkan Perubahan
+                        </Button>
+                      ) : null}
+                      <Button
+                        disabled={!selectedKey || savingContent || !isContentDirty}
+                        type="submit"
+                      >
                         {savingContent ? (
                           <>
                             <Loader2 aria-hidden="true" className="size-4 animate-spin" />
@@ -551,65 +636,71 @@ export function AdminContentPage() {
           )}
         </TabsContent>
 
-        <TabsContent className="mt-4" value="sources">
+        <TabsContent value="sources">
           {sourcesQuery.error ? (
             <Alert variant="destructive">
               <AlertCircle aria-hidden="true" />
               <AlertTitle>Gagal memuat sumber data</AlertTitle>
-              <AlertDescription>
-                {sourcesQuery.error instanceof Error
-                  ? sourcesQuery.error.message
-                  : "Terjadi kesalahan."}
+              <AlertDescription className="flex flex-wrap items-center justify-between gap-2">
+                <span>
+                  {sourcesQuery.error instanceof Error
+                    ? sourcesQuery.error.message
+                    : "Terjadi kesalahan."}
+                </span>
+                <Button onClick={() => void sourcesQuery.refetch()} size="sm" variant="outline">
+                  Coba Lagi
+                </Button>
               </AlertDescription>
             </Alert>
           ) : sourcesQuery.isLoading ? (
-            <div className="space-y-3">
-              <Skeleton className="h-24 w-full" />
-              <Skeleton className="h-24 w-full" />
+            <div className="grid gap-4 md:grid-cols-2">
+              <Skeleton className="h-32 w-full" />
+              <Skeleton className="h-32 w-full" />
             </div>
           ) : sources.length === 0 ? (
-            <Card>
-              <CardContent className="py-10 text-center text-sm text-muted-foreground">
-                Belum ada sumber data terdaftar.
-              </CardContent>
-            </Card>
+            <div className="rounded-xl border bg-card py-10 text-center text-sm text-muted-foreground">
+              Belum ada sumber data terdaftar.
+            </div>
           ) : (
             <div className="grid gap-4 md:grid-cols-2">
               {sources.map((src) => (
-                <Card key={src.id}>
-                  <CardHeader className="pb-3">
+                <Card key={src.id} className="min-w-0 shadow-none" density="compact">
+                  <CardHeader className="border-b">
                     <div className="flex items-start justify-between gap-2">
-                      <div>
-                        <CardTitle className="text-base">{src.nama}</CardTitle>
-                        <CardDescription>
+                      <div className="min-w-0 flex-1 space-y-1">
+                        <CardTitle className="font-display text-base font-semibold tracking-[-0.015em] [overflow-wrap:anywhere]">
+                          {src.nama}
+                        </CardTitle>
+                        <CardDescription className="[overflow-wrap:anywhere]">
                           {src.instansi} · <span className="font-mono text-xs">{src.key}</span>
                         </CardDescription>
                       </div>
                       <Button
+                        className="shrink-0"
                         onClick={() => openSourceEditor(src)}
-                        size="xs"
+                        size="sm"
                         type="button"
                         variant="outline"
                       >
-                        <Pencil aria-hidden="true" className="size-3" />
+                        <Pencil aria-hidden="true" className="size-3.5" />
                         Edit
                       </Button>
                     </div>
                   </CardHeader>
-                  <CardContent className="space-y-1.5 text-sm">
-                    <p className="text-xs text-muted-foreground">
+                  <CardContent className="min-w-0 space-y-2 text-sm">
+                    <p className="text-xs text-muted-foreground [overflow-wrap:anywhere]">
                       Tabel resmi:{" "}
                       <span className="text-foreground">{src.tabel_resmi || "—"}</span>
                     </p>
-                    <p className="text-xs text-muted-foreground">
+                    <p className="text-xs text-muted-foreground tabular-nums [overflow-wrap:anywhere]">
                       Tahun acuan:{" "}
-                      <span className="font-mono text-foreground">{src.tahun ?? "—"}</span> ·
+                      <span className="font-medium text-foreground">{src.tahun ?? "—"}</span> ·
                       Diperbarui:{" "}
                       <span className="text-foreground">{src.diperbarui || "—"}</span>
                     </p>
                     {src.url ? (
                       <a
-                        className="inline-flex items-center gap-1 pt-1 text-xs text-primary underline underline-offset-4"
+                        className="inline-flex items-center gap-1 pt-1 text-xs font-medium text-primary underline underline-offset-4"
                         href={src.url}
                         rel="noopener noreferrer"
                         target="_blank"
@@ -629,16 +720,19 @@ export function AdminContentPage() {
       <Dialog onOpenChange={setNewKeyOpen} open={newKeyOpen}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Tambah Key Konten Baru</DialogTitle>
+            <DialogTitle>Tambah Kunci Konten Baru</DialogTitle>
             <DialogDescription>
-              Masukkan identifier key (misalnya <code>hero</code>, <code>about</code>,{" "}
-              <code>faq</code>).
+              Masukkan identifier kunci (misalnya{" "}
+              <code className="font-mono text-xs">hero</code>,{" "}
+              <code className="font-mono text-xs">about</code>,{" "}
+              <code className="font-mono text-xs">limitations</code>).
             </DialogDescription>
           </DialogHeader>
           <form className="space-y-4" onSubmit={handleAddNewKey}>
             <div className="space-y-1.5">
-              <Label htmlFor="new-content-key">Key Konten</Label>
+              <Label htmlFor="new-content-key">Kunci Konten</Label>
               <Input
+                className="font-mono text-sm"
                 id="new-content-key"
                 onChange={(e) => setNewKeyInput(e.target.value)}
                 placeholder="mis. methodology"
@@ -650,7 +744,7 @@ export function AdminContentPage() {
               <Button onClick={() => setNewKeyOpen(false)} type="button" variant="outline">
                 Batal
               </Button>
-              <Button type="submit">Lanjut Edit</Button>
+              <Button type="submit">Lanjut Sunting</Button>
             </DialogFooter>
           </form>
         </DialogContent>
@@ -664,9 +758,20 @@ export function AdminContentPage() {
       >
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Edit Sumber Data ({editingSource?.key})</DialogTitle>
+            <DialogTitle className="flex min-w-0 flex-wrap items-center gap-2 [overflow-wrap:anywhere]">
+              <span>Edit Sumber Data</span>
+              {editingSource ? (
+                <Badge
+                  className="max-w-[200px] font-mono text-xs"
+                  title={editingSource.key}
+                  variant="outline"
+                >
+                  <span className="min-w-0 truncate">{editingSource.key}</span>
+                </Badge>
+              ) : null}
+            </DialogTitle>
             <DialogDescription>
-              Metadata ini tampil di halaman Landing dan halaman Data &amp; Metodologi.
+              Metadata ini tampil di halaman Beranda dan halaman Data &amp; Metodologi.
             </DialogDescription>
           </DialogHeader>
           <form className="space-y-3" onSubmit={(e) => void handleSaveSource(e)}>
@@ -674,6 +779,7 @@ export function AdminContentPage() {
               <Label htmlFor="src-nama">Nama Sumber</Label>
               <Input
                 id="src-nama"
+                maxLength={200}
                 onChange={(e) => setSourceValues((p) => ({ ...p, nama: e.target.value }))}
                 required
                 value={sourceValues.nama}
@@ -683,6 +789,7 @@ export function AdminContentPage() {
               <Label htmlFor="src-instansi">Instansi</Label>
               <Input
                 id="src-instansi"
+                maxLength={200}
                 onChange={(e) => setSourceValues((p) => ({ ...p, instansi: e.target.value }))}
                 required
                 value={sourceValues.instansi}
@@ -692,9 +799,8 @@ export function AdminContentPage() {
               <Label htmlFor="src-tabel">Tabel Resmi</Label>
               <Input
                 id="src-tabel"
-                onChange={(e) =>
-                  setSourceValues((p) => ({ ...p, tabel_resmi: e.target.value }))
-                }
+                maxLength={200}
+                onChange={(e) => setSourceValues((p) => ({ ...p, tabel_resmi: e.target.value }))}
                 value={sourceValues.tabel_resmi}
               />
             </div>
@@ -703,19 +809,19 @@ export function AdminContentPage() {
                 <Label htmlFor="src-tahun">Tahun</Label>
                 <Input
                   id="src-tahun"
+                  max={2100}
+                  min={1900}
                   onChange={(e) => setSourceValues((p) => ({ ...p, tahun: e.target.value }))}
                   type="number"
                   value={sourceValues.tahun}
                 />
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor="src-diperbarui">Diperbarui (YYYY-MM-DD)</Label>
+                <Label htmlFor="src-diperbarui">Diperbarui</Label>
                 <Input
                   id="src-diperbarui"
-                  onChange={(e) =>
-                    setSourceValues((p) => ({ ...p, diperbarui: e.target.value }))
-                  }
-                  placeholder="2025-11-01"
+                  onChange={(e) => setSourceValues((p) => ({ ...p, diperbarui: e.target.value }))}
+                  type="date"
                   value={sourceValues.diperbarui}
                 />
               </div>
@@ -724,6 +830,7 @@ export function AdminContentPage() {
               <Label htmlFor="src-url">URL Resmi</Label>
               <Input
                 id="src-url"
+                maxLength={2048}
                 onChange={(e) => setSourceValues((p) => ({ ...p, url: e.target.value }))}
                 placeholder="https://..."
                 type="url"
@@ -739,7 +846,7 @@ export function AdminContentPage() {
               >
                 Batal
               </Button>
-              <Button disabled={savingSource} type="submit">
+              <Button disabled={savingSource || !isSourceDirty} type="submit">
                 {savingSource ? (
                   <>
                     <Loader2 aria-hidden="true" className="size-4 animate-spin" />

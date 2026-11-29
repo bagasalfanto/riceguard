@@ -15,6 +15,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table"
+import { TablePager, usePaginasi } from "@/components/ui/table-pager"
 import {
   useDistanceMatrix,
   useDistributionSuppliers,
@@ -24,6 +25,8 @@ import {
 } from "@/features/distribution/distributionData"
 import { formatAngka, formatKm, formatTon } from "@/lib/format"
 import { cn } from "@/lib/utils"
+
+const MAX_MATRIX_SIZE = 40
 
 export interface DistanceMatrixProps {
   defisitList: DeficitProvinceItem[]
@@ -68,6 +71,12 @@ export function DistanceMatrix({
   const suppliersQuery = useDistributionSuppliers(selectedDeficitCode, tahun)
   const matrixQuery = useDistanceMatrix(tahun)
 
+  const supplierItems = suppliersQuery.data?.items ?? []
+  const supplierPager = usePaginasi(
+    supplierItems,
+    `${selectedDeficitCode}-${tahun ?? ""}-${supplierItems.length}`,
+  )
+
   const deficitByCode = useMemo(() => {
     const map = new Map<string, DeficitProvinceItem>()
     for (const item of defisitList) map.set(item.kode_bps, item)
@@ -89,11 +98,17 @@ export function DistanceMatrix({
   }, [recommendations])
 
   const { minKm, maxKm } = useMemo(() => {
-    const rows = matrixQuery.data?.jarak_km ?? []
+    const data = matrixQuery.data
+    if (!data) return { minKm: 0, maxKm: 0 }
+    const rowLimit = Math.min(data.baris.length, MAX_MATRIX_SIZE)
+    const colLimit = Math.min(data.kolom.length, MAX_MATRIX_SIZE)
     let min = Number.POSITIVE_INFINITY
     let max = Number.NEGATIVE_INFINITY
-    for (const row of rows) {
-      for (const val of row) {
+    for (let r = 0; r < rowLimit; r += 1) {
+      const row = data.jarak_km[r] ?? []
+      for (let c = 0; c < colLimit; c += 1) {
+        const val = row[c]
+        if (typeof val !== "number" || !Number.isFinite(val)) continue
         if (val < min) min = val
         if (val > max) max = val
       }
@@ -106,11 +121,14 @@ export function DistanceMatrix({
 
   if (defisitList.length === 0 || surplusList.length === 0) {
     return (
-      <Card className="py-4" id="matriks-jarak">
-        <CardHeader className="px-4">
-          <CardTitle className="text-base">Matriks Jarak &amp; Kandidat Pemasok</CardTitle>
+      <Card className="shadow-none" density="compact" id="matriks-jarak">
+        <CardHeader>
+          <CardTitle className="font-display text-base font-bold">
+            Matriks Jarak Garis Lurus &amp; Kandidat Pemasok
+          </CardTitle>
           <CardDescription>
-            Tidak ada pasangan provinsi surplus dan defisit untuk disusun ke matriks jarak.
+            Tidak ada pasangan provinsi surplus dan defisit untuk disusun ke matriks jarak garis
+            lurus.
           </CardDescription>
         </CardHeader>
       </Card>
@@ -119,29 +137,44 @@ export function DistanceMatrix({
 
   const suppliersData = suppliersQuery.data
   const matrixData = matrixQuery.data
+  const visibleBaris = matrixData ? matrixData.baris.slice(0, MAX_MATRIX_SIZE) : []
+  const visibleKolom = matrixData ? matrixData.kolom.slice(0, MAX_MATRIX_SIZE) : []
+  const isMatrixTruncated =
+    Boolean(matrixData) &&
+    (matrixData!.baris.length > MAX_MATRIX_SIZE || matrixData!.kolom.length > MAX_MATRIX_SIZE)
+  const showHeatmapLegend =
+    !matrixQuery.isLoading &&
+    !matrixQuery.error &&
+    Boolean(matrixData) &&
+    visibleBaris.length > 0 &&
+    visibleKolom.length > 0
 
   return (
-    <section aria-label="Matriks jarak garis lurus dan peringkat pemasok" className="space-y-4" id="matriks-jarak">
+    <section
+      aria-label="Matriks jarak garis lurus dan peringkat pemasok"
+      className="space-y-4"
+      id="matriks-jarak"
+    >
       {/* 1. Selector Defisit + Peringkat Pemasok Terurut Jarak */}
-      <Card className="gap-4 overflow-hidden py-4">
-        <CardHeader className="px-4">
+      <Card className="overflow-hidden shadow-none" density="flush">
+        <CardHeader className="border-b px-4 sm:px-5">
           <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
-            <div>
-              <CardTitle className="flex items-center gap-2 text-base">
-                <ListOrdered aria-hidden="true" className="size-4 text-primary" />
+            <div className="min-w-0 space-y-1">
+              <CardTitle className="flex items-center gap-2 font-display text-base font-bold">
+                <ListOrdered aria-hidden="true" className="size-4 shrink-0 text-primary" />
                 Kandidat Pemasok Terurut Jarak Garis Lurus
               </CardTitle>
-              <CardDescription className="mt-1">
+              <CardDescription>
                 Daftar seluruh {surplusList.length} provinsi surplus diurutkan dari jarak garis
-                lurus terdekat menuju provinsi defisit terpilih.
+                lurus terdekat menuju provinsi defisit terpilih (bukan jarak jalan atau laut).
               </CardDescription>
             </div>
 
-            <label className="flex flex-col gap-1 text-xs sm:flex-row sm:items-center sm:gap-2">
-              <span className="font-medium text-muted-foreground">Provinsi defisit:</span>
+            <label className="flex min-w-0 max-w-full flex-col gap-1 text-xs sm:flex-row sm:items-center sm:gap-2">
+              <span className="shrink-0 font-medium text-muted-foreground">Provinsi defisit:</span>
               <select
                 aria-label="Pilih provinsi defisit untuk melihat peringkat pemasok"
-                className="h-9 min-w-[240px] rounded-md border bg-background px-2.5 text-xs font-medium text-foreground focus-visible:outline-2 focus-visible:outline-ring"
+                className="h-9 w-full min-w-0 max-w-full rounded-lg border bg-background px-2.5 text-xs font-medium text-foreground focus-visible:outline-2 focus-visible:outline-ring sm:w-auto sm:min-w-[240px] sm:max-w-[360px]"
                 onChange={(e) => onSelectDeficit(e.target.value)}
                 value={selectedDeficitCode}
               >
@@ -154,17 +187,18 @@ export function DistanceMatrix({
             </label>
           </div>
 
-          {suppliersData ? (
-            <div className="mt-1 flex flex-wrap items-center justify-between gap-2 rounded-lg border bg-muted/35 px-3 py-2 text-xs">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="font-semibold text-foreground">
+          {suppliersData?.penerima ? (
+            <div className="mt-2 flex flex-wrap items-center justify-between gap-2 rounded-xl bg-muted/45 px-4 py-3 text-xs [overflow-wrap:anywhere]">
+              <div className="flex min-w-0 flex-wrap items-center gap-2">
+                <span className="font-semibold text-foreground [overflow-wrap:anywhere]">
                   {suppliersData.penerima.provinsi}
                 </span>
-                <span className="text-muted-foreground">
-                  {suppliersData.penerima.pulau} &middot; BPS {suppliersData.penerima.kode_bps}
+                <span className="text-muted-foreground [overflow-wrap:anywhere]">
+                  {suppliersData.penerima.pulau} &middot;{" "}
+                  <span className="font-mono">BPS {suppliersData.penerima.kode_bps}</span>
                 </span>
                 <Badge
-                  className="border-status-defisit/40 bg-status-defisit/10 text-status-defisit tabular-nums"
+                  className="border-status-defisit/35 bg-status-defisit/12 text-status-defisit-fg tabular-nums"
                   variant="outline"
                 >
                   Defisit {formatTon(suppliersData.penerima.defisit_ton, 2)}
@@ -174,7 +208,7 @@ export function DistanceMatrix({
                 </Badge>
               </div>
               <Link
-                className="inline-flex items-center gap-1 font-medium text-primary hover:underline"
+                className="inline-flex shrink-0 items-center gap-1 font-medium text-primary hover:underline"
                 to={`/analisis/${suppliersData.penerima.kode_bps}${tahunSuffix}`}
               >
                 Buka detail provinsi
@@ -186,7 +220,7 @@ export function DistanceMatrix({
 
         <CardContent className="px-0">
           {suppliersQuery.error ? (
-            <div className="px-4">
+            <div className="px-4 sm:px-5">
               <Alert variant="destructive">
                 <AlertCircle aria-hidden="true" />
                 <AlertTitle>Gagal memuat daftar pemasok</AlertTitle>
@@ -208,146 +242,165 @@ export function DistanceMatrix({
               </Alert>
             </div>
           ) : suppliersQuery.isLoading || !suppliersData ? (
-            <div className="space-y-2 px-4">
+            <div className="space-y-2 px-4 sm:px-5">
               <Skeleton className="h-9 w-full" />
               <Skeleton className="h-64 w-full" />
             </div>
           ) : suppliersData.items.length === 0 ? (
-            <div className="mx-4 rounded-lg border bg-muted/35 p-4 text-xs text-muted-foreground">
+            <div className="mx-4 rounded-xl bg-muted/45 p-4 text-xs text-muted-foreground sm:mx-5">
               Tidak ada kandidat pemasok surplus yang tersedia untuk provinsi ini.
             </div>
           ) : (
-            <Table className="text-xs">
-              <TableHeader>
-                <TableRow>
-                  <TableHead className="w-10 pl-4">#</TableHead>
-                  <TableHead>Pemasok (Surplus)</TableHead>
-                  <TableHead className="text-right">Jarak Garis Lurus</TableHead>
-                  <TableHead>Koneksi</TableHead>
-                  <TableHead className="text-right">Total Surplus</TableHead>
-                  <TableHead className="text-right">Sisa Surplus</TableHead>
-                  <TableHead className="pr-4 text-right">Status di Rekomendasi</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {suppliersData.items.map((item, idx) => (
-                  <TableRow
-                    className={cn(item.dipakai_di_rekomendasi && "bg-primary/5 hover:bg-primary/10")}
-                    key={item.kode_bps}
-                  >
-                    <TableCell className="pl-4 text-muted-foreground tabular-nums">
-                      {idx + 1}
-                    </TableCell>
-                    <TableCell>
-                      <Link
-                        className="group inline-flex flex-col hover:underline"
-                        to={`/analisis/${item.kode_bps}${tahunSuffix}`}
+            <>
+              <div className="overflow-x-auto">
+                <Table className="text-xs">
+                  <TableHeader className="bg-muted/45">
+                    <TableRow>
+                      <TableHead className="w-10 pl-4 sm:pl-5">#</TableHead>
+                      <TableHead>Pemasok (Surplus)</TableHead>
+                      <TableHead className="text-right">Jarak Garis Lurus</TableHead>
+                      <TableHead>Koneksi</TableHead>
+                      <TableHead className="text-right">Total Surplus</TableHead>
+                      <TableHead className="text-right">Sisa Surplus</TableHead>
+                      <TableHead className="pr-4 text-right sm:pr-5">Status di Rekomendasi</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {supplierPager.pageItems.map((item, idx) => (
+                      <TableRow
+                        className={cn(
+                          "transition-colors hover:bg-accent/45",
+                          item.dipakai_di_rekomendasi && "bg-primary/6 hover:bg-primary/10",
+                        )}
+                        key={item.kode_bps}
                       >
-                        <span className="font-medium text-foreground group-hover:text-primary">
-                          {item.provinsi}
-                        </span>
-                        <span className="text-[11px] text-muted-foreground">
-                          {item.pulau} &middot; BPS {item.kode_bps}
-                        </span>
-                      </Link>
-                    </TableCell>
-                    <TableCell className="text-right font-semibold tabular-nums">
-                      {formatKm(item.jarak_km, 1)}
-                    </TableCell>
-                    <TableCell>
-                      <Badge variant={item.satu_pulau ? "secondary" : "outline"}>
-                        {item.satu_pulau ? "Satu pulau" : "Lintas pulau"}
-                      </Badge>
-                    </TableCell>
-                    <TableCell className="text-right tabular-nums">
-                      {formatTon(item.surplus_ton)}
-                    </TableCell>
-                    <TableCell
-                      className={cn(
-                        "text-right tabular-nums",
-                        item.sisa_ton <= 0.01
-                          ? "text-muted-foreground"
-                          : "font-medium text-status-surplus",
-                      )}
-                    >
-                      {formatTon(item.sisa_ton)}
-                    </TableCell>
-                    <TableCell className="pr-4 text-right">
-                      {item.dipakai_di_rekomendasi ? (
-                        <div className="inline-flex items-center justify-end gap-1.5">
-                          <Badge
-                            className="gap-1 border-status-surplus/40 bg-status-surplus/10 text-status-surplus tabular-nums"
-                            variant="outline"
+                        <TableCell className="pl-4 text-muted-foreground tabular-nums sm:pl-5">
+                          {supplierPager.offset + idx + 1}
+                        </TableCell>
+                        <TableCell>
+                          <Link
+                            className="group inline-flex min-w-0 max-w-[220px] flex-col hover:underline"
+                            title={`${item.provinsi} (${item.pulau})`}
+                            to={`/analisis/${item.kode_bps}${tahunSuffix}`}
                           >
-                            <CheckCircle2 aria-hidden="true" className="size-3" />
-                            Dipakai ({formatTon(item.alokasi_ton)})
+                            <span
+                              className="line-clamp-2 min-w-0 max-w-[220px] whitespace-normal font-semibold text-foreground [overflow-wrap:anywhere] group-hover:text-primary"
+                              title={item.provinsi}
+                            >
+                              {item.provinsi}
+                            </span>
+                            <span
+                              className="line-clamp-2 min-w-0 max-w-[220px] whitespace-normal text-[11px] text-muted-foreground [overflow-wrap:anywhere]"
+                              title={item.pulau}
+                            >
+                              {item.pulau} &middot;{" "}
+                              <span className="font-mono">BPS {item.kode_bps}</span>
+                            </span>
+                          </Link>
+                        </TableCell>
+                        <TableCell className="text-right font-semibold tabular-nums">
+                          {formatKm(item.jarak_km, 1)}
+                        </TableCell>
+                        <TableCell>
+                          <Badge variant={item.satu_pulau ? "secondary" : "outline"}>
+                            {item.satu_pulau ? "Satu pulau" : "Lintas pulau"}
                           </Badge>
-                        </div>
-                      ) : (
-                        <span className="text-[11px] text-muted-foreground">Tidak dipakai</span>
-                      )}
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
+                        </TableCell>
+                        <TableCell className="text-right tabular-nums">
+                          {formatTon(item.surplus_ton)}
+                        </TableCell>
+                        <TableCell
+                          className={cn(
+                            "text-right tabular-nums",
+                            Number.isFinite(item.sisa_ton) && item.sisa_ton <= 0.01
+                              ? "text-muted-foreground"
+                              : "font-medium text-status-surplus-fg",
+                          )}
+                        >
+                          {formatTon(item.sisa_ton)}
+                        </TableCell>
+                        <TableCell className="pr-4 text-right sm:pr-5">
+                          {item.dipakai_di_rekomendasi ? (
+                            <div className="inline-flex items-center justify-end gap-1.5">
+                              <Badge
+                                className="gap-1 border-status-surplus/35 bg-status-surplus/12 text-status-surplus-fg tabular-nums"
+                                variant="outline"
+                              >
+                                <CheckCircle2 aria-hidden="true" className="size-3" />
+                                Dipakai ({formatTon(item.alokasi_ton)})
+                              </Badge>
+                            </div>
+                          ) : (
+                            <span className="text-[11px] text-muted-foreground">Tidak dipakai</span>
+                          )}
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </div>
+              <TablePager {...supplierPager} onPageChange={supplierPager.setPage} />
+            </>
           )}
         </CardContent>
       </Card>
 
-      {/* 2. Heatmap Matriks Jarak 20 x 17 */}
-      <Card className="gap-3 py-4">
-        <CardHeader className="px-4">
+      {/* 2. Heatmap Matriks Jarak */}
+      <Card className="shadow-none" density="compact">
+        <CardHeader className="px-4 sm:px-5">
           <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
-            <div>
-              <CardTitle className="flex items-center gap-2 text-base">
-                <Grid3X3 aria-hidden="true" className="size-4 text-primary" />
+            <div className="min-w-0 space-y-1">
+              <CardTitle className="flex items-center gap-2 font-display text-base font-bold">
+                <Grid3X3 aria-hidden="true" className="size-4 shrink-0 text-primary" />
                 Matriks Jarak Garis Lurus ({defisitList.length} Defisit &times;{" "}
                 {surplusList.length} Surplus)
               </CardTitle>
-              <CardDescription className="mt-1">
-                Satuan km (1 desimal). Klik baris provinsi defisit untuk memuat peringkat pemasok di
-                atas. Sel berbingkai menandakan pasangan pada rekomendasi resmi.
+              <CardDescription>
+                Satuan km (1 desimal, bukan jarak jalan atau laut). Klik baris provinsi defisit
+                untuk memuat peringkat pemasok di atas. Sel berbingkai menandakan pasangan alokasi
+                resmi.
               </CardDescription>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2 text-[11px] text-muted-foreground">
-              <span className="inline-flex items-center gap-1">
-                <span
-                  aria-hidden="true"
-                  className="size-3 rounded-xs border"
-                  style={heatCellStyle(minKm, minKm, maxKm)}
-                />
-                Dekat ({formatKm(minKm, 1)})
-              </span>
-              <span className="inline-flex items-center gap-1">
-                <span
-                  aria-hidden="true"
-                  className="size-3 rounded-xs border"
-                  style={heatCellStyle((minKm + maxKm) / 2, minKm, maxKm)}
-                />
-                Sedang
-              </span>
-              <span className="inline-flex items-center gap-1">
-                <span
-                  aria-hidden="true"
-                  className="size-3 rounded-xs border"
-                  style={heatCellStyle(maxKm, minKm, maxKm)}
-                />
-                Jauh ({formatKm(maxKm, 1)})
-              </span>
-              <span className="inline-flex items-center gap-1">
-                <span
-                  aria-hidden="true"
-                  className="size-3 rounded-xs border-2 border-primary bg-primary/15"
-                />
-                Pasangan resmi
-              </span>
-            </div>
+            {showHeatmapLegend ? (
+              <div className="flex flex-wrap items-center gap-2 text-[11px] text-muted-foreground">
+                <span className="inline-flex items-center gap-1">
+                  <span
+                    aria-hidden="true"
+                    className="size-3 rounded-xs border"
+                    style={heatCellStyle(minKm, minKm, maxKm)}
+                  />
+                  Dekat ({formatKm(minKm, 1)})
+                </span>
+                <span className="inline-flex items-center gap-1">
+                  <span
+                    aria-hidden="true"
+                    className="size-3 rounded-xs border"
+                    style={heatCellStyle((minKm + maxKm) / 2, minKm, maxKm)}
+                  />
+                  Sedang
+                </span>
+                <span className="inline-flex items-center gap-1">
+                  <span
+                    aria-hidden="true"
+                    className="size-3 rounded-xs border"
+                    style={heatCellStyle(maxKm, minKm, maxKm)}
+                  />
+                  Jauh ({formatKm(maxKm, 1)})
+                </span>
+                <span className="inline-flex items-center gap-1">
+                  <span
+                    aria-hidden="true"
+                    className="size-3 rounded-xs border-2 border-primary bg-primary/15"
+                  />
+                  Pasangan resmi
+                </span>
+              </div>
+            ) : null}
           </div>
         </CardHeader>
 
-        <CardContent className="px-4">
+        <CardContent className="px-4 sm:px-5">
           {matrixQuery.error ? (
             <Alert variant="destructive">
               <AlertCircle aria-hidden="true" />
@@ -369,34 +422,36 @@ export function DistanceMatrix({
               </AlertDescription>
             </Alert>
           ) : matrixQuery.isLoading || !matrixData ? (
-            <Skeleton className="h-80 w-full rounded-lg" />
-          ) : matrixData.baris.length === 0 || matrixData.kolom.length === 0 ? (
-            <div className="rounded-lg border bg-muted/35 p-4 text-xs text-muted-foreground">
+            <Skeleton className="h-80 w-full rounded-xl" />
+          ) : visibleBaris.length === 0 || visibleKolom.length === 0 ? (
+            <div className="rounded-xl bg-muted/45 p-4 text-xs text-muted-foreground">
               Matriks jarak belum tersedia untuk tahun ini.
             </div>
           ) : (
             <div className="space-y-2">
-              <div className="relative w-full overflow-x-auto rounded-lg border">
+              <div className="relative isolate z-0 max-h-[460px] w-full overflow-auto rounded-xl border">
                 <table
-                  aria-label={`Matriks jarak garis lurus ${matrixData.baris.length} provinsi defisit terhadap ${matrixData.kolom.length} provinsi surplus`}
+                  aria-label={`Matriks jarak garis lurus ${visibleBaris.length} provinsi defisit terhadap ${visibleKolom.length} provinsi surplus`}
                   className="w-full border-collapse text-[11px]"
                 >
-                  <thead>
-                    <tr className="border-b bg-muted/60">
+                  <thead className="sticky top-0 z-20 bg-muted">
+                    <tr className="border-b bg-muted">
                       <th
-                        className="sticky left-0 z-20 min-w-[190px] border-r bg-muted px-2.5 py-2 text-left font-semibold text-foreground"
+                        className="sticky top-0 left-0 z-30 min-w-[120px] max-w-[140px] border-r bg-muted px-2.5 py-2 text-left font-semibold text-foreground sm:min-w-[190px] sm:max-w-[220px]"
                         scope="col"
                       >
                         <span className="inline-flex items-center gap-1">
-                          <Ruler aria-hidden="true" className="size-3 text-primary" />
-                          Defisit &darr; / Surplus &rarr; ({matrixData.satuan})
+                          <Ruler aria-hidden="true" className="size-3 shrink-0 text-primary" />
+                          <span>
+                            Defisit &darr; / Surplus &rarr; ({matrixData.satuan})
+                          </span>
                         </span>
                       </th>
-                      {matrixData.kolom.map((surplusKode) => {
+                      {visibleKolom.map((surplusKode) => {
                         const sup = surplusByCode.get(surplusKode)
                         return (
                           <th
-                            className="min-w-[82px] border-r px-1.5 py-2 text-right font-medium text-foreground last:border-r-0"
+                            className="sticky top-0 z-20 min-w-[82px] border-r bg-muted px-1.5 py-2 text-right font-medium text-foreground last:border-r-0"
                             key={surplusKode}
                             scope="col"
                             title={
@@ -405,10 +460,10 @@ export function DistanceMatrix({
                                 : surplusKode
                             }
                           >
-                            <div className="truncate max-w-[82px]">
+                            <div className="max-w-[82px] truncate">
                               {sup?.provinsi ?? surplusKode}
                             </div>
-                            <div className="text-[10px] font-normal text-muted-foreground tabular-nums">
+                            <div className="font-mono text-[10px] font-normal text-muted-foreground">
                               BPS {surplusKode}
                             </div>
                           </th>
@@ -417,10 +472,11 @@ export function DistanceMatrix({
                     </tr>
                   </thead>
                   <tbody>
-                    {matrixData.baris.map((defisitKode, rowIdx) => {
+                    {visibleBaris.map((defisitKode, rowIdx) => {
                       const def = deficitByCode.get(defisitKode)
                       const isSelected = defisitKode === selectedDeficitCode
                       const rowDistances = matrixData.jarak_km[rowIdx] ?? []
+                      const defName = def?.provinsi ?? defisitKode
 
                       return (
                         <tr
@@ -432,6 +488,7 @@ export function DistanceMatrix({
                           key={defisitKode}
                           onClick={() => onSelectDeficit(defisitKode)}
                           onKeyDown={(e) => {
+                            if (e.target !== e.currentTarget) return
                             if (e.key === "Enter" || e.key === " ") {
                               e.preventDefault()
                               onSelectDeficit(defisitKode)
@@ -441,35 +498,35 @@ export function DistanceMatrix({
                         >
                           <th
                             className={cn(
-                              "sticky left-0 z-10 border-r px-2.5 py-1.5 text-left font-medium whitespace-nowrap",
-                              isSelected ? "bg-primary/15 text-foreground" : "bg-card text-foreground",
+                              "sticky left-0 z-10 min-w-[120px] max-w-[140px] border-r bg-card px-2.5 py-1.5 text-left font-medium text-foreground sm:min-w-[190px] sm:max-w-[220px]",
+                              isSelected && "font-semibold shadow-[inset_3px_0_0_var(--primary)]",
                             )}
                             scope="row"
                           >
-                            <div className="flex items-center gap-1.5">
+                            <div className="flex min-w-0 items-center gap-1.5">
                               <span
                                 className={cn(
-                                  "inline-flex size-4 shrink-0 items-center justify-center rounded-full text-[10px] font-semibold tabular-nums",
+                                  "inline-flex h-4 min-w-4 shrink-0 items-center justify-center rounded-full px-1 text-[10px] font-bold tabular-nums",
                                   isSelected
-                                    ? "bg-primary text-primary-foreground"
-                                    : "bg-muted text-muted-foreground",
+                                    ? "bg-accent-lime text-accent-lime-foreground"
+                                    : "bg-secondary text-muted-foreground",
                                 )}
                               >
                                 {def?.prioritas ?? rowIdx + 1}
                               </span>
-                              <span className="truncate max-w-[140px]">
-                                {def?.provinsi ?? defisitKode}
+                              <span className="min-w-0 truncate" title={defName}>
+                                {defName}
                               </span>
                             </div>
                           </th>
 
-                          {matrixData.kolom.map((surplusKode, colIdx) => {
+                          {visibleKolom.map((surplusKode, colIdx) => {
                             const km = rowDistances[colIdx]
+                            const isKmFinite = typeof km === "number" && Number.isFinite(km)
                             const isOfficialPair = recommendedPairs.has(
                               `${surplusKode}->${defisitKode}`,
                             )
                             const supName = surplusByCode.get(surplusKode)?.provinsi ?? surplusKode
-                            const defName = def?.provinsi ?? defisitKode
 
                             return (
                               <td
@@ -480,14 +537,10 @@ export function DistanceMatrix({
                                   isSelected && !isOfficialPair && "font-medium",
                                 )}
                                 key={`${defisitKode}-${surplusKode}`}
-                                style={
-                                  typeof km === "number"
-                                    ? heatCellStyle(km, minKm, maxKm)
-                                    : undefined
-                                }
+                                style={isKmFinite ? heatCellStyle(km, minKm, maxKm) : undefined}
                                 title={`${supName} → ${defName}: ${formatKm(km, 1)} (jarak garis lurus)${isOfficialPair ? " · Pasangan alokasi resmi" : ""}`}
                               >
-                                {typeof km === "number" ? formatAngka(km, 1) : "—"}
+                                {isKmFinite ? formatAngka(km, 1) : "—"}
                               </td>
                             )
                           })}
@@ -498,8 +551,9 @@ export function DistanceMatrix({
                 </table>
               </div>
               <p className="text-[11px] text-muted-foreground">
-                Geser tabel ke samping untuk melihat seluruh {matrixData.kolom.length} kolom
-                provinsi surplus.
+                {isMatrixTruncated
+                  ? `Menampilkan ${visibleBaris.length} × ${visibleKolom.length} dari total ${matrixData.baris.length} × ${matrixData.kolom.length} provinsi agar tabel tetap responsif. Geser tabel untuk melihat seluruh baris dan kolom yang ditampilkan.`
+                  : `Geser tabel ke samping atau bawah untuk melihat seluruh ${visibleBaris.length} × ${visibleKolom.length} sel jarak.`}
               </p>
             </div>
           )}

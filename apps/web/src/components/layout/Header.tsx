@@ -1,11 +1,12 @@
 import { useQuery } from "@tanstack/react-query"
 import { FileDown, Menu, Moon, Sprout, Sun } from "lucide-react"
+import { useState } from "react"
 import { Link, NavLink } from "react-router-dom"
 
 import { YearSelect } from "@/components/layout/YearSelect"
 import { Button } from "@/components/ui/button"
 import { Separator } from "@/components/ui/separator"
-import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet"
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet"
 import { useForecastStatus } from "@/features/forecast/forecastData"
 import { useTahun } from "@/hooks/useTahun"
 import { useTema } from "@/hooks/useTema"
@@ -20,13 +21,13 @@ interface MenuItem {
 }
 
 const MENU: MenuItem[] = [
-  { to: "/dashboard", label: "Dashboard" },
-  { to: "/peta", label: "Rice Map" },
-  { to: "/analisis", label: "Regional Analysis" },
-  { to: "/distribusi", label: "Distribution Analysis" },
-  { to: "/rekomendasi", label: "Recommendations" },
-  { to: "/tren", label: "Historical Trends", butuhDuaTahun: true },
-  { to: "/data", label: "Data & Methodology" },
+  { to: "/dashboard", label: "Dasbor" },
+  { to: "/peta", label: "Peta Beras" },
+  { to: "/analisis", label: "Analisis Wilayah" },
+  { to: "/distribusi", label: "Distribusi" },
+  { to: "/rekomendasi", label: "Rekomendasi" },
+  { to: "/tren", label: "Tren Historis", butuhDuaTahun: true },
+  { to: "/data", label: "Data & Metodologi" },
 ]
 
 function ToggleTema() {
@@ -37,6 +38,7 @@ function ToggleTema() {
       aria-label={gelap ? "Aktifkan tema terang" : "Aktifkan tema gelap"}
       onClick={toggle}
       size="icon"
+      type="button"
       variant="ghost"
     >
       {gelap ? <Sun aria-hidden="true" /> : <Moon aria-hidden="true" />}
@@ -57,13 +59,15 @@ function TautanMenu({
     <>
       {items.map((item) => (
         <NavLink
-          key={item.to}
           className={({ isActive }) =>
             cn(
-              "rounded-md px-2 py-2 text-[13px] font-medium whitespace-nowrap transition-colors hover:bg-accent hover:text-accent-foreground",
-              isActive ? "bg-accent text-accent-foreground" : "text-muted-foreground",
+              "rounded-md px-2.5 py-1.5 text-[13px] font-medium whitespace-nowrap transition-colors hover:bg-accent hover:text-accent-foreground",
+              isActive
+                ? "bg-accent-lime font-semibold text-accent-lime-foreground"
+                : "text-muted-foreground",
             )
           }
+          key={item.to}
           onClick={onKlik}
           to={`${item.to}${suffix}`}
         >
@@ -81,46 +85,54 @@ export function Header() {
     staleTime: 5 * 60 * 1000,
   })
   const forecastStatus = useForecastStatus()
+  const [menuTerbuka, setMenuTerbuka] = useState(false)
+  const { tahun } = useTahun()
+  const suffix = tahun ? `?tahun=${tahun}` : ""
 
   const showMultiYearMenu = metaYears?.butuh_minimal_2_tahun === false
   const visibleMenu: MenuItem[] = [
     ...MENU.filter((item) => !item.butuhDuaTahun || showMultiYearMenu),
-    ...(forecastStatus.isSuccess ? [{ to: "/prediksi", label: "Prediksi" }] : []),
+    ...(forecastStatus.isSuccess ? [{ to: "/prediksi", label: "Prediksi AI" }] : []),
   ]
 
   return (
-    <header className="sticky top-0 z-40 border-b bg-background/95 backdrop-blur">
-      <div className="mx-auto flex h-14 max-w-7xl items-center gap-2 px-4">
-        <Link className="flex items-center gap-2 font-semibold" to="/">
+    <header className="sticky top-0 z-40 border-b bg-background/90 backdrop-blur-md">
+      <div className="mx-auto flex min-h-14 max-w-7xl items-center gap-2 px-4 sm:px-6">
+        <Link className="flex shrink-0 items-center gap-2 font-display font-bold tracking-tight" to={`/${suffix}`}>
           <Sprout aria-hidden="true" className="size-5 text-primary" />
           RiceGuard
         </Link>
 
         <Separator className="mx-2 hidden h-6 xl:block" orientation="vertical" />
 
-        <nav aria-label="Navigasi utama" className="hidden flex-1 items-center gap-0.5 xl:flex">
+        <nav aria-label="Navigasi utama" className="hidden min-w-0 flex-1 items-center gap-1 overflow-x-auto xl:flex">
           <TautanMenu items={visibleMenu} />
         </nav>
 
-        <div className="ml-auto flex items-center gap-1">
+        <div className="ml-auto flex shrink-0 items-center gap-2">
           <YearSelect />
-          <Button asChild size="sm" variant="outline">
-            <Link aria-label="Unduh laporan" to="/laporan">
+          <Button
+            asChild
+            className="bg-accent-lime font-semibold text-accent-lime-foreground hover:bg-accent-lime hover:brightness-95"
+          >
+            <Link aria-label="Unduh Laporan" to={`/laporan${suffix}`}>
               <FileDown aria-hidden="true" />
-              <span className="hidden 2xl:inline">Unduh laporan</span>
+              <span className="hidden 2xl:inline">Unduh Laporan</span>
             </Link>
           </Button>
           <ToggleTema />
-          <Sheet>
+          <Sheet onOpenChange={setMenuTerbuka} open={menuTerbuka}>
             <SheetTrigger asChild>
               <Button aria-label="Buka menu" className="xl:hidden" size="icon" variant="ghost">
                 <Menu aria-hidden="true" />
               </Button>
             </SheetTrigger>
             <SheetContent side="right">
-              <SheetTitle>Menu</SheetTitle>
-              <nav aria-label="Navigasi utama (seluler)" className="mt-4 flex flex-col gap-1">
-                <TautanMenu items={visibleMenu} />
+              <SheetHeader className="border-b">
+                <SheetTitle className="font-display">Menu</SheetTitle>
+              </SheetHeader>
+              <nav aria-label="Navigasi utama (seluler)" className="flex flex-col gap-1 p-4">
+                <TautanMenu items={visibleMenu} onKlik={() => setMenuTerbuka(false)} />
               </nav>
             </SheetContent>
           </Sheet>

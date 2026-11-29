@@ -116,13 +116,13 @@ export function OfficialRecommendationsTab() {
 
   return (
     <div className="space-y-5">
-      <Card className="py-3">
-        <CardContent className="flex flex-wrap items-center gap-3 px-4">
+      <Card className="shadow-none" density="compact">
+        <CardContent className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
           <label className="flex items-center gap-2 text-xs">
-            <span className="font-medium text-muted-foreground">Pemasok:</span>
+            <span className="shrink-0 font-medium text-muted-foreground">Pemasok:</span>
             <select
               aria-label="Filter provinsi pemasok"
-              className="h-8 rounded-md border bg-background px-2.5 text-xs text-foreground focus-visible:outline-2 focus-visible:outline-ring"
+              className="h-9 w-full max-w-full min-w-0 flex-1 rounded-md border bg-background px-2.5 text-xs text-foreground focus-visible:outline-2 focus-visible:outline-ring sm:flex-none"
               onChange={(e) => updateFilter("dari", e.target.value)}
               value={dariKode}
             >
@@ -136,10 +136,10 @@ export function OfficialRecommendationsTab() {
           </label>
 
           <label className="flex items-center gap-2 text-xs">
-            <span className="font-medium text-muted-foreground">Penerima:</span>
+            <span className="shrink-0 font-medium text-muted-foreground">Penerima:</span>
             <select
               aria-label="Filter provinsi penerima"
-              className="h-8 rounded-md border bg-background px-2.5 text-xs text-foreground focus-visible:outline-2 focus-visible:outline-ring"
+              className="h-9 w-full max-w-full min-w-0 flex-1 rounded-md border bg-background px-2.5 text-xs text-foreground focus-visible:outline-2 focus-visible:outline-ring sm:flex-none"
               onChange={(e) => updateFilter("ke", e.target.value)}
               value={keKode}
             >
@@ -154,9 +154,8 @@ export function OfficialRecommendationsTab() {
 
           {hasFilter ? (
             <Button
-              className="h-8 gap-1.5 text-xs"
+              className="h-9 gap-1.5 text-xs"
               onClick={resetFilters}
-              size="sm"
               type="button"
               variant="ghost"
             >
@@ -167,9 +166,9 @@ export function OfficialRecommendationsTab() {
 
           <div className="flex flex-wrap items-center gap-2 sm:ml-auto">
             <Button
+              className="h-9 text-xs"
               disabled={items.length === 0 || recQuery.isLoading}
               onClick={handleDownloadCsv}
-              size="sm"
               type="button"
               variant="outline"
             >
@@ -179,19 +178,19 @@ export function OfficialRecommendationsTab() {
             <Button asChild size="sm" variant="secondary">
               <Link to={`/laporan${tahunSuffix}`}>
                 <FileSpreadsheet aria-hidden="true" className="size-3.5" />
-                Laporan lengkap
+                Laporan Lengkap
               </Link>
             </Button>
           </div>
         </CardContent>
       </Card>
 
-      <Alert className="border-primary/25 bg-primary/5">
+      <Alert className="border-primary/25 bg-primary/5 shadow-none">
         <Info aria-hidden="true" className="text-primary" />
         <AlertTitle>Rekomendasi potensial berbasis data tahunan, bukan rencana logistik</AlertTitle>
         <AlertDescription>
-          Daftar pasangan disusun berdasarkan kedekatan jarak garis lurus dan keseimbangan beras
-          tahunan versi published, bukan penjadwalan pengiriman atau kapasitas angkut nyata.
+          Daftar pasangan disusun berdasarkan kedekatan jarak garis lurus dan neraca beras tahunan
+          versi dipublikasikan, bukan penjadwalan pengiriman atau kapasitas angkut nyata.
         </AlertDescription>
       </Alert>
 
@@ -200,7 +199,7 @@ export function OfficialRecommendationsTab() {
           <AlertCircle aria-hidden="true" />
           <AlertTitle>Gagal memuat rekomendasi resmi</AlertTitle>
           <AlertDescription className="flex flex-wrap items-center justify-between gap-2">
-            <span>
+            <span className="min-w-0 [overflow-wrap:anywhere]">
               {recQuery.error instanceof Error
                 ? recQuery.error.message
                 : "Terjadi kesalahan saat mengambil rekomendasi dari API."}
@@ -236,7 +235,7 @@ export function OfficialRecommendationsTab() {
           }
           geoData={geoQuery.data}
           items={items}
-          mapDescription="Garis menghubungkan centroid pemasok ke penerima berdasarkan jarak garis lurus. Klik garis atau baris tabel untuk membuka penjelasan."
+          mapDescription="Lengkung Bezier menghubungkan centroid pemasok ke penerima berdasarkan jarak garis lurus. Klik garis atau baris tabel untuk membuka penjelasan lengkap."
           mapError={geoQuery.error ?? provincesQuery.error}
           mapLoading={geoQuery.isLoading || provincesQuery.isLoading}
           mapTitle={`Peta Alur Alokasi Resmi (${activeYear})`}
@@ -248,7 +247,7 @@ export function OfficialRecommendationsTab() {
           provinces={provinces}
           provincesByCode={provincesByCode}
           summary={ringkasan}
-          tableDescription="Daftar pasangan pemasok dan penerima terurut sesuai urutan alokasi algoritma greedy v1. Klik baris untuk melihat penjelasan lengkap."
+          tableDescription="Daftar pasangan pemasok dan penerima terurut sesuai urutan alokasi algoritma greedy v1 beserta ringkasan alasan pencocokan."
           tableTitle="Daftar Rekomendasi Resmi"
           tahun={activeYear}
           tahunParam={tahun}

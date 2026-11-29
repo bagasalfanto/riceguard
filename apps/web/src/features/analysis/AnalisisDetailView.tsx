@@ -3,11 +3,14 @@ import {
   AlertCircle,
   ArrowDownRight,
   ArrowLeft,
+  ArrowRight,
   ArrowUpRight,
   Calculator,
+  ChevronRight,
   Info,
   MapPin,
   Minus,
+  Network,
   Scale,
   Sprout,
   Users,
@@ -47,6 +50,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip"
 import {
+  useAnalysisRankings,
   useMetricsDictionary,
   useProvinceDetail,
   type MetricGlossaryItem,
@@ -56,11 +60,33 @@ import {
   useMapProvinces,
   useProvincesGeoJSON,
 } from "@/features/map/mapData"
+import { TablePager, usePaginasi } from "@/components/ui/table-pager"
 import { useTahun } from "@/hooks/useTahun"
 import { ApiError } from "@/lib/api"
 import { formatAngka, formatJiwa, formatKm, formatPersen, formatTon } from "@/lib/format"
 import { tampilanStatus } from "@/lib/status"
 import { cn } from "@/lib/utils"
+
+const TOOLTIP_STYLE = {
+  backgroundColor: "var(--popover)",
+  borderColor: "var(--border)",
+  borderRadius: "var(--radius-md)",
+  color: "var(--popover-foreground)",
+  fontSize: "12px",
+  maxWidth: "min(280px, 85vw)",
+  whiteSpace: "normal" as const,
+}
+
+function formatHistoryAxisTick(val: number, maxTon: number): string {
+  if (!Number.isFinite(val)) return "—"
+  const ribu = val / 1_000
+  if (ribu === 0) return "0"
+  if (maxTon > 0 && maxTon < 10) return formatAngka(ribu, 4)
+  if (maxTon > 0 && maxTon < 100) return formatAngka(ribu, 3)
+  if (maxTon > 0 && maxTon < 1_000) return formatAngka(ribu, 2)
+  if (maxTon > 0 && maxTon < 10_000) return formatAngka(ribu, 1)
+  return formatAngka(ribu, 0)
+}
 
 function StatusIcon({ status }: { status: string }) {
   if (status === "surplus") return <ArrowUpRight aria-hidden="true" className="size-3.5" />
@@ -71,12 +97,12 @@ function StatusIcon({ status }: { status: string }) {
 function MetricInfo({ item }: { item?: MetricGlossaryItem }) {
   if (!item) return null
   return (
-    <TooltipProvider>
+    <TooltipProvider delayDuration={150}>
       <UiTooltip>
         <TooltipTrigger asChild>
           <button
             aria-label={`Penjelasan ${item.label}`}
-            className="inline-flex size-5 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+            className="relative inline-flex size-6 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground after:absolute after:-inset-2 md:after:hidden"
             type="button"
           >
             <Info aria-hidden="true" className="size-3.5" />
@@ -104,6 +130,35 @@ export function AnalisisDetailView({ kode }: { kode: string }) {
   const activeYear = detail?.tahun ?? tahun ?? 2025
   const geoQuery = useProvincesGeoJSON()
   const mapProvincesQuery = useMapProvinces(activeYear)
+  const balanceRankingsQuery = useAnalysisRankings("balance", activeYear, 100)
+
+  const relatedRecs = detail?.rekomendasi_terkait ?? []
+  const recPager = usePaginasi(
+    relatedRecs,
+    `${kode}-${activeYear}-${relatedRecs.length}`,
+  )
+
+  const { maxHistoryTon, historyYAxisWidth } = useMemo(() => {
+    const rows = detail?.riwayat ?? []
+    let maxVal = 0
+    for (const item of rows) {
+      if (Number.isFinite(item.produksi_beras_ton)) {
+        maxVal = Math.max(maxVal, Math.abs(item.produksi_beras_ton))
+      }
+      if (Number.isFinite(item.kebutuhan_beras_ton)) {
+        maxVal = Math.max(maxVal, Math.abs(item.kebutuhan_beras_ton))
+      }
+    }
+    const sampleTick = formatHistoryAxisTick(maxVal, maxVal)
+    const width = Math.max(64, Math.min(120, sampleTick.length * 7 + 28))
+    return { maxHistoryTon: maxVal, historyYAxisWidth: width }
+  }, [detail?.riwayat])
+
+  const nationalRank = useMemo(() => {
+    if (!detail || !balanceRankingsQuery.data) return null
+    const found = balanceRankingsQuery.data.items.find((item) => item.kode_bps === detail.kode_bps)
+    return found ? { rank: found.peringkat, total: balanceRankingsQuery.data.items.length } : null
+  }, [detail, balanceRankingsQuery.data])
 
   const miniLayerData = useMemo(() => {
     if (!mapProvincesQuery.data) return undefined
@@ -117,18 +172,23 @@ export function AnalisisDetailView({ kode }: { kode: string }) {
   }, [mapProvincesQuery.data])
 
   const focusTarget = useMemo(() => {
-    if (!detail) return null
+    if (!detail || !Number.isFinite(detail.lat) || !Number.isFinite(detail.lng)) return null
     return { lat: detail.lat, lng: detail.lng, zoom: 6.2, nonce: 1 }
   }, [detail])
 
   if (detailQuery.isLoading) {
     return (
-      <div className="mx-auto w-full max-w-7xl space-y-4 px-4 py-8">
-        <Skeleton className="h-8 w-52" />
-        <Skeleton className="h-36 w-full" />
-        <div className="grid gap-4 md:grid-cols-2">
-          <Skeleton className="h-56 w-full" />
-          <Skeleton className="h-56 w-full" />
+      <div className="mx-auto w-full max-w-7xl space-y-6 px-4 py-6 sm:px-6">
+        <Skeleton className="h-8 w-56" />
+        <Skeleton className="h-44 w-full rounded-xl" />
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {[0, 1, 2, 3].map((i) => (
+            <Skeleton className="h-24 w-full rounded-xl" key={i} />
+          ))}
+        </div>
+        <div className="grid gap-4 lg:grid-cols-3">
+          <Skeleton className="h-64 w-full rounded-xl lg:col-span-2" />
+          <Skeleton className="h-64 w-full rounded-xl" />
         </div>
       </div>
     )
@@ -138,10 +198,12 @@ export function AnalisisDetailView({ kode }: { kode: string }) {
     const is404 = detailQuery.error instanceof ApiError && detailQuery.error.status === 404
     if (is404) {
       return (
-        <div className="mx-auto w-full max-w-3xl px-4 py-12">
-          <Card>
+        <div className="mx-auto w-full max-w-2xl px-4 py-12 sm:px-6">
+          <Card className="shadow-none">
             <CardHeader>
-              <CardTitle>Provinsi tidak ditemukan (404)</CardTitle>
+              <CardTitle className="font-display text-xl font-bold">
+                Provinsi tidak ditemukan (404)
+              </CardTitle>
               <CardDescription>
                 Kode provinsi <code className="font-mono">{kode}</code> tidak terdaftar pada dataset
                 tahun {tahun ?? "terbaru"}.
@@ -151,7 +213,7 @@ export function AnalisisDetailView({ kode }: { kode: string }) {
               <Button asChild>
                 <Link to={`/analisis${tahunSuffix}`}>
                   <ArrowLeft aria-hidden="true" className="size-4" />
-                  Kembali ke Regional Analysis
+                  Kembali ke Analisis Wilayah
                 </Link>
               </Button>
             </CardContent>
@@ -161,7 +223,7 @@ export function AnalisisDetailView({ kode }: { kode: string }) {
     }
 
     return (
-      <div className="mx-auto w-full max-w-7xl px-4 py-8">
+      <div className="mx-auto w-full max-w-3xl px-4 py-8 sm:px-6">
         <Alert variant="destructive">
           <AlertCircle aria-hidden="true" />
           <AlertTitle>Gagal memuat analisis provinsi</AlertTitle>
@@ -171,7 +233,12 @@ export function AnalisisDetailView({ kode }: { kode: string }) {
                 ? detailQuery.error.message
                 : "Terjadi kesalahan saat mengambil data provinsi."}
             </span>
-            <Button onClick={() => void detailQuery.refetch()} size="sm" variant="outline">
+            <Button
+              onClick={() => void detailQuery.refetch()}
+              size="sm"
+              type="button"
+              variant="outline"
+            >
               Coba lagi
             </Button>
           </AlertDescription>
@@ -183,10 +250,16 @@ export function AnalisisDetailView({ kode }: { kode: string }) {
   if (!detail) return null
 
   const statusInfo = tampilanStatus(detail.status)
-  const balanceSign = detail.rice_balance_ton > 0 ? "+" : ""
-  const rasioPersen = detail.rasio_swasembada * 100
-  // Skala progress 0..200% agar garis 0,90 (45% lebar) & 1,00 (50% lebar) terlihat jelas
-  const progressValue = Math.max(0, Math.min(100, (detail.rasio_swasembada / 2) * 100))
+  const balanceValid = Number.isFinite(detail.rice_balance_ton)
+  const balanceSign = balanceValid && detail.rice_balance_ton > 0 ? "+" : ""
+  const rasioValid = Number.isFinite(detail.rasio_swasembada)
+  const rasioPersen = rasioValid ? detail.rasio_swasembada * 100 : null
+  // Skala progress 0..200% agar garis ambang FAO 0,90 (45%) & 1,00 (50%) terlihat jelas
+  const progressValue = rasioValid
+    ? Math.max(0, Math.min(100, (detail.rasio_swasembada / 2) * 100))
+    : 0
+  const balanceAbs = balanceValid ? Math.abs(detail.rice_balance_ton) : null
+  const miniMapError = geoQuery.error ?? mapProvincesQuery.error
 
   const kebutuhanStep = detail.perhitungan.find((s) => s.langkah === "kebutuhan")
   const balanceStep = detail.perhitungan.find((s) => s.langkah === "balance")
@@ -204,70 +277,114 @@ export function AnalisisDetailView({ kode }: { kode: string }) {
         .replaceAll("{provinsi}", detail.provinsi)
         .replaceAll("{produksi_beras_ton}", formatAngka(detail.produksi_beras_ton, 0))
         .replaceAll("{kebutuhan_beras_ton}", formatAngka(detail.kebutuhan_beras_ton, 0))
-        .replaceAll("{rice_balance_ton_abs}", formatAngka(Math.abs(detail.rice_balance_ton), 0))
+        .replaceAll("{rice_balance_ton_abs}", formatAngka(balanceAbs, 0))
         .replaceAll("{rasio_persen}", formatPersen(rasioPersen, 1))
     : null
 
-  return (
-    <div className="mx-auto w-full max-w-7xl space-y-6 px-4 py-8">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <Button asChild size="sm" variant="ghost">
-          <Link to={`/analisis${tahunSuffix}`}>
-            <ArrowLeft aria-hidden="true" className="size-4" />
-            Daftar 38 Provinsi
-          </Link>
-        </Button>
+  const distribusiLink =
+    detail.status === "defisit"
+      ? `/distribusi?defisit=${detail.kode_bps}${tahun ? `&tahun=${tahun}` : ""}`
+      : `/distribusi${tahunSuffix}`
 
-        <Button asChild size="sm" variant="outline">
-          <Link to={`/peta?prov=${detail.kode_bps}${tahun ? `&tahun=${tahun}` : ""}`}>
-            <MapPin aria-hidden="true" className="size-4" />
-            Buka di Rice Map
+  return (
+    <div className="mx-auto w-full max-w-7xl space-y-6 px-4 py-6 sm:px-6">
+      {/* Breadcrumb & Aksi Cepat */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <nav
+          aria-label="Breadcrumb"
+          className="flex min-w-0 max-w-full items-center gap-1.5 text-xs text-muted-foreground"
+        >
+          <Link
+            className="inline-flex shrink-0 items-center gap-1 font-medium text-foreground transition-colors hover:text-primary"
+            to={`/analisis${tahunSuffix}`}
+          >
+            <ArrowLeft aria-hidden="true" className="size-3.5" />
+            Daftar Provinsi
           </Link>
-        </Button>
+          <ChevronRight aria-hidden="true" className="size-3.5 shrink-0 opacity-60" />
+          <span
+            className="min-w-0 truncate font-medium text-muted-foreground"
+            title={detail.provinsi}
+          >
+            {detail.provinsi}
+          </span>
+        </nav>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <Button asChild size="sm" variant="outline">
+            <Link to={`/peta?prov=${detail.kode_bps}${tahun ? `&tahun=${tahun}` : ""}`}>
+              <MapPin aria-hidden="true" className="size-3.5" />
+              Buka di Peta Beras
+            </Link>
+          </Button>
+          <Button asChild size="sm" variant="outline">
+            <Link to={distribusiLink}>
+              <Network aria-hidden="true" className="size-3.5" />
+              Lihat Distribusi
+            </Link>
+          </Button>
+        </div>
       </div>
 
-      {/* Header + Progress Rasio Swasembada */}
-      <Card>
-        <CardHeader>
+      {/* Kartu Ringkasan Provinsi + Pengukur Rasio Swasembada FAO */}
+      <Card className="gap-4 py-5 shadow-none">
+        <CardHeader className="border-b pb-4">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-            <div>
-              <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-                <span>Kode BPS {detail.kode_bps}</span>
+            <div className="min-w-0 flex-1">
+              <h1 className="font-display text-2xl font-bold tracking-[-0.02em] [overflow-wrap:anywhere] sm:text-3xl">
+                {detail.provinsi}
+              </h1>
+              <div className="mt-1.5 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+                <span className="font-mono">Kode BPS {detail.kode_bps}</span>
                 <span>&middot;</span>
-                <span>{detail.pulau}</span>
+                <span className="[overflow-wrap:anywhere]">{detail.pulau}</span>
                 <span>&middot;</span>
-                <span>
+                <span className="tabular-nums">
                   Tahun {detail.tahun} (v{detail.version.version_no})
                 </span>
+                {nationalRank ? (
+                  <>
+                    <span>&middot;</span>
+                    <Badge className="rounded-full text-[11px] tabular-nums" variant="secondary">
+                      Peringkat Neraca #{nationalRank.rank} dari {nationalRank.total}
+                    </Badge>
+                  </>
+                ) : null}
               </div>
-              <CardTitle className="mt-1 text-2xl">{detail.provinsi}</CardTitle>
-              <CardDescription className="mt-1">{statusInfo.keterangan}</CardDescription>
+              <p className="mt-1.5 text-sm text-muted-foreground">{statusInfo.keterangan}</p>
             </div>
 
-            <div className="flex flex-col items-start gap-1 sm:items-end">
+            <div className="flex max-w-full shrink-0 flex-col flex-wrap items-start gap-1.5 sm:max-w-[48%] sm:items-end sm:text-right">
               <Badge className={cn("gap-1 text-xs", statusInfo.kelas)} variant="outline">
                 <StatusIcon status={detail.status} />
                 {statusInfo.label}
               </Badge>
               <div
                 className={cn(
-                  "text-xl font-semibold tabular-nums",
-                  detail.rice_balance_ton >= 0 ? "text-status-surplus" : "text-status-defisit",
+                  "text-2xl font-bold tracking-tight [overflow-wrap:anywhere] tabular-nums",
+                  detail.status === "surplus"
+                    ? "text-status-surplus-fg"
+                    : detail.status === "balanced"
+                      ? "text-status-balanced-fg"
+                      : "text-status-defisit-fg",
                 )}
               >
                 {balanceSign}
                 {formatTon(detail.rice_balance_ton)}
               </div>
+              <span className="text-[11px] text-muted-foreground">Neraca Beras</span>
             </div>
           </div>
         </CardHeader>
 
-        <CardContent className="space-y-2 border-t pt-4">
+        <CardContent className="space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
             <span className="font-medium">
               Rasio Swasembada:{" "}
               <span className="font-semibold tabular-nums">
-                {formatPersen(rasioPersen, 1)} ({formatAngka(detail.rasio_swasembada, 4)})
+                {rasioValid
+                  ? `${formatPersen(rasioPersen, 1)} (${formatAngka(detail.rasio_swasembada, 4)})`
+                  : "—"}
               </span>
             </span>
             <span className="text-muted-foreground">
@@ -275,172 +392,250 @@ export function AnalisisDetailView({ kode }: { kode: string }) {
             </span>
           </div>
 
-          <div className="relative pt-1 pb-5">
+          <div className="relative pt-6 pb-6">
             <Progress className="h-3" value={progressValue} />
-            {/* Garis penanda 0,90 (45% dari skala 0..2,00) */}
             <div
-              className="absolute top-0 bottom-4 w-0.5 bg-status-balanced"
+              className="absolute top-5 bottom-5 w-0.5 bg-status-balanced"
               style={{ left: "45%" }}
             >
-              <span className="absolute top-4 -translate-x-1/2 text-[10px] font-medium whitespace-nowrap text-muted-foreground">
+              <span className="absolute top-full mt-0.5 -translate-x-1/2 text-[10px] font-medium whitespace-nowrap text-muted-foreground tabular-nums">
                 0,90
               </span>
             </div>
-            {/* Garis penanda 1,00 (50% dari skala 0..2,00) */}
             <div
-              className="absolute top-0 bottom-4 w-0.5 bg-status-surplus"
+              className="absolute top-5 bottom-5 w-0.5 bg-status-surplus"
               style={{ left: "50%" }}
             >
-              <span className="absolute top-4 translate-x-1 text-[10px] font-medium whitespace-nowrap text-muted-foreground">
+              <span className="absolute bottom-full mb-0.5 -translate-x-1/2 text-[10px] font-medium whitespace-nowrap text-muted-foreground tabular-nums">
                 1,00
               </span>
             </div>
           </div>
 
           {narasiRingkasan ? (
-            <p className="rounded-lg border bg-muted/35 px-3 py-2 text-xs leading-relaxed text-muted-foreground">
+            <p className="rounded-xl bg-muted/45 px-4 py-3 text-xs leading-relaxed text-muted-foreground [overflow-wrap:anywhere]">
               {narasiRingkasan}
             </p>
           ) : null}
         </CardContent>
       </Card>
 
-      {/* Grid Utama: Produksi, Konsumsi, Rumus Terisi, dan Peta Mini */}
+      {/* 4 Kartu KPI Provinsi */}
+      <section aria-label="Indikator utama provinsi" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <Card className="min-w-0 gap-2 shadow-none" density="compact">
+          <CardHeader className="min-w-0">
+            <CardDescription className="flex items-center justify-between gap-1 text-xs font-medium">
+              <span className="inline-flex items-center gap-1.5">
+                <Sprout aria-hidden="true" className="size-3.5 shrink-0 text-primary" />
+                Analisis Produksi
+              </span>
+              <MetricInfo item={metricsByField.get("produksi_beras_ton")} />
+            </CardDescription>
+            <CardTitle className="text-xl font-bold [overflow-wrap:anywhere] tabular-nums">
+              {formatTon(detail.produksi_beras_ton)}
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="text-xs text-muted-foreground [overflow-wrap:anywhere] tabular-nums">
+            Padi GKG: {formatTon(detail.produksi_padi_ton_gkg)}
+          </CardContent>
+        </Card>
+
+        <Card className="min-w-0 gap-2 shadow-none" density="compact">
+          <CardHeader className="min-w-0">
+            <CardDescription className="flex items-center justify-between gap-1 text-xs font-medium">
+              <span className="inline-flex items-center gap-1.5">
+                <Calculator aria-hidden="true" className="size-3.5 shrink-0 text-primary" />
+                Estimasi Kebutuhan
+              </span>
+              <MetricInfo item={metricsByField.get("kebutuhan_beras_ton")} />
+            </CardDescription>
+            <CardTitle className="text-xl font-bold [overflow-wrap:anywhere] tabular-nums">
+              {formatTon(detail.kebutuhan_beras_ton)}
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="text-xs text-muted-foreground [overflow-wrap:anywhere] tabular-nums">
+            Presisi: {formatTon(detail.kebutuhan_beras_ton, 2)}
+          </CardContent>
+        </Card>
+
+        <Card className="min-w-0 gap-2 shadow-none" density="compact">
+          <CardHeader className="min-w-0">
+            <CardDescription className="flex items-center justify-between gap-1 text-xs font-medium">
+              <span className="inline-flex items-center gap-1.5">
+                <Users aria-hidden="true" className="size-3.5 shrink-0 text-primary" />
+                Analisis Konsumsi
+              </span>
+              <MetricInfo item={metricsByField.get("konsumsi_kg_kapita_tahun")} />
+            </CardDescription>
+            <CardTitle className="text-xl font-bold [overflow-wrap:anywhere] tabular-nums">
+              {formatJiwa(detail.penduduk_jiwa)}
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="text-xs text-muted-foreground [overflow-wrap:anywhere] tabular-nums">
+            {formatAngka(detail.konsumsi_kg_kapita_tahun, 1)} kg/kapita/tahun
+          </CardContent>
+        </Card>
+
+        <Card className="min-w-0 gap-2 shadow-none" density="compact">
+          <CardHeader className="min-w-0">
+            <CardDescription className="flex items-center justify-between gap-1 text-xs font-medium">
+              <span className="inline-flex items-center gap-1.5">
+                <Scale aria-hidden="true" className="size-3.5 shrink-0 text-primary" />
+                Neraca Beras
+              </span>
+              <MetricInfo item={metricsByField.get("rice_balance_ton")} />
+            </CardDescription>
+            <CardTitle
+              className={cn(
+                "text-xl font-bold [overflow-wrap:anywhere] tabular-nums",
+                balanceValid && detail.rice_balance_ton >= 0
+                  ? "text-status-surplus-fg"
+                  : "text-status-defisit-fg",
+              )}
+            >
+              {balanceSign}
+              {formatTon(detail.rice_balance_ton)}
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="text-xs text-muted-foreground [overflow-wrap:anywhere] tabular-nums">
+            Presisi: {balanceSign}
+            {formatTon(detail.rice_balance_ton, 2)}
+          </CardContent>
+        </Card>
+      </section>
+
+      {/* Grid Utama: Kartu Pembuktian Rumus Terisi (2 kolom) + Peta Mini Lokasi (1 kolom) */}
       <div className="grid gap-4 lg:grid-cols-3">
-        <div className="space-y-4 lg:col-span-2">
-          <div className="grid gap-4 sm:grid-cols-2">
-            {/* Production Analysis */}
-            <Card>
-              <CardHeader className="pb-2">
-                <CardTitle className="flex items-center justify-between gap-2 text-base">
-                  <span className="flex items-center gap-2">
-                    <Sprout aria-hidden="true" className="size-4 text-primary" />
-                    Production Analysis
-                  </span>
-                  <MetricInfo item={metricsByField.get("produksi_beras_ton")} />
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-2.5 text-sm">
-                <div className="flex items-baseline justify-between gap-2">
-                  <span className="text-xs text-muted-foreground">Produksi Beras</span>
-                  <span className="font-semibold tabular-nums">
-                    {formatTon(detail.produksi_beras_ton)}
-                  </span>
-                </div>
-                <div className="flex items-baseline justify-between gap-2">
-                  <span className="text-xs text-muted-foreground">Produksi Padi (GKG)</span>
-                  <span className="tabular-nums">{formatTon(detail.produksi_padi_ton_gkg)}</span>
-                </div>
-              </CardContent>
-            </Card>
+        <Card className="min-w-0 gap-4 py-5 shadow-none lg:col-span-2">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2 font-display text-base font-bold">
+              <Calculator aria-hidden="true" className="size-4 shrink-0 text-primary" />
+              Kartu Pembuktian Rumus Terisi
+            </CardTitle>
+            <CardDescription>
+              Seluruh langkah perhitungan berasal langsung dari mesin hitung resmi backend tanpa
+              kalkulasi ulang di peramban.
+            </CardDescription>
+          </CardHeader>
 
-            {/* Consumption Analysis */}
-            <Card>
-              <CardHeader className="pb-2">
-                <CardTitle className="flex items-center justify-between gap-2 text-base">
-                  <span className="flex items-center gap-2">
-                    <Users aria-hidden="true" className="size-4 text-primary" />
-                    Consumption Analysis
-                  </span>
-                  <MetricInfo item={metricsByField.get("konsumsi_kg_kapita_tahun")} />
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-2.5 text-sm">
-                <div className="flex items-baseline justify-between gap-2">
-                  <span className="text-xs text-muted-foreground">Jumlah Penduduk</span>
-                  <span className="font-semibold tabular-nums">
-                    {formatJiwa(detail.penduduk_jiwa)}
-                  </span>
-                </div>
-                <div className="flex items-baseline justify-between gap-2">
-                  <span className="text-xs text-muted-foreground">Konsumsi per Kapita</span>
-                  <span className="tabular-nums">
-                    {formatAngka(detail.konsumsi_kg_kapita_tahun, 1)} kg/kapita/tahun
-                  </span>
-                </div>
-              </CardContent>
-            </Card>
-          </div>
+          <CardContent className="divide-y">
+            {/* Langkah 1: Perhitungan Kebutuhan Beras */}
+            <div className="space-y-2 pb-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h3 className="text-sm font-semibold text-foreground">
+                  1. Perhitungan Kebutuhan Beras
+                </h3>
+                <span className="text-xs text-muted-foreground">
+                  Dᵢ = (Pᵢ &times; Cᵢ) / 1.000
+                </span>
+              </div>
+              <div className="overflow-x-auto rounded-lg bg-muted/50 px-3 py-2 font-mono text-xs leading-relaxed text-foreground [overflow-wrap:anywhere]">
+                {kebutuhanStep?.rumus ??
+                  `${formatAngka(detail.penduduk_jiwa)} × ${formatAngka(detail.konsumsi_kg_kapita_tahun, 1)} kg / 1.000`}
+              </div>
+              <div className="flex flex-wrap items-baseline justify-between gap-2 text-xs">
+                <span className="text-muted-foreground">
+                  Nilai presisi dataset:{" "}
+                  <strong className="font-semibold text-foreground tabular-nums">
+                    {formatTon(detail.kebutuhan_beras_ton, 2)}
+                  </strong>
+                </span>
+                <span className="text-muted-foreground">
+                  Dibulatkan:{" "}
+                  <strong className="font-semibold text-foreground tabular-nums">
+                    {formatTon(detail.kebutuhan_beras_ton, 0)}
+                  </strong>
+                </span>
+              </div>
+            </div>
 
-          {/* Rumus Terisi: Demand & Rice Balance Calculation */}
-          <div className="grid gap-4 sm:grid-cols-2">
-            <Card>
-              <CardHeader className="pb-2">
-                <CardTitle className="flex items-center justify-between gap-2 text-base">
-                  <span className="flex items-center gap-2">
-                    <Calculator aria-hidden="true" className="size-4 text-primary" />
-                    Rice Demand Calculation
-                  </span>
-                  <MetricInfo item={metricsByField.get("kebutuhan_beras_ton")} />
-                </CardTitle>
-                <CardDescription>Dᵢ = (Pᵢ &times; Cᵢ) / 1.000</CardDescription>
-              </CardHeader>
-              <CardContent className="space-y-2 text-xs">
-                <div className="rounded-lg border bg-muted/40 p-3 font-mono text-xs leading-relaxed">
-                  {kebutuhanStep?.rumus ??
-                    `${formatAngka(detail.penduduk_jiwa)} × ${formatAngka(detail.konsumsi_kg_kapita_tahun, 1)} kg / 1.000`}
-                </div>
-                <div className="flex items-baseline justify-between pt-1">
-                  <span className="text-muted-foreground">Estimasi kebutuhan (dibulatkan):</span>
-                  <span className="text-sm font-semibold tabular-nums">
-                    {formatTon(Math.round(detail.kebutuhan_beras_ton))}
-                  </span>
-                </div>
-                <div className="text-[11px] text-muted-foreground tabular-nums">
-                  Nilai presisi dataset: {formatTon(detail.kebutuhan_beras_ton, 2)}
-                </div>
-              </CardContent>
-            </Card>
+            {/* Langkah 2: Perhitungan Neraca Beras */}
+            <div className="space-y-2 py-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h3 className="text-sm font-semibold text-foreground">
+                  2. Perhitungan Neraca Beras
+                </h3>
+                <span className="text-xs text-muted-foreground">
+                  Bᵢ = Produksi Beras &minus; Estimasi Kebutuhan
+                </span>
+              </div>
+              <div className="overflow-x-auto rounded-lg bg-muted/50 px-3 py-2 font-mono text-xs leading-relaxed text-foreground [overflow-wrap:anywhere]">
+                {balanceStep?.rumus ??
+                  `${formatAngka(detail.produksi_beras_ton, 2)} − ${formatAngka(detail.kebutuhan_beras_ton, 2)}`}
+              </div>
+              <div className="flex flex-wrap items-baseline justify-between gap-2 text-xs">
+                <span className="text-muted-foreground">Hasil Neraca Beras:</span>
+                <span
+                  className={cn(
+                    "font-semibold tabular-nums",
+                    balanceValid && detail.rice_balance_ton >= 0
+                      ? "text-status-surplus-fg"
+                      : "text-status-defisit-fg",
+                  )}
+                >
+                  {balanceSign}
+                  {formatTon(detail.rice_balance_ton, 2)}
+                </span>
+              </div>
+            </div>
 
-            <Card>
-              <CardHeader className="pb-2">
-                <CardTitle className="flex items-center justify-between gap-2 text-base">
-                  <span className="flex items-center gap-2">
-                    <Scale aria-hidden="true" className="size-4 text-primary" />
-                    Rice Balance Calculation
-                  </span>
-                  <MetricInfo item={metricsByField.get("rice_balance_ton")} />
-                </CardTitle>
-                <CardDescription>Bᵢ = Produksi Beras &minus; Estimasi Kebutuhan</CardDescription>
-              </CardHeader>
-              <CardContent className="space-y-2 text-xs">
-                <div className="rounded-lg border bg-muted/40 p-3 font-mono text-xs leading-relaxed">
-                  {balanceStep?.rumus ??
-                    `${formatAngka(detail.produksi_beras_ton, 2)} − ${formatAngka(detail.kebutuhan_beras_ton, 2)}`}
-                </div>
-                <div className="flex items-baseline justify-between pt-1">
-                  <span className="text-muted-foreground">Rice Balance:</span>
-                  <span
-                    className={cn(
-                      "text-sm font-semibold tabular-nums",
-                      detail.rice_balance_ton >= 0 ? "text-status-surplus" : "text-status-defisit",
-                    )}
-                  >
-                    {balanceSign}
-                    {formatTon(detail.rice_balance_ton, 2)}
-                  </span>
-                </div>
-                <div className="text-[11px] text-muted-foreground">
-                  Klasifikasi: <strong className="text-foreground">{statusInfo.label}</strong> (
-                  {klasifikasiStep?.rumus ?? statusInfo.keterangan})
-                </div>
-              </CardContent>
-            </Card>
-          </div>
-        </div>
+            {/* Langkah 3: Klasifikasi Swasembada FAO 1999 */}
+            <div className="space-y-2 pt-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h3 className="text-sm font-semibold text-foreground">
+                  3. Klasifikasi Status Swasembada (FAO 1999)
+                </h3>
+                <Badge className={cn("gap-1 text-[11px]", statusInfo.kelas)} variant="outline">
+                  <StatusIcon status={detail.status} />
+                  {statusInfo.label}
+                </Badge>
+              </div>
+              <div className="overflow-x-auto rounded-lg bg-muted/50 px-3 py-2 font-mono text-xs leading-relaxed text-foreground [overflow-wrap:anywhere]">
+                {klasifikasiStep?.rumus ??
+                  `Rasio = ${formatAngka(detail.rasio_swasembada, 4)} (${formatPersen(rasioPersen, 1)}) → ${statusInfo.label}`}
+              </div>
+              <p className="text-xs text-muted-foreground">{statusInfo.keterangan}</p>
+            </div>
+          </CardContent>
+        </Card>
 
-        {/* Peta Mini */}
-        <Card className="flex flex-col">
-          <CardHeader className="pb-2">
-            <CardTitle className="text-base">Lokasi Provinsi</CardTitle>
-            <CardDescription>Highlight wilayah {detail.provinsi}</CardDescription>
+        {/* Peta Mini Lokasi Provinsi */}
+        <Card className="flex min-w-0 flex-col gap-4 py-5 shadow-none">
+          <CardHeader>
+            <CardTitle className="font-display text-base font-bold">Lokasi Provinsi</CardTitle>
+            <CardDescription className="[overflow-wrap:anywhere]">
+              Sorotan wilayah {detail.provinsi}. Klik provinsi lain untuk berpindah detail.
+            </CardDescription>
           </CardHeader>
           <CardContent className="flex-1">
-            {geoQuery.data && mapProvincesQuery.data ? (
+            {miniMapError ? (
+              <Alert variant="destructive">
+                <AlertCircle aria-hidden="true" />
+                <AlertTitle>Gagal memuat peta lokasi</AlertTitle>
+                <AlertDescription className="flex flex-wrap items-center justify-between gap-2">
+                  <span>
+                    {miniMapError instanceof Error
+                      ? miniMapError.message
+                      : "Terjadi kesalahan saat memuat lapisan peta provinsi."}
+                  </span>
+                  <Button
+                    onClick={() => {
+                      void geoQuery.refetch()
+                      void mapProvincesQuery.refetch()
+                    }}
+                    size="sm"
+                    type="button"
+                    variant="outline"
+                  >
+                    Coba lagi
+                  </Button>
+                </AlertDescription>
+              </Alert>
+            ) : geoQuery.data && mapProvincesQuery.data ? (
               <BaseMap
                 ariaLabel={`Peta mini ${detail.provinsi}`}
-                basemap="satellite"
-                className="h-[270px] w-full"
+                basemap="auto"
+                className="h-[290px] w-full lg:h-full lg:min-h-[300px]"
                 focusTarget={focusTarget}
               >
                 <ProvinceLayer
@@ -453,112 +648,174 @@ export function AnalisisDetailView({ kode }: { kode: string }) {
                 />
               </BaseMap>
             ) : (
-              <Skeleton className="h-[270px] w-full rounded-xl" />
+              <Skeleton className="h-[290px] w-full rounded-xl" />
             )}
           </CardContent>
         </Card>
       </div>
 
       {/* Distribusi Terkait */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-base">
-            {detail.status === "surplus"
-              ? "Rekomendasi Penerima dari Provinsi Ini"
-              : detail.status === "defisit"
-                ? "Rekomendasi Pemasok untuk Provinsi Ini"
-                : "Keterlibatan Matching Distribusi"}
-          </CardTitle>
-          <CardDescription>
-            Berdasarkan algoritma pencocokan surplus ke defisit terdekat (jarak garis lurus antar
-            pusat provinsi, bersifat potensial).
-          </CardDescription>
+      <Card className="overflow-hidden shadow-none" density="flush">
+        <CardHeader className="border-b">
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+            <div className="min-w-0 space-y-1">
+              <CardTitle className="font-display text-base font-bold">
+                {detail.status === "surplus"
+                  ? "Rekomendasi Penerima dari Provinsi Ini"
+                  : detail.status === "defisit"
+                    ? "Rekomendasi Pemasok untuk Provinsi Ini"
+                    : "Keterlibatan Pencocokan Distribusi"}
+              </CardTitle>
+              <CardDescription>
+                Berdasarkan algoritma pencocokan surplus ke defisit terdekat (jarak garis lurus
+                antar pusat provinsi, bersifat potensial).
+              </CardDescription>
+            </div>
+            <Button asChild className="shrink-0" size="sm" variant="outline">
+              <Link to={distribusiLink}>
+                Buka Analisis Distribusi
+                <ArrowRight aria-hidden="true" className="size-3.5" />
+              </Link>
+            </Button>
+          </div>
         </CardHeader>
         <CardContent>
           {detail.catatan || detail.status === "balanced" ? (
-            <div className="rounded-lg border bg-muted/40 p-4 text-sm text-muted-foreground">
-              {detail.catatan ??
-                "Provinsi kategori balanced (rasio 0,90–1,00) tidak ikut matching distribusi."}
+            <div className="p-5">
+              <div className="rounded-xl bg-muted/45 p-4 text-sm text-muted-foreground [overflow-wrap:anywhere]">
+                {detail.catatan ??
+                  "Provinsi kategori seimbang (rasio 0,90–1,00) tidak ikut pencocokan distribusi."}
+              </div>
             </div>
           ) : detail.rekomendasi_terkait.length === 0 ? (
-            <div className="rounded-lg border bg-muted/40 p-4 text-sm text-muted-foreground">
-              Tidak ada alokasi distribusi aktif untuk provinsi ini pada versi dataset ini.
+            <div className="p-5">
+              <div className="rounded-xl bg-muted/45 p-4 text-sm text-muted-foreground">
+                Tidak ada alokasi distribusi untuk provinsi ini pada versi dataset ini.
+              </div>
             </div>
           ) : (
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>#</TableHead>
-                  <TableHead>{detail.status === "surplus" ? "Tujuan (Defisit)" : "Pemasok (Surplus)"}</TableHead>
-                  <TableHead className="text-right">Alokasi</TableHead>
-                  <TableHead className="text-right">Jarak Garis Lurus</TableHead>
-                  <TableHead className="text-right">% Kebutuhan Penerima</TableHead>
-                  <TableHead>Koneksi</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {detail.rekomendasi_terkait.map((rec) => {
-                  const targetCode = detail.status === "surplus" ? rec.ke_kode : rec.dari_kode
-                  const targetName = detail.status === "surplus" ? rec.ke : rec.dari
-                  return (
-                    <TableRow key={rec.urutan}>
-                      <TableCell className="text-xs text-muted-foreground tabular-nums">
-                        {rec.urutan}
-                      </TableCell>
-                      <TableCell>
-                        <Link
-                          className="font-medium hover:text-primary hover:underline"
-                          to={`/analisis/${targetCode}${tahunSuffix}`}
-                        >
-                          {targetName}
-                        </Link>
-                        <div className="mt-0.5 text-[11px] whitespace-normal text-muted-foreground">
-                          {rec.explanation}
-                        </div>
-                      </TableCell>
-                      <TableCell className="text-right font-semibold tabular-nums">
-                        {formatTon(rec.ton)}
-                      </TableCell>
-                      <TableCell className="text-right text-xs tabular-nums">
-                        {formatKm(rec.jarak_km)}
-                      </TableCell>
-                      <TableCell className="text-right text-xs tabular-nums">
-                        {formatPersen(rec.persen_kebutuhan_penerima, 1)}
-                      </TableCell>
-                      <TableCell>
-                        <Badge variant={rec.satu_pulau ? "secondary" : "outline"}>
-                          {rec.satu_pulau ? "Satu pulau" : "Lintas pulau"}
-                        </Badge>
-                      </TableCell>
+            <>
+              <div className="overflow-x-auto">
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead className="pl-5">#</TableHead>
+                      <TableHead>
+                        {detail.status === "surplus" ? "Tujuan (Defisit)" : "Pemasok (Surplus)"}
+                      </TableHead>
+                      <TableHead className="text-right">Alokasi</TableHead>
+                      <TableHead className="text-right">Jarak Garis Lurus</TableHead>
+                      <TableHead className="text-right">% Kebutuhan Penerima</TableHead>
+                      <TableHead className="pr-5">Koneksi</TableHead>
                     </TableRow>
-                  )
-                })}
-              </TableBody>
-            </Table>
+                  </TableHeader>
+                  <TableBody>
+                    {recPager.pageItems.map((rec, idx) => {
+                      const targetCode = detail.status === "surplus" ? rec.ke_kode : rec.dari_kode
+                      const targetName = detail.status === "surplus" ? rec.ke : rec.dari
+                      return (
+                        <TableRow key={`${rec.urutan}-${recPager.offset + idx}`}>
+                          <TableCell className="pl-5 text-xs text-muted-foreground tabular-nums">
+                            {rec.urutan}
+                          </TableCell>
+                          <TableCell>
+                            <Link
+                              className="line-clamp-2 max-w-[200px] whitespace-normal font-semibold [overflow-wrap:anywhere] hover:text-primary hover:underline"
+                              title={targetName}
+                              to={`/analisis/${targetCode}${tahunSuffix}`}
+                            >
+                              {targetName}
+                            </Link>
+                            {rec.explanation ? (
+                              <div className="mt-0.5 max-w-xs text-[11px] whitespace-normal text-muted-foreground [overflow-wrap:anywhere]">
+                                {rec.explanation}
+                              </div>
+                            ) : null}
+                          </TableCell>
+                          <TableCell className="text-right font-semibold tabular-nums">
+                            {formatTon(rec.ton)}
+                          </TableCell>
+                          <TableCell className="text-right text-xs tabular-nums">
+                            {formatKm(rec.jarak_km)}
+                          </TableCell>
+                          <TableCell className="text-right text-xs tabular-nums">
+                            {formatPersen(rec.persen_kebutuhan_penerima, 1)}
+                          </TableCell>
+                          <TableCell className="pr-5">
+                            <Badge variant={rec.satu_pulau ? "secondary" : "outline"}>
+                              {rec.satu_pulau ? "Satu pulau" : "Lintas pulau"}
+                            </Badge>
+                          </TableCell>
+                        </TableRow>
+                      )
+                    })}
+                  </TableBody>
+                </Table>
+              </div>
+              <TablePager
+                {...recPager}
+                className="flex flex-wrap items-center justify-between gap-2 border-t px-5 py-3 text-xs text-muted-foreground"
+                onPageChange={recPager.setPage}
+              />
+            </>
           )}
         </CardContent>
       </Card>
 
-      {/* Historical Comparison — hanya jika >= 2 tahun */}
+      {/* Perbandingan Historis — hanya dirender bila >= 2 tahun dipublikasikan */}
       {detail.riwayat.length >= 2 ? (
-        <Card>
+        <Card className="gap-4 py-5 shadow-none">
           <CardHeader>
-            <CardTitle className="text-base">Historical Comparison</CardTitle>
+            <CardTitle className="font-display text-base font-bold">
+              Perbandingan Historis
+            </CardTitle>
             <CardDescription>
-              Perbandingan produksi, estimasi kebutuhan, dan rice balance antar tahun published.
+              Perbandingan produksi, estimasi kebutuhan, dan neraca beras antar tahun yang
+              dipublikasikan.
             </CardDescription>
           </CardHeader>
           <CardContent>
             <ChartContainer height={280} label={`Riwayat tahunan ${detail.provinsi}`}>
               <ResponsiveContainer height="100%" width="100%">
                 <BarChart data={detail.riwayat} margin={{ bottom: 8, left: 8, right: 16, top: 8 }}>
-                  <CartesianGrid strokeDasharray="3 3" vertical={false} />
-                  <XAxis dataKey="tahun" />
-                  <YAxis tickFormatter={(v) => formatAngka(Number(v) / 1_000, 0)} width={56} />
-                  <Tooltip formatter={(v, nama) => [formatTon(Number(v ?? 0)), String(nama ?? "")]} />
-                  <Legend />
-                  <Bar dataKey="produksi_beras_ton" fill="var(--status-surplus)" name="Produksi" />
-                  <Bar dataKey="kebutuhan_beras_ton" fill="var(--status-defisit)" name="Kebutuhan" />
+                  <CartesianGrid stroke="var(--border)" strokeDasharray="3 3" vertical={false} />
+                  <XAxis
+                    dataKey="tahun"
+                    tick={{ fill: "var(--muted-foreground)", fontSize: 11 }}
+                  />
+                  <YAxis
+                    label={{
+                      angle: -90,
+                      fill: "var(--muted-foreground)",
+                      fontSize: 10,
+                      position: "insideLeft",
+                      style: { textAnchor: "middle" },
+                      value: "ribu ton",
+                    }}
+                    tick={{ fill: "var(--muted-foreground)", fontSize: 11 }}
+                    tickFormatter={(v) => formatHistoryAxisTick(Number(v), maxHistoryTon)}
+                    width={historyYAxisWidth}
+                  />
+                  <Tooltip
+                    contentStyle={TOOLTIP_STYLE}
+                    formatter={(v, nama) => [
+                      v === null || v === undefined ? "—" : formatTon(Number(v)),
+                      String(nama ?? ""),
+                    ]}
+                  />
+                  <Legend wrapperStyle={{ fontSize: "12px" }} />
+                  <Bar
+                    dataKey="produksi_beras_ton"
+                    fill="var(--status-surplus)"
+                    name="Produksi Beras"
+                    radius={[3, 3, 0, 0]}
+                  />
+                  <Bar
+                    dataKey="kebutuhan_beras_ton"
+                    fill="var(--status-defisit)"
+                    name="Estimasi Kebutuhan"
+                    radius={[3, 3, 0, 0]}
+                  />
                 </BarChart>
               </ResponsiveContainer>
             </ChartContainer>

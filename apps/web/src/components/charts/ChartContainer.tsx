@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils"
 
 /**
  * Bingkai grafik: tinggi tetap (wajib untuk Recharts v3) dan label aksesibel.
- * Semua grafik Dashboard memakai ini supaya tinggi dan pembacaan seragam.
+ * Semua grafik memakai ini supaya tinggi, tipografi angka, dan pembacaan seragam.
  */
 export function ChartContainer({
   label,
@@ -18,8 +18,15 @@ export function ChartContainer({
   children: ReactNode
 }) {
   return (
-    <figure aria-label={label} className={cn("m-0 w-full", className)} role="group">
-      <div style={{ height }} className="w-full">
+    <figure
+      aria-label={label}
+      className={cn(
+        "m-0 w-full rounded-lg text-sm text-foreground tabular-nums",
+        className,
+      )}
+      role="group"
+    >
+      <div className="w-full" style={{ height }}>
         {children}
       </div>
     </figure>

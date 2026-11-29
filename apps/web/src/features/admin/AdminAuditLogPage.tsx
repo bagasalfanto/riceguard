@@ -23,6 +23,7 @@ import {
 } from "@/features/admin/adminData"
 import { formatTanggalWaktuId } from "@/features/data/dataTransparencyData"
 import { formatAngka } from "@/lib/format"
+import { cn } from "@/lib/utils"
 
 const PAGE_LIMIT = 25
 
@@ -60,46 +61,75 @@ export function AdminAuditLogPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Log Aktivitas Admin</h1>
-        <p className="mt-1 text-sm text-muted-foreground">
+      <header className="space-y-1">
+        <h1 className="font-display text-2xl leading-[1.2] font-bold tracking-[-0.02em] sm:text-[1.75rem]">
+          Log Aktivitas Admin
+        </h1>
+        <p className="text-sm text-muted-foreground">
           Catatan audit bersifat insert-only (tidak dapat diubah atau dihapus) untuk seluruh aksi
           pengelolaan dataset dan konten.
         </p>
-      </div>
+      </header>
 
-      <Card>
-        <CardHeader className="pb-4">
-          <CardTitle className="text-base">Filter Log</CardTitle>
-          <CardDescription>Saring aktivitas berdasarkan jenis aksi atau actor/admin.</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <div className="grid gap-4 sm:grid-cols-3">
-            <div className="space-y-1.5">
-              <Label htmlFor="log-action">Jenis Aksi</Label>
-              <select
-                id="log-action"
-                className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
-                onChange={(e) => {
-                  setActionFilter(e.target.value)
+      <Card className="shadow-none" density="compact">
+        <CardContent className="space-y-4">
+          <div className="space-y-2">
+            <span className="text-xs font-medium text-muted-foreground">
+              Saring Menurut Jenis Aksi
+            </span>
+            <div aria-label="Filter jenis aksi audit" className="flex flex-wrap gap-2" role="group">
+              <button
+                aria-pressed={actionFilter === ""}
+                className={cn(
+                  "inline-flex min-h-9 items-center rounded-full border px-4 py-1.5 text-xs font-medium transition-colors duration-150",
+                  actionFilter === ""
+                    ? "border-primary bg-primary text-primary-foreground"
+                    : "border-border bg-secondary/60 text-secondary-foreground hover:bg-accent hover:text-accent-foreground",
+                )}
+                onClick={() => {
+                  setActionFilter("")
                   setPage(1)
                 }}
-                value={actionFilter}
+                type="button"
               >
-                <option value="">Semua aksi</option>
-                {AUDIT_ACTIONS.map((action) => (
-                  <option key={action} value={action}>
-                    {AUDIT_ACTION_META[action]?.label ?? action} ({action})
-                  </option>
-                ))}
-              </select>
+                Semua Aksi
+              </button>
+              {AUDIT_ACTIONS.map((action) => {
+                const active = actionFilter === action
+                const label = AUDIT_ACTION_META[action]?.label ?? action
+                return (
+                  <button
+                    key={action}
+                    aria-pressed={active}
+                    className={cn(
+                      "inline-flex min-h-9 items-center rounded-full border px-4 py-1.5 text-xs font-medium transition-colors duration-150",
+                      active
+                        ? "border-primary bg-primary text-primary-foreground"
+                        : "border-border bg-secondary/60 text-secondary-foreground hover:bg-accent hover:text-accent-foreground",
+                    )}
+                    onClick={() => {
+                      setActionFilter(action)
+                      setPage(1)
+                    }}
+                    type="button"
+                  >
+                    {label}
+                  </button>
+                )
+              })}
             </div>
+          </div>
 
-            <div className="space-y-1.5">
-              <Label htmlFor="log-actor">Filter Admin / Actor</Label>
+          <div className="flex flex-wrap items-end gap-3 border-t pt-4">
+            <div className="w-full min-w-0 space-y-1.5 sm:flex-1 sm:max-w-sm">
+              <Label className="text-xs text-muted-foreground" htmlFor="log-actor">
+                Filter Admin / Aktor
+              </Label>
               <div className="flex gap-2">
                 <Input
+                  className="min-w-0"
                   id="log-actor"
+                  maxLength={254}
                   onChange={(e) => setActorInput(e.target.value)}
                   onKeyDown={(e) => {
                     if (e.key === "Enter") {
@@ -124,21 +154,19 @@ export function AdminAuditLogPage() {
               </div>
             </div>
 
-            <div className="flex items-end">
-              <Button
-                disabled={!actionFilter && !actorFilter && !actorInput}
-                onClick={() => {
-                  setActionFilter("")
-                  setActorInput("")
-                  setActorFilter("")
-                  setPage(1)
-                }}
-                type="button"
-                variant="outline"
-              >
-                Reset Filter
-              </Button>
-            </div>
+            <Button
+              disabled={!actionFilter && !actorFilter && !actorInput}
+              onClick={() => {
+                setActionFilter("")
+                setActorInput("")
+                setActorFilter("")
+                setPage(1)
+              }}
+              type="button"
+              variant="outline"
+            >
+              Reset Filter
+            </Button>
           </div>
         </CardContent>
       </Card>
@@ -146,7 +174,7 @@ export function AdminAuditLogPage() {
       {auditQuery.error ? (
         <Alert variant="destructive">
           <AlertCircle aria-hidden="true" />
-          <AlertTitle>Gagal memuat audit log</AlertTitle>
+          <AlertTitle>Gagal memuat log aktivitas</AlertTitle>
           <AlertDescription className="flex flex-wrap items-center justify-between gap-2">
             <span>
               {auditQuery.error instanceof Error
@@ -160,38 +188,38 @@ export function AdminAuditLogPage() {
         </Alert>
       ) : null}
 
-      <Card>
-        <CardHeader className="flex flex-row items-center justify-between gap-2">
-          <div>
-            <CardTitle className="text-base">Riwayat Aksi</CardTitle>
-            <CardDescription>
-              {auditQuery.isLoading
-                ? "Memuat catatan log..."
-                : `Menampilkan ${items.length} dari total ${formatAngka(total)} entri.`}
-            </CardDescription>
-          </div>
+      <Card className="overflow-hidden shadow-none" density="flush">
+        <CardHeader className="border-b">
+          <CardTitle className="font-display text-base font-semibold tracking-[-0.015em]">
+            Riwayat Aksi
+          </CardTitle>
+          <CardDescription className="tabular-nums">
+            {auditQuery.isLoading
+              ? "Memuat catatan log..."
+              : `Menampilkan ${formatAngka(items.length)} dari total ${formatAngka(total)} entri.`}
+          </CardDescription>
         </CardHeader>
-        <CardContent className="space-y-4">
+        <CardContent>
           {auditQuery.isLoading ? (
-            <div className="space-y-2">
+            <div className="space-y-2 p-5">
               <Skeleton className="h-10 w-full" />
               <Skeleton className="h-10 w-full" />
               <Skeleton className="h-10 w-full" />
             </div>
           ) : items.length === 0 ? (
-            <p className="py-10 text-center text-sm text-muted-foreground">
+            <p className="px-5 py-10 text-center text-sm text-muted-foreground">
               Tidak ada log yang cocok dengan filter saat ini.
             </p>
           ) : (
-            <div className="rounded-lg border">
+            <div className="overflow-x-auto">
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Waktu</TableHead>
+                    <TableHead className="pl-5">Waktu</TableHead>
                     <TableHead>Admin</TableHead>
                     <TableHead>Aksi</TableHead>
-                    <TableHead>Entitas</TableHead>
-                    <TableHead className="text-right">Detail</TableHead>
+                    <TableHead>Entitas &amp; ID Target</TableHead>
+                    <TableHead className="pr-5 text-right">Detail</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -199,38 +227,71 @@ export function AdminAuditLogPage() {
                     const rowKey = String(item.id)
                     const isExpanded = Boolean(expandedIds[rowKey])
                     const meta = AUDIT_ACTION_META[item.action]
+                    const actorName = item.actor_nama || "Admin"
+                    const actionLabel = meta?.label ?? item.action
+                    const entityText = item.entity
+                      ? item.entity_id
+                        ? `${item.entity} · ${item.entity_id}`
+                        : item.entity
+                      : item.entity_id || "—"
                     return (
                       <Fragment key={rowKey}>
                         <TableRow>
-                          <TableCell className="text-xs text-muted-foreground">
+                          <TableCell className="pl-5 whitespace-nowrap text-xs text-muted-foreground tabular-nums">
                             {formatTanggalWaktuId(item.created_at)}
                           </TableCell>
                           <TableCell>
-                            <div className="text-sm font-medium">
-                              {item.actor_nama || "Admin"}
+                            <div
+                              className="max-w-[200px] truncate text-sm font-medium"
+                              title={actorName}
+                            >
+                              {actorName}
                             </div>
                             {item.actor ? (
-                              <div className="font-mono text-[11px] text-muted-foreground">
+                              <div
+                                className="max-w-[200px] truncate font-mono text-[11px] text-muted-foreground"
+                                title={item.actor}
+                              >
                                 {item.actor}
                               </div>
                             ) : null}
                           </TableCell>
                           <TableCell>
-                            <Badge className={meta?.badgeClass} variant="outline">
-                              {meta?.label ?? item.action}
+                            <Badge
+                              className={cn("max-w-[160px]", meta?.badgeClass)}
+                              title={actionLabel}
+                              variant="outline"
+                            >
+                              <span className="min-w-0 truncate">{actionLabel}</span>
                             </Badge>
                           </TableCell>
                           <TableCell className="font-mono text-xs">
-                            <span>{item.entity}</span>
-                            {item.entity_id ? (
-                              <span className="text-muted-foreground"> · {item.entity_id}</span>
-                            ) : null}
+                            <div
+                              className="max-w-[200px] truncate"
+                              title={item.entity || item.entity_id ? entityText : undefined}
+                            >
+                              {item.entity ? (
+                                <>
+                                  <span>{item.entity}</span>
+                                  {item.entity_id ? (
+                                    <span className="text-muted-foreground">
+                                      {" "}
+                                      · {item.entity_id}
+                                    </span>
+                                  ) : null}
+                                </>
+                              ) : item.entity_id ? (
+                                <span className="text-muted-foreground">{item.entity_id}</span>
+                              ) : (
+                                <span className="text-muted-foreground">—</span>
+                              )}
+                            </div>
                           </TableCell>
-                          <TableCell className="text-right">
+                          <TableCell className="pr-5 text-right">
                             <Button
                               aria-expanded={isExpanded}
                               onClick={() => toggleRow(rowKey)}
-                              size="xs"
+                              size="sm"
                               type="button"
                               variant="ghost"
                             >
@@ -250,8 +311,8 @@ export function AdminAuditLogPage() {
                         </TableRow>
                         {isExpanded ? (
                           <TableRow className="bg-muted/30 hover:bg-muted/30">
-                            <TableCell colSpan={5}>
-                              <pre className="max-h-72 overflow-auto rounded-md border bg-background p-3 font-mono text-xs whitespace-pre-wrap">
+                            <TableCell className="px-5 py-3" colSpan={5}>
+                              <pre className="max-h-72 overflow-auto rounded-lg border bg-background p-3 font-mono text-xs whitespace-pre-wrap break-all [overflow-wrap:anywhere]">
                                 {formatDetailJson(item.detail)}
                               </pre>
                             </TableCell>
@@ -265,9 +326,9 @@ export function AdminAuditLogPage() {
             </div>
           )}
 
-          <div className="flex flex-wrap items-center justify-between gap-2 pt-2">
-            <p className="text-xs text-muted-foreground">
-              Halaman {page} dari {totalPages}
+          <div className="flex flex-wrap items-center justify-between gap-2 border-t px-5 py-3">
+            <p className="text-xs text-muted-foreground tabular-nums">
+              Halaman {formatAngka(page)} dari {formatAngka(totalPages)}
             </p>
             <div className="flex gap-2">
               <Button

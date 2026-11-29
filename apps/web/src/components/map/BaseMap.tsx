@@ -5,8 +5,9 @@ import { RotateCcw } from "lucide-react"
 import { MapContainer, TileLayer, ZoomControl, useMap } from "react-leaflet"
 
 import { Button } from "@/components/ui/button"
-import { useTema } from "@/hooks/useTema"
 import type { BasemapId } from "@/features/map/mapData"
+import { useTema } from "@/hooks/useTema"
+import { cn } from "@/lib/utils"
 
 const INDONESIA_CENTER: L.LatLngExpression = [-2.5, 118]
 const INDONESIA_ZOOM = 5
@@ -34,7 +35,8 @@ const TILE_SPECS: Record<Exclude<BasemapId, "auto" | "minimal">, TileSpec> = {
   },
   osm: {
     url: "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
-    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+    attribution:
+      '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
     maxZoom: 19,
   },
   satellite: {
@@ -42,6 +44,13 @@ const TILE_SPECS: Record<Exclude<BasemapId, "auto" | "minimal">, TileSpec> = {
     attribution: "&copy; Esri, Maxar, Earthstar Geographics",
     maxZoom: 18,
   },
+}
+
+function prefersReducedMotion(): boolean {
+  return (
+    typeof window !== "undefined" &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  )
 }
 
 export interface MapFocusTarget {
@@ -77,7 +86,16 @@ function MapFlyController({ focusTarget }: { focusTarget: MapFocusTarget | null 
 
   useEffect(() => {
     if (!focusTarget) return
-    map.flyTo([focusTarget.lat, focusTarget.lng], focusTarget.zoom ?? 6.5, {
+    if (!Number.isFinite(focusTarget.lat) || !Number.isFinite(focusTarget.lng)) return
+    const targetZoom =
+      typeof focusTarget.zoom === "number" && Number.isFinite(focusTarget.zoom)
+        ? focusTarget.zoom
+        : 6.5
+    if (prefersReducedMotion()) {
+      map.setView([focusTarget.lat, focusTarget.lng], targetZoom, { animate: false })
+      return
+    }
+    map.flyTo([focusTarget.lat, focusTarget.lng], targetZoom, {
       duration: 0.85,
     })
   }, [map, focusTarget])
@@ -146,16 +164,18 @@ function ResetViewControl({ onReset }: { onReset?: () => void }) {
     <div className="pointer-events-auto absolute top-3 right-3 z-[450]">
       <Button
         aria-label="Reset tampilan peta ke seluruh Indonesia"
-        className="h-8 gap-1.5 bg-card/95 px-2.5 text-xs shadow-sm backdrop-blur"
+        className="h-9 gap-1.5 rounded-full border-(--hud-border) bg-(--hud-bg) px-3 text-xs font-medium text-foreground shadow-(--hud-shadow) backdrop-blur-md hover:bg-card"
         onClick={() => {
-          map.setView(INDONESIA_CENTER, INDONESIA_ZOOM, { animate: true })
+          map.setView(INDONESIA_CENTER, INDONESIA_ZOOM, {
+            animate: !prefersReducedMotion(),
+          })
           onReset?.()
         }}
         size="sm"
         type="button"
         variant="outline"
       >
-        <RotateCcw aria-hidden="true" className="size-3.5" />
+        <RotateCcw aria-hidden="true" className="size-3.5 text-primary" />
         <span className="hidden sm:inline">Seluruh Indonesia</span>
       </Button>
     </div>
@@ -169,18 +189,20 @@ export interface BaseMapProps {
   onViewChange?: (view: MapViewState) => void
   ariaLabel?: string
   className?: string
+  hideDefaultBorder?: boolean
   overlay?: ReactNode
   onResetView?: () => void
   children?: ReactNode
 }
 
 export function BaseMap({
-  basemap = "satellite",
+  basemap = "esri-light",
   focusTarget = null,
   syncView = null,
   onViewChange,
-  ariaLabel = "Peta interaktif keseimbangan beras 38 provinsi Indonesia",
+  ariaLabel = "Peta interaktif keseimbangan beras Indonesia",
   className = "h-[520px] w-full",
+  hideDefaultBorder = false,
   overlay,
   onResetView,
   children,
@@ -195,7 +217,11 @@ export function BaseMap({
   return (
     <div
       aria-label={ariaLabel}
-      className={`relative isolate z-0 overflow-hidden rounded-xl border bg-muted/40 ${className}`}
+      className={cn(
+        "relative isolate z-0 overflow-hidden bg-muted/40",
+        !hideDefaultBorder && "rounded-xl border",
+        className,
+      )}
       role="region"
     >
       <MapContainer

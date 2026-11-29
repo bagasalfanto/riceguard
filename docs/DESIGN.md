@@ -1,53 +1,57 @@
 ---
 scope: design
 canonical-for: ["token tema OKLCH", "komponen layout publik & admin", "komponen peta & grafik", "desain cetak PDF", "aksesibilitas & responsif"]
-sources: ["apps/web/src/styles/index.css", "apps/web/src/components/", "apps/web/src/features/reports/", "apps/api/app/templates/reports/laporan.html"]
-last-verified: 2026-11-27
+sources: ["apps/web/index.html", "apps/web/src/styles/index.css", "apps/web/src/components/", "apps/web/src/features/reports/", "apps/api/app/templates/reports/laporan.html"]
+last-verified: 2026-11-29
 ---
 
 # Spesifikasi Desain UI RiceGuard
 
 > Berkas kanonik untuk token tema, arsitektur layout publik & admin, desain komponen peta/grafik, state UI standar, dan standar aksesibilitas. Seluruh teks antarmuka mengikuti `KAMUS_KOSAKATA.md`.
 
-## 1. Prinsip Desain & Keterbacaan
+## 1. Prinsip Desain, Tipografi & Keterbacaan
 
-- **Fokus ketahanan pangan berbasis data:** antarmuka memprioritaskan kejelasan angka, peta spasial 38 provinsi, dan jejak keterlacakan data tanpa ornamen berlebihan.
-- **Redundansi non-warna wajib:** status (`surplus`, `balanced`, `defisit`) **tidak pernah** mengandalkan warna semata — selalu disertai label teks, ikon arah (`ArrowUpRight`, `Minus`, `ArrowDownRight`), pola CSS di legenda peta (`solid`, `garis`, `titik`), serta simbol `[+]`, `[=]`, `[-]` dan arsiran Matplotlib (`///`, `...`, `xxx`) pada laporan PDF.
-- **Integritas angka:** angka bisnis memakai `tabular-nums` dan pemformat `id-ID` (`src/lib/format.ts`); `font-mono` hanya untuk `kode_bps`, UUID, atau JSON detail audit.
+- **Dunia visual editorial agraria terang (*light-editorial agrarian*):** permukaan mineral putih-hangat (`--background: oklch(0.968 0.008 95)`), hijau hutan dalam sebagai primer (`--primary: oklch(0.405 0.115 152)`), dan aksen limau terkendali (`--accent-lime`) khusus untuk pil aktif, sorotan CTA, dan alur terpilih. Mode gelap (`.dark`) tetap dirawat penuh sebagai tema sekunder.
+- **Tipografi (`apps/web/index.html`):** `Manrope` untuk display/heading (`--font-display`), `Public Sans` untuk antarmuka, tabel, dan angka bisnis `tabular-nums` (`--font-sans`), serta `JetBrains Mono` (`--font-mono`) khusus `kode_bps`, UUID, dan detail JSON audit.
+- **Redundansi non-warna wajib:** status (`surplus`, `balanced`, `defisit` → `Surplus`, `Seimbang`, `Defisit`) **tidak pernah** mengandalkan warna semata — selalu disertai label teks, ikon arah (`ArrowUpRight`, `Minus`, `ArrowDownRight`), pola CSS di legenda peta (`solid`, `garis`, `titik`), serta simbol `[+]`, `[=]`, `[-]` dan arsiran Matplotlib (`///`, `...`, `xxx`) pada laporan cetak.
+- **Integritas angka:** angka bisnis memakai `tabular-nums` dan pemformat `id-ID` (`src/lib/format.ts`).
 
 ## 2. Sistem Token Warna & Tema (`apps/web/src/styles/index.css`)
 
-Tailwind CSS v4 dikonfigurasi dengan custom variant `@custom-variant dark (&:is(.dark *));` dan pemetaan `@theme inline`. Mode terang (`:root`) dan mode gelap (`.dark`) dikelola oleh `TemaProvider` (`src/hooks/useTema.tsx`, tersimpan di `localStorage` kunci `riceguard-tema`).
+Tailwind CSS v4 dikonfigurasi dengan custom variant `@custom-variant dark (&:is(.dark *));` dan pemetaan `@theme inline`. Mode terang (`:root`) dan mode gelap (`.dark`) dikelola oleh `TemaProvider` (`src/hooks/useTema.tsx`, tersimpan di `localStorage` kunci `riceguard-tema`). Rincian nilai OKLCH lengkap ada di `redesign/01-design-tokens.md`.
 
 | Kelompok Token | Token CSS | Kegunaan |
 |---|---|---|
-| Permukaan & Teks | `--background`, `--foreground`, `--card`, `--popover`, `--muted`, `--accent`, `--border`, `--ring` | Latar kanvas, kartu, overlay Leaflet, fokus `:focus-visible` |
-| Aksen Primer & Bahaya | `--primary` (`oklch(0.45 0.12 150)` terang / `oklch(0.72 0.14 150)` gelap), `--destructive` | Tombol utama, status aktif navigasi, alert error |
-| Status Provinsi | `--status-surplus`, `--status-balanced`, `--status-defisit` | Poligon peta, grafik divergen, badge status (`lib/status.ts`) |
+| Permukaan & Teks | `--background`, `--foreground`, `--card`, `--popover`, `--muted`, `--accent`, `--sidebar`, `--border`, `--ring` | Latar kanvas mineral hangat, kartu, sidebar kolapsibel, fokus `:focus-visible` |
+| Primer, Limau & Bahaya | `--primary`, `--accent-lime` + `--accent-lime-foreground`, `--destructive` | Tombol utama, pil aktif/CTA terkontrol (lulus WCAG AA), badge `Admin`, alert error |
+| Status Provinsi | `--status-surplus` / `-fg`, `--status-balanced` / `-fg`, `--status-defisit` / `-fg` | Poligon peta, grafik divergen, badge status kontras tinggi (`lib/status.ts`) |
 | Skala Sekuensial (5 kelas) | `--seq-1`, `--seq-2`, `--seq-3`, `--seq-4`, `--seq-5` | Layer peta `produksi` / `kebutuhan` (kuantil) dan grafik pulau |
+| Overlay HUD Peta | `--hud-bg`, `--hud-border`, `--hud-shadow`, `--hud-backdrop` | Panel frosted-light melayang di atas kanvas peta `/peta` dan `/distribusi` |
 
-> Hindari warna hex hardcode di komponen TSX; rujuk kelas semantic Tailwind (`bg-card`, `text-muted-foreground`, `border-status-surplus/40`) atau variabel CSS `var(--status-*)` / `var(--seq-*)`.
+> Hindari warna hex hardcode di komponen TSX; rujuk kelas semantic Tailwind (`bg-card`, `text-muted-foreground`, `bg-accent-lime text-accent-lime-foreground`) atau variabel CSS `var(--status-*)` / `var(--seq-*)` / `var(--hud-*)`.
 
 ## 3. Arsitektur Layout & Komponen
 
-### 3.1 Shell Publik (`PublicLayout.tsx`)
+### 3.1 Dua Shell Publik (`LandingLayout.tsx` & `AppShellLayout.tsx`)
 
-- **`Header.tsx`:** sticky header `h-14` (`backdrop-blur`), logo `RiceGuard` → `/`, separator + navigasi desktop (`xl:flex`, menyembunyikan `Historical Trends` bila `butuh_minimal_2_tahun` = `true` dan hanya menampilkan `Prediksi` bila `GET /forecast` sukses `200`), `YearSelect` (teks statis `"Data {tahun}"` bila hanya 1 tahun, `<select>` bila >= 2 tahun), tombol `Unduh laporan` → `/laporan`, toggle tema, dan `Sheet` drawer pada `< xl`.
-- **`LimitationBanner.tsx`:** alert satu baris wajib tampil di atas `/dashboard`, `/peta`, `/distribusi`, dan `/rekomendasi` dengan tautan langsung ke `/data#batasan`.
+- **`LandingLayout.tsx` (`/`):** navbar pil mengambang frosted-light (`sticky top-3`), logo `RiceGuard`, tautan ringkas + dropdown `Fitur Lain` (menyembunyikan `Tren Historis` bila `< 2` tahun dan merender `Prediksi AI` hanya bila `GET /forecast` = `200`), CTA limau `Unduh Laporan`, toggle tema, `Sheet` seluler, dan `Footer.tsx`. Hero memuat foto udara sawah terasering lokal (`apps/web/public/images/hero-terasering.webp`).
+- **`AppShellLayout.tsx` (`/dashboard` s/d `/prediksi` & 404 publik):** sidebar kiri kolapsibel (`256px` / `72px`, tersimpan di `localStorage` kunci `riceguard-sidebar-collapsed`) dengan menu terkelompok (`UTAMA`, `ALAT & DATA`), pil aktif limau, tombol bawah `Unduh Laporan` + tautan `Beranda`, utility bar atas (`YearSelect`, judul konteks, toggle tema, drawer `< lg`), serta dua mode konten: `mode="standard"` (`max-w-7xl` + `Footer`) dan `mode="full-canvas"` (khusus `/peta` & `/distribusi` mengisi ruang viewport penuh).
+- **`LimitationBanner.tsx`:** alert satu baris lembut (`bg-secondary/80`) wajib tampil di atas `/dashboard`, `/peta`, `/distribusi`, `/rekomendasi`, dan `/rekomendasi/simulasi` dengan copy `"Neraca Beras = produksi − estimasi kebutuhan konsumsi, bukan stok aktual..."` dan tautan langsung ke `/data#batasan`.
 - **`Footer.tsx`:** ringkasan sumber data (BPS, Bapanas, tim WebGIS RiceGuard), tautan ke `/data` (`Metodologi`), dan tautan repositori.
 
 ### 3.2 Shell Admin (`AdminLayout.tsx`)
 
-- Sidebar kiri persisten `w-64` pada layar `lg+` (`Ringkasan`, `Versi Dataset`, `Upload Versi Baru`, `Konten & Sumber`, `Log Aktivitas`), badge `Admin`, kartu identitas admin (`nama` & `email`), tautan `Lihat Situs Publik`, toggle tema, dan tombol `Keluar`.
+- Sidebar kiri persisten `256px` (`lg+`) selaras token `bg-sidebar` `AppShellLayout`, badge `Admin` limau (`bg-accent-lime text-accent-lime-foreground`), 5 menu (`Ringkasan`, `Versi Dataset`, `Upload Versi Baru`, `Konten & Sumber`, `Log Aktivitas`), kartu identitas admin (`nama` & `email`), tautan `Lihat Situs Publik`, toggle tema, dan tombol `Keluar`.
 - Header sticky + `Sheet` navigasi pada `< lg`.
 - State transisi sesi: `Skeleton` saat memverifikasi token, redirect ke `/admin/login` saat `401`/belum login, dan layar `Alert` destruktif `403 Forbidden` dengan tombol keluar saat akun non-admin.
 
 ### 3.3 Peta WebGIS (`apps/web/src/components/map/`)
 
-- **`BaseMap.tsx`:** Leaflet `MapContainer` dibatasi `INDONESIA_BOUNDS` (`[-13, 92]` hingga `[10, 144]`), `minZoom={4}`, `maxZoom={10}`, `MapAutoResize` (`ResizeObserver`), `MapFlyController`, `MapSyncController` (untuk mode banding 2 tahun), tombol reset `Seluruh Indonesia`, serta 4 tile basemap (`satellite`, `esri-light`, `esri-dark`, `osm`) + mode `minimal` tanpa tile eksternal.
-- **`ProvinceLayer.tsx`:** memuat `public/geo/provinsi-38.min.geojson` sekali lalu di-cache React Query; mewarnai 38 poligon berdasarkan `values[kode_bps]` + `classes` dari API; mendukung tooltip hover, popup detail, dan label nilai opsional di centroid.
-- **`FlowLines.tsx`:** `Polyline` dari centroid pemasok ke penerima dengan ketebalan proporsional akar (`2–10 px`) serta penanda panah arah SVG (`riceguard-flow-arrow`).
-- **`MapLegend.tsx` & `ProvinceSearch.tsx`:** legenda collapsible dengan swatch pola CSS; combobox pencarian keyboard (`ArrowUp`, `ArrowDown`, `Enter`, `Escape`) dengan atribut `aria-activedescendant`.
+- **`BaseMap.tsx`:** Leaflet `MapContainer` dibatasi `INDONESIA_BOUNDS` (`[-13, 92]` hingga `[10, 144]`), `minZoom={4}`, `maxZoom={10}`, basemap bawaan **`esri-light`** (cerah bersih) dengan opsi `auto`, `satellite`, `esri-dark`, `osm`, dan `minimal`; tombol reset `Seluruh Indonesia` bergaya frosted-light HUD; mendukung `prefers-reduced-motion`.
+- **`ProvinceLayer.tsx`:** memuat `public/geo/provinsi-38.min.geojson` sekali lalu di-cache React Query; batas `1px` `var(--border)`, `fillOpacity: 0.78` (`0.14` saat meredup), poligon terpilih `2.8px` `var(--ring)` + `bringToFront()`, tooltip/popup `Neraca Beras` & `Seimbang`, dan label centroid opsional.
+- **`FlowLines.tsx`:** kurva Bezier kuadratik 18 titik dengan offset tegak lurus deterministik, ketebalan proporsional akar (`2–10 px`), panah arah SVG sejajar tangen (`t = 0.52`), simpul halo ganda pemasok (`--status-surplus`) dan penerima (`--status-defisit`), sorotan limau/primer saat terpilih, serta tooltip `Alur alokasi` & `Jarak garis lurus`.
+- **`FlowDetailSheet.tsx`:** panel detail geser bersama (`Sheet` kanan) untuk alur alokasi terpilih pada `/distribusi` dan `/rekomendasi`, menampilkan ringkasan pemasok–penerima, volume, jarak garis lurus, penjelasan algoritma, serta tautan ke halaman analisis masing-masing provinsi.
+- **`MapLegend.tsx` & `ProvinceSearch.tsx`:** panel frosted-light HUD (plus mode `inline` untuk footer peta `/peta`) dengan swatch pola CSS (`solid`, `garis`, `titik`) dan combobox pencarian keyboard penuh (`ArrowUp`, `ArrowDown`, `Enter`, `Escape`, `aria-activedescendant`).
 
 ### 3.4 Grafik (`apps/web/src/components/charts/`)
 
@@ -57,7 +61,7 @@ Tailwind CSS v4 dikonfigurasi dengan custom variant `@custom-variant dark (&:is(
 
 ### 3.5 Komponen Primitif (`apps/web/src/components/ui/`)
 
-Memakai komponen shadcn/ui (Radix UI + Tailwind v4): `alert`, `alert-dialog`, `badge`, `button`, `card`, `dialog`, `dropdown-menu`, `input`, `label`, `progress`, `separator`, `sheet`, `skeleton`, `slider`, `sonner`, `switch`, `table`, `tabs`, `textarea`, `tooltip`.
+Memakai komponen shadcn/ui (Radix UI + Tailwind v4): `alert`, `alert-dialog`, `badge`, `button` (`size-8`/`size-9` & perluasan area sentuh `after:` pada tombol ikon seluler), `card` (mendukung prop `density`: `"default"`, `"compact"`, dan `"flush"`), `dialog`, `dropdown-menu`, `input`, `label`, `progress`, `separator`, `sheet`, `skeleton`, `slider`, `sonner`, `switch`, `table`, `tabs`, `textarea`, `tooltip`.
 
 ## 4. State UI Standar & Desain Cetak Laporan
 

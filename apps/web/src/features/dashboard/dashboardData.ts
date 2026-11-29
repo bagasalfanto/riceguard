@@ -22,7 +22,33 @@ export function useSummary(tahun?: number) {
 export function useProvinces(tahun?: number) {
   return useQuery({
     queryKey: ["provinces", tahun],
-    queryFn: () => apiGet<ProvincesResponse>("/provinces", { tahun, limit: 100 }),
+    queryFn: async () => {
+      const pageSize = 100
+      const first = await apiGet<ProvincesResponse>("/provinces", {
+        tahun,
+        limit: pageSize,
+        offset: 0,
+      })
+
+      const total = first.total ?? first.items.length
+      if (first.items.length >= total || first.items.length === 0) {
+        return first
+      }
+
+      const allItems = [...first.items]
+      const maxPages = 20
+      for (let page = 1; page < maxPages && allItems.length < total; page += 1) {
+        const next = await apiGet<ProvincesResponse>("/provinces", {
+          tahun,
+          limit: pageSize,
+          offset: allItems.length,
+        })
+        if (next.items.length === 0) break
+        allItems.push(...next.items)
+      }
+
+      return { ...first, items: allItems }
+    },
   })
 }
 
