@@ -1,6 +1,6 @@
-import { useEffect, useMemo, useRef } from "react"
+import { useEffect, useMemo, useRef, useState } from "react"
 import L, { type Layer, type PathOptions } from "leaflet"
-import { GeoJSON, Marker } from "react-leaflet"
+import { GeoJSON, Marker, useMap, useMapEvents } from "react-leaflet"
 import type { Feature, Geometry } from "geojson"
 
 import {
@@ -159,6 +159,14 @@ export function ProvinceLayer({
   onSelectProvince,
 }: ProvinceLayerProps) {
   const geoJsonRef = useRef<L.GeoJSON | null>(null)
+  const map = useMap()
+  const [currentZoom, setCurrentZoom] = useState<number>(() => map.getZoom())
+
+  useMapEvents({
+    zoomend: () => {
+      setCurrentZoom(map.getZoom())
+    },
+  })
 
   const latestRef = useRef({
     layerData,
@@ -249,8 +257,10 @@ export function ProvinceLayer({
     })
   }
 
+  const shouldShowLabels = showCentroidLabels || currentZoom >= 6
+
   const centroidMarkers = useMemo(() => {
-    if (!showCentroidLabels) return []
+    if (!shouldShowLabels) return []
 
     const markers: Array<{ kode: string; lat: number; lng: number; text: string }> = []
     for (const kode of matchingCodes) {
@@ -274,7 +284,7 @@ export function ProvinceLayer({
       }
     }
     return markers
-  }, [showCentroidLabels, matchingCodes, provincesByCode, hetByCode, layerData])
+  }, [shouldShowLabels, matchingCodes, provincesByCode, hetByCode, layerData])
 
   return (
     <>
