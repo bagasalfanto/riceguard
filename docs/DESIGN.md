@@ -58,7 +58,7 @@ Tailwind CSS v4 dikonfigurasi dengan custom variant `@custom-variant dark (&:is(
 ### 3.4 Grafik (`apps/web/src/components/charts/`)
 
 - **`ChartContainer.tsx`:** membungkus grafik Recharts v3 dengan tinggi eksplisit tetap (`height` px) dan atribut aksesibilitas `<figure role="group" aria-label={label}>`.
-- Grafik 38 provinsi di `DashboardPage.tsx` memakai wrapper `overflow-x-auto` (`min-width >= 680 px`) agar tetap terbaca pada layar mobile `375 px`.
+- Grafik utama di `DashboardPage.tsx` menampilkan batang horizontal `Neraca per Provinsi` (10 surplus tertinggi + 10 defisit terbesar, dengan tombol `Lihat semua 38 provinsi`) serta tab `Produksi vs Kebutuhan`, dilengkapi animasi masuk & count-up angka KPI yang otomatis nonaktif pada `prefers-reduced-motion: reduce`.
 - **`TrendLineChart.tsx`:** grafik garis multi-tahun (`metric` + hingga 5 provinsi) dengan garis putus bersih untuk nilai `null`.
 
 ### 3.5 Komponen Primitif (`apps/web/src/components/ui/`)

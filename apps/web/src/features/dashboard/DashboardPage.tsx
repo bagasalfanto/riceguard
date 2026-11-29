@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import {
   AlertCircle,
   ArrowDownRight,
@@ -143,6 +143,40 @@ function Delta({ nilai, satuan = "%" }: { nilai: number | null | undefined; satu
   )
 }
 
+/** Animasi angka naik halus ~650ms (dimatikan jika prefers-reduced-motion). */
+function useCountUp(target: number, durationMs = 650): number {
+  const [value, setValue] = useState(target)
+
+  useEffect(() => {
+    if (!Number.isFinite(target)) {
+      setValue(target)
+      return
+    }
+    if (
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      setValue(target)
+      return
+    }
+
+    let rafId = 0
+    const start = performance.now()
+    const tick = (now: number) => {
+      const progress = Math.min(1, (now - start) / durationMs)
+      const eased = 1 - Math.pow(1 - progress, 3)
+      setValue(target * eased)
+      if (progress < 1) {
+        rafId = requestAnimationFrame(tick)
+      }
+    }
+    rafId = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(rafId)
+  }, [target, durationMs])
+
+  return value
+}
+
 /* ── KPI Card ───────────────────────────────────────────────── */
 
 function KartuKpi({
@@ -167,15 +201,34 @@ function KartuKpi({
   return (
     <Card
       className={cn(
-        "min-w-0 gap-2 shadow-none",
+        "group relative min-w-0 gap-2 overflow-hidden shadow-none transition-all duration-200 hover:-translate-y-0.5 hover:shadow-sm",
         highlight && "border-(--mint-border,var(--border)) bg-(--mint,var(--card))",
       )}
       density="compact"
     >
-      <CardHeader className="min-w-0">
+      {highlight ? (
+        <svg
+          aria-hidden="true"
+          className="pointer-events-none absolute -right-3 -bottom-3 size-24 text-primary opacity-[0.08] transition-transform duration-300 group-hover:scale-105"
+          fill="none"
+          viewBox="0 0 96 96"
+        >
+          <path
+            d="M20 82C32 64 48 44 74 18M44 58c-8-2-14-9-14-18 9 0 16 6 18 14M56 44c-8-2-14-9-14-18 9 0 16 6 18 14M66 32c-7-2-12-7-12-15 8 0 14 5 15 12"
+            stroke="currentColor"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="3"
+          />
+        </svg>
+      ) : null}
+      <CardHeader className="relative min-w-0">
         <CardDescription className="flex min-w-0 items-center justify-between gap-2 text-xs font-medium [overflow-wrap:anywhere]">
           <span>{judul}</span>
-          <Icon aria-hidden="true" className="size-4 shrink-0 text-primary" />
+          <Icon
+            aria-hidden="true"
+            className="size-4 shrink-0 text-primary transition-transform duration-200 group-hover:scale-110"
+          />
         </CardDescription>
         <CardTitle
           className={cn(
@@ -189,7 +242,7 @@ function KartuKpi({
           <Delta nilai={delta} />
         </CardTitle>
       </CardHeader>
-      <CardContent className="min-w-0 text-xs text-muted-foreground tabular-nums [overflow-wrap:anywhere]">
+      <CardContent className="relative min-w-0 text-xs text-muted-foreground tabular-nums [overflow-wrap:anywhere]">
         {keterangan}
       </CardContent>
     </Card>
@@ -547,6 +600,10 @@ export function DashboardPage() {
   const summary = useSummary(tahun)
   const provinces = useProvinces(tahun)
 
+  const animProduksi = useCountUp(summary.data?.produksi_beras_ton ?? 0)
+  const animKebutuhan = useCountUp(summary.data?.kebutuhan_beras_ton ?? 0)
+  const animBalance = useCountUp(summary.data?.rice_balance_ton ?? 0)
+
   const error = summary.error ?? provinces.error
   const loading = summary.isLoading || provinces.isLoading
 
@@ -614,7 +671,7 @@ export function DashboardPage() {
 
       <div className="mx-auto w-full max-w-7xl space-y-8 px-4 py-6 sm:px-6 lg:space-y-10">
         {/* 1. Header: judul + satu CTA */}
-        <header className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <header className="rg-enter flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div className="min-w-0 space-y-1">
             <h1 className="font-display text-2xl leading-[1.2] font-bold tracking-[-0.02em] sm:text-[1.75rem]">
               Dashboard Ketahanan Beras Nasional
@@ -636,14 +693,14 @@ export function DashboardPage() {
         {/* 2. KPI (4 kartu, satu baris) — angka ringkas, nowrap */}
         <section
           aria-label="KPI nasional"
-          className="grid gap-4 grid-cols-2 lg:grid-cols-4"
+          className="rg-enter rg-delay-1 grid gap-4 grid-cols-2 lg:grid-cols-4"
         >
           <KartuKpi
             delta={delta?.produksi_persen}
             icon={Wheat}
             judul="Produksi Beras"
             keterangan={`Total ${jumlahTeks} provinsi · BPS`}
-            nilai={formatRingkasTon(data.produksi_beras_ton)}
+            nilai={formatRingkasTon(animProduksi)}
             nilaiPenuh={formatTon(data.produksi_beras_ton)}
           />
           <KartuKpi
@@ -651,7 +708,7 @@ export function DashboardPage() {
             icon={Users}
             judul="Kebutuhan Beras"
             keterangan="Penduduk × konsumsi per kapita"
-            nilai={formatRingkasTon(data.kebutuhan_beras_ton)}
+            nilai={formatRingkasTon(animKebutuhan)}
             nilaiPenuh={formatTon(data.kebutuhan_beras_ton)}
           />
           <KartuKpi
@@ -660,49 +717,76 @@ export function DashboardPage() {
             icon={Scale}
             judul="Neraca Beras"
             keterangan={`Rasio swasembada ${formatAngka(data.rasio_swasembada, 4)}`}
-            nilai={`${balanceSign}${formatRingkasTon(data.rice_balance_ton)}`}
+            nilai={`${balanceSign}${formatRingkasTon(animBalance)}`}
             nilaiPenuh={`${balanceSign}${formatTon(data.rice_balance_ton)}`}
             valueClassName={
               data.rice_balance_ton >= 0 ? "text-status-surplus-fg" : "text-status-defisit-fg"
             }
           />
-          <Card className="min-w-0 gap-2 shadow-none" density="compact">
+          <Card
+            className="group min-w-0 gap-2 shadow-none transition-all duration-200 hover:-translate-y-0.5 hover:shadow-sm"
+            density="compact"
+          >
             <CardHeader className="min-w-0">
               <CardDescription className="flex items-center justify-between gap-2 text-xs font-medium">
                 <span>Sebaran Status</span>
-                <Layers aria-hidden="true" className="size-4 shrink-0 text-primary" />
+                <Layers
+                  aria-hidden="true"
+                  className="size-4 shrink-0 text-primary transition-transform duration-200 group-hover:scale-110"
+                />
               </CardDescription>
             </CardHeader>
-            <CardContent className="flex min-w-0 flex-wrap gap-2">
-              {URUTAN_STATUS.map((status) => {
-                const info = tampilanStatus(status)
-                return (
-                  <Link
-                    className="inline-flex min-h-8 items-center"
-                    key={status}
-                    to={`/analisis?status=${status}${tahun ? `&tahun=${tahun}` : ""}`}
-                  >
-                    <Badge
-                      className={cn(
-                        "gap-1 px-2.5 py-1 tabular-nums transition-opacity hover:opacity-85",
-                        info.kelas,
-                      )}
-                      variant="outline"
+            <CardContent className="flex min-w-0 flex-col gap-3">
+              <div className="flex flex-wrap gap-2">
+                {URUTAN_STATUS.map((status) => {
+                  const info = tampilanStatus(status)
+                  return (
+                    <Link
+                      className="inline-flex min-h-8 items-center"
+                      key={status}
+                      to={`/analisis?status=${status}${tahun ? `&tahun=${tahun}` : ""}`}
                     >
-                      <StatusIcon status={status} />
-                      <span>
-                        {info.label} {formatAngka(data.jumlah_status[status])}
-                      </span>
-                    </Badge>
-                  </Link>
-                )
-              })}
+                      <Badge
+                        className={cn(
+                          "gap-1 px-2.5 py-1 tabular-nums transition-opacity hover:opacity-85",
+                          info.kelas,
+                        )}
+                        variant="outline"
+                      >
+                        <StatusIcon status={status} />
+                        <span>
+                          {info.label} {formatAngka(data.jumlah_status[status])}
+                        </span>
+                      </Badge>
+                    </Link>
+                  )
+                })}
+              </div>
+              {totalProvinsi > 0 ? (
+                <div
+                  aria-hidden="true"
+                  className="flex h-2 w-full overflow-hidden rounded-full bg-muted"
+                >
+                  <div
+                    className="h-full bg-(--status-surplus) transition-[width] duration-700 ease-out"
+                    style={{ width: `${(data.jumlah_status.surplus / totalProvinsi) * 100}%` }}
+                  />
+                  <div
+                    className="h-full bg-(--status-balanced) transition-[width] duration-700 ease-out"
+                    style={{ width: `${(data.jumlah_status.balanced / totalProvinsi) * 100}%` }}
+                  />
+                  <div
+                    className="h-full bg-(--status-defisit) transition-[width] duration-700 ease-out"
+                    style={{ width: `${(data.jumlah_status.defisit / totalProvinsi) * 100}%` }}
+                  />
+                </div>
+              ) : null}
             </CardContent>
           </Card>
         </section>
 
         {/* 3. Grafik utama: Neraca per Provinsi (tab Neraca / Produksi vs Kebutuhan) */}
-        <section aria-label="Grafik utama">
+        <section aria-label="Grafik utama" className="rg-enter rg-delay-2">
           <Card className="min-w-0 gap-3 py-5 shadow-none">
             <CardHeader className="px-5">
               <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -767,7 +851,7 @@ export function DashboardPage() {
         {/* 4. Dua kartu berdampingan: Kontribusi Pulau + Peringkat Tab */}
         <section
           aria-label="Kontribusi pulau dan peringkat"
-          className="grid gap-4 lg:grid-cols-2"
+          className="rg-enter rg-delay-3 grid gap-4 lg:grid-cols-2"
         >
           <Card className="min-w-0 gap-3 py-5 shadow-none">
             <CardHeader className="px-5">
