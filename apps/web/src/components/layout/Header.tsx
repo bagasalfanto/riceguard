@@ -21,7 +21,7 @@ interface MenuItem {
 }
 
 const MENU: MenuItem[] = [
-  { to: "/dashboard", label: "Dasbor" },
+  { to: "/dashboard", label: "Dashboard" },
   { to: "/peta", label: "Peta Beras" },
   { to: "/analisis", label: "Analisis Wilayah" },
   { to: "/distribusi", label: "Distribusi" },

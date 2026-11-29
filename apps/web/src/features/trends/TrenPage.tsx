@@ -237,7 +237,7 @@ function EmptyState({
         </CardHeader>
         <CardContent className="flex flex-wrap items-center justify-center gap-3">
           <Button asChild>
-            <Link to="/dashboard">Kembali ke Dasbor</Link>
+            <Link to="/dashboard">Kembali ke Dashboard</Link>
           </Button>
           <Button asChild variant="outline">
             <Link to="/data">
@@ -854,7 +854,7 @@ export function TrenPage() {
             <p className="max-w-[70ch] text-sm leading-relaxed text-muted-foreground">
               Pemantauan lintasan ketahanan beras dan perbandingan antar tahun dipublikasikan (
               <span className="tabular-nums">
-                {tahunTersedia[0]} – {tahunTersedia[tahunTersedia.length - 1]}
+                {tahunTersedia[0]}-{tahunTersedia[tahunTersedia.length - 1]}
               </span>
               ).
             </p>
@@ -871,7 +871,7 @@ export function TrenPage() {
               <div className="space-y-1">
                 <CardTitle className="flex items-center gap-2 font-display text-base font-semibold tracking-[-0.015em]">
                   <TrendingUp aria-hidden="true" className="size-4 text-primary" />
-                  Tren Nasional — {activeMetricInfo.label}
+                  Tren Nasional: {activeMetricInfo.label}
                 </CardTitle>
                 <CardDescription>{activeMetricInfo.description}</CardDescription>
               </div>

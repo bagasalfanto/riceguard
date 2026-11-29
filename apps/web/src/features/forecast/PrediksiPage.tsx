@@ -49,7 +49,7 @@ import {
 import { formatAngka, formatTon } from "@/lib/format"
 
 const NON_OFFICIAL_BANNER_TEXT =
-  "Prediksi AI Eksperimental — Berasal dari model eksternal di luar dataset resmi dan tidak memengaruhi KPI, peta, rekomendasi, maupun laporan resmi."
+  "Prediksi AI Eksperimental: Berasal dari model eksternal di luar dataset resmi dan tidak memengaruhi KPI, peta, rekomendasi, maupun laporan resmi."
 
 const MAX_Y_LABEL_CHARS = 18
 const MAX_VISIBLE_MISSING_CODES = 20
@@ -86,8 +86,8 @@ function formatInterval(
   const cleanUnit = satuan.trim()
   if (validBawah && validAtas) {
     return cleanUnit
-      ? `${formatAngka(bawah)} – ${formatAngka(atas)} ${cleanUnit}`
-      : `${formatAngka(bawah)} – ${formatAngka(atas)}`
+      ? `${formatAngka(bawah)}-${formatAngka(atas)} ${cleanUnit}`
+      : `${formatAngka(bawah)}-${formatAngka(atas)}`
   }
   if (validBawah) return `≥ ${formatNilaiSatuan(bawah, satuan)}`
   if (validAtas) return `≤ ${formatNilaiSatuan(atas, satuan)}`
@@ -147,12 +147,12 @@ function ForecastUnavailableCard({ reason }: { reason: string | null }) {
       <CardContent className="space-y-4">
         <p className="max-w-[70ch] text-sm leading-relaxed text-muted-foreground">
           Tidak ada angka pengganti atau estimasi tiruan yang ditampilkan saat layanan prediksi
-          tidak tersedia. Data resmi pada Dasbor, Peta Beras, dan Rekomendasi tetap beroperasi
+          tidak tersedia. Data resmi pada Dashboard, Peta Beras, dan Rekomendasi tetap beroperasi
           seperti biasa.
         </p>
         <div className="flex flex-wrap gap-2">
           <Button asChild size="sm">
-            <Link to="/dashboard">Kembali ke Dasbor</Link>
+            <Link to="/dashboard">Kembali ke Dashboard</Link>
           </Button>
           <Button asChild size="sm" variant="outline">
             <Link to="/data">

@@ -124,7 +124,7 @@ export function ProvinceDetailPanel({
       ? "Provinsi ini memiliki surplus dan berpotensi menjadi pemasok terdekat (jarak garis lurus) bagi provinsi defisit."
       : province.status === "defisit"
         ? "Provinsi ini mengalami defisit dan berpotensi menerima alokasi dari provinsi surplus terdekat berdasarkan jarak garis lurus."
-        : "Produksi beras provinsi ini memenuhi 90–100% kebutuhan (ambang batas seimbang kriteria swasembada FAO 1999)."
+        : "Produksi beras provinsi ini memenuhi 90-100% kebutuhan (ambang batas seimbang kriteria swasembada FAO 1999)."
 
   return (
     <div className={containerClass}>

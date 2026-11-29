@@ -58,7 +58,7 @@ export function TablePager({
       }
     >
       <span className="tabular-nums">
-        Menampilkan {formatAngka(awal)}–{formatAngka(akhir)} dari {formatAngka(total)}
+        Menampilkan {formatAngka(awal)}-{formatAngka(akhir)} dari {formatAngka(total)}
       </span>
       <div className="flex items-center gap-2">
         <Button

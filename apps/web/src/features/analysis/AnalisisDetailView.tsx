@@ -388,7 +388,7 @@ export function AnalisisDetailView({ kode }: { kode: string }) {
               </span>
             </span>
             <span className="text-muted-foreground">
-              Ambang FAO 1999: 90% (0,90) – 100% (1,00)
+              Ambang FAO 1999: 90% (0,90) - 100% (1,00)
             </span>
           </div>
 

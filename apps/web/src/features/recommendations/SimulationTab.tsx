@@ -910,7 +910,7 @@ export function SimulationTab() {
         <Alert className="border-status-balanced/45 bg-status-balanced/12 text-foreground shadow-none">
           <AlertTriangle aria-hidden="true" className="text-status-balanced-fg" />
           <AlertTitle className="font-semibold text-status-balanced-fg">
-            Hasil Simulasi — Tidak Mengubah Data Resmi
+            Hasil Simulasi: Tidak Mengubah Data Resmi
           </AlertTitle>
           <AlertDescription className="text-foreground/90">
             Seluruh angka skenario dihitung sementara di memori server tanpa menulis database,

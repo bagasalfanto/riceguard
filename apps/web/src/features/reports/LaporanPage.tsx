@@ -506,7 +506,7 @@ function PanelUnduhan({
         if (config.butuhProvinsi) query.kode_bps = kodeBps
         const nama = `riceguard-laporan-${config.jenis}-${tahun ?? "latest"}${versionSuffix}.pdf`
         bukaLaporanCetak(config.jenis, query)
-        toast.success(`Membuka pratinjau cetak ${nama} — pilih Simpan sebagai PDF`)
+        toast.success(`Membuka pratinjau cetak ${nama}: pilih Simpan sebagai PDF`)
         return
       }
 
@@ -630,7 +630,7 @@ function KartuPreviewLaporan({
         <CardDescription className="[overflow-wrap:anywhere]">
           {config.judul}
           {config.butuhProvinsi && selectedProvince
-            ? ` — ${selectedProvince.provinsi} (${selectedProvince.kode_bps})`
+            ? ` - ${selectedProvince.provinsi} (${selectedProvince.kode_bps})`
             : ""}
         </CardDescription>
       </CardHeader>
