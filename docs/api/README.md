@@ -2,7 +2,7 @@
 scope: api/overview
 canonical-for: ["konvensi REST API", "autentikasi JWT backend", "format error seragam", "cache respons", "CORS & pembulatan"]
 sources: ["apps/api/app/main.py", "apps/api/app/core/security.py", "apps/api/app/core/errors.py", "apps/api/app/core/cache.py", "apps/api/app/core/rounding.py", "apps/api/app/services/versions.py"]
-last-verified: 2026-11-27
+last-verified: 2026-11-29
 ---
 
 # Konvensi REST API RiceGuard
@@ -64,7 +64,7 @@ Seluruh `AppError` maupun `RequestValidationError` (Pydantic) dinormalisasi menj
 ## 5. Cache, CORS & Pembulatan
 
 - **In-memory cache (`core/cache.py`):** `ResponseCache` menyimpan hingga `512` entri selama `300` detik dengan kunci `(nama_endpoint, version_id, query_signature)`. Dipanggil `cache.clear_all()` setiap kali `publish`, `rollback`, `PUT /admin/content/{key}`, atau `PUT /admin/sources/{id}` sukses.
-- **HTTP Cache Header (`main.py`):** middleware `cache_control_publik` menambahkan `Cache-Control: public, max-age=300` pada respons `200` endpoint `GET /api/v1/*` **kecuali** request membawa header `Authorization` (mencegah cache bersama menyimpan preview draft).
+- **HTTP Cache Header (`main.py`):** middleware `cache_control_publik` menambahkan `Cache-Control: public, max-age=60` pada respons `200` endpoint `GET /api/v1/*` **kecuali** request membawa header `Authorization` (mencegah cache bersama menyimpan preview draft). Jalur berat juga mendapat `CDN-Cache-Control` dan `Vercel-Cache-Tag: riceguard-data`: `/exports/*` → `s-maxage=3600, stale-while-revalidate=600`; `/provinces`, `/rankings`, `/recommendations` → `s-maxage=300, stale-while-revalidate=600`. Saat publish/rollback, `services/cdn.py` memanggil purge tag Vercel (best-effort, timeout 3 detik, tidak pernah melempar; dilewati bila `VERCEL_API_TOKEN`/`VERCEL_PROJECT_ID` kosong, `VERCEL_TEAM_ID` opsional).
 - **CORS:** mengizinkan origin dari `CORS_ORIGINS`, method `GET, POST, PATCH, PUT, DELETE, OPTIONS`, header `Authorization, Content-Type`, serta mengekspos header `Content-Disposition` agar frontend dapat membaca nama berkas unduhan.
 - **Pembulatan (`core/rounding.py`):** semua field `*_ton` dibulatkan `2` desimal (`bulatkan_ton`); `rasio_swasembada` dipertahankan `4` desimal; `jarak_km` `1` desimal.
 

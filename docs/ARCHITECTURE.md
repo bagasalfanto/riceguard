@@ -2,7 +2,7 @@
 scope: architecture
 canonical-for: ["stack & versi", "struktur folder", "alur request", "logika bisnis", "gotchas", "cascade delete"]
 sources: ["apps/api/pyproject.toml", "apps/web/package.json", "packages/riceguard_calc/", "apps/api/app/services/", "apps/api/Dockerfile"]
-last-verified: 2026-11-28
+last-verified: 2026-11-29
 ---
 
 # Arsitektur & Gotchas RiceGuard
@@ -30,6 +30,7 @@ last-verified: 2026-11-28
 | Path | Isi |
 |---|---|
 | `packages/riceguard_calc/src/riceguard_calc/` | Sumber tunggal rumus (`build.py`, `matching.py`, `ingest.py`) |
+| `apps/api/app/services/cdn.py` | Purge cache CDN Vercel per tag `riceguard-data` (best-effort; gateway HTTP ketiga selain `storage.py` dan `forecast.py`; env `VERCEL_*` opsional) |
 | `apps/api/app/main.py` | Setup FastAPI, CORS, middleware `Cache-Control`, exception handler, registrasi router `/api/v1` |
 | `apps/api/app/core/` | `config.py`, `security.py`, `errors.py`, `cache.py`, `rounding.py` |
 | `apps/api/app/db/` | `session.py`, `models.py` |
@@ -47,7 +48,7 @@ last-verified: 2026-11-28
 
 ## 3. Alur Request & Data
 
-- **Baca publik:** Browser (`apps/web`) → `GET /api/v1/...` → `resolve_published` / `resolve_for_read` → cek `ResponseCache` in-memory → SQLAlchemy query Postgres → JSON (`Cache-Control: public, max-age=300` bila tanpa header `Authorization`).
+- **Baca publik:** Browser (`apps/web`) → `GET /api/v1/...` → `resolve_published` / `resolve_for_read` → cek `ResponseCache` in-memory → SQLAlchemy query Postgres → JSON (`Cache-Control: public, max-age=60` plus `CDN-Cache-Control`/`Vercel-Cache-Tag` untuk jalur berat, bila tanpa header `Authorization`).
 - **Simulasi on-the-fly:** `POST /api/v1/recommendations/simulate` → muat `ProvinceStat` versi target → jalankan `riceguard_calc.match_detail(..., MatchParams)` di memori → hitung selisih terhadap rekomendasi resmi (`banding_resmi`) → kembalikan JSON tanpa menulis DB atau cache.
 - **Upload & Edit Admin:** `POST /api/v1/admin/versions/validate` (dry-run tanpa tulis DB/Storage) → `POST /api/v1/admin/versions` (validasi dulu, lalu unggah file ke Supabase Storage `raw-uploads/<tahun>/<version_id>/`, lalu satu transaksi DB status `draft`) → `PATCH /provinces/{kode_bps}` memicu `recompute_draft_version` penuh untuk 38 provinsi dan seluruh rekomendasi.
 - **Prediksi AI (opsional):** Browser → `GET /api/v1/forecast` → jika `AI_ENDPOINT_URL` kosong, balas `503 AI_UNAVAILABLE`; jika terisi, backend kirim `POST` ke endpoint eksternal dengan header `Authorization: Bearer` (bila `AI_API_TOKEN` ada), catat kode yang hilang di `details.kode_tanpa_prediksi`.
@@ -75,7 +76,7 @@ last-verified: 2026-11-28
 - **Matplotlib lazy-import:** `services/pdf.py` meng-import `matplotlib` di dalam fungsi render, bukan di level modul, agar proses API tidak membayar ~80 MB RAM selama laporan belum diminta (penting di host 512 MB).
 - **Layer `kepadatan` (`409 LAYER_UNAVAILABLE`):** Selama `provinces.luas_km2` bernilai `NULL` semua, `GET /api/v1/map/layers?layer=kepadatan` membalas HTTP 409 agar UI menampilkan state terkendali.
 - **GeoJSON pada `react-leaflet`:** Komponen `<GeoJSON>` tidak otomatis me-render ulang style saat prop data berubah; `ProvinceLayer.tsx` memakai `key` atau pembaruan style eksplisit tanpa mengunduh ulang GeoJSON.
-- **Cache publik vs Preview Draft:** Middleware `cache_control_publik` (`app/main.py`) tidak memasang `Cache-Control: public, max-age=300` bila request membawa header `Authorization` agar preview draft admin tidak tersimpan di cache bersama.
+- **Cache publik vs Preview Draft:** Middleware `cache_control_publik` (`app/main.py`) tidak memasang `Cache-Control`/`CDN-Cache-Control` bila request membawa header `Authorization` agar preview draft admin tidak tersimpan di cache bersama.
 
 ### Perilaku Cascade Delete
 
