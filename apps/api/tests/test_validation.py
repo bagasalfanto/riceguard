@@ -167,7 +167,7 @@ def test_validation_memakai_cache_publik(client):
     cache.clear_all()
     r1 = client.get("/api/v1/validation", params={"tahun": 2025})
     assert r1.status_code == 200
-    assert r1.headers["cache-control"] == "public, max-age=300"
+    assert r1.headers["cache-control"] == "public, max-age=60"
     assert any(k[0] == "validation" for k in cache._data)
 
     n_cache = len(cache)
