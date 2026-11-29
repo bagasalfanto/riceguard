@@ -116,6 +116,7 @@
 }
 
 @theme inline {
+  --font-hero: "Bricolage Grotesque", "Manrope", "Public Sans", ui-sans-serif, system-ui, sans-serif;
   --font-display: "Manrope", "Public Sans", ui-sans-serif, system-ui, sans-serif;
   --font-sans: "Public Sans", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
@@ -346,4 +347,30 @@
   background: transparent;
   border: none;
   pointer-events: none;
+}
+
+/* Latar langit hero 3D terasering: memakai token :root dan mode gelap .dark */
+.riceguard-hero-sky {
+  background: linear-gradient(
+    180deg,
+    var(--background) 0%,
+    var(--seq-1) 52%,
+    color-mix(in oklch, var(--seq-2) 65%, var(--seq-1)) 100%
+  );
+}
+
+.dark .riceguard-hero-sky {
+  background: linear-gradient(
+    180deg,
+    oklch(0.145 0.028 162) 0%,
+    oklch(0.165 0.036 205) 54%,
+    oklch(0.185 0.042 232) 100%
+  );
+}
+
+/* Chip petunjuk drag disembunyikan pada perangkat tanpa pointer */
+@media (any-pointer: none) {
+  .riceguard-pointer-only {
+    display: none;
+  }
 }

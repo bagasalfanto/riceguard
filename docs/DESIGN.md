@@ -2,7 +2,7 @@
 scope: design
 canonical-for: ["token tema OKLCH", "komponen layout publik & admin", "komponen peta & grafik", "desain cetak PDF", "aksesibilitas & responsif"]
 sources: ["apps/web/index.html", "apps/web/src/styles/index.css", "apps/web/src/components/", "apps/web/src/features/reports/", "apps/api/app/templates/reports/laporan.html"]
-last-verified: 2026-11-29
+last-verified: 2026-11-30
 ---
 
 # Spesifikasi Desain UI RiceGuard
@@ -35,7 +35,7 @@ Tailwind CSS v4 dikonfigurasi dengan custom variant `@custom-variant dark (&:is(
 
 ### 3.1 Dua Shell Publik (`LandingLayout.tsx` & `AppShellLayout.tsx`)
 
-- **`LandingLayout.tsx` (`/`):** navbar pil mengambang frosted-light (`sticky top-3`), logo `RiceGuard`, tautan ringkas + dropdown `Fitur Lain` (menyembunyikan `Tren Historis` bila `< 2` tahun dan merender `Prediksi AI` hanya bila `GET /forecast` = `200`), CTA limau `Unduh Laporan`, toggle tema, `Sheet` seluler, dan `Footer.tsx`. Hero memuat foto udara sawah terasering lokal (`apps/web/public/images/hero-terasering.webp`).
+- **`LandingLayout.tsx` (`/`):** navbar pil mengambang frosted-light (`sticky top-3`), logo `RiceGuard`, tautan ringkas + dropdown `Fitur Lain` (menyembunyikan `Tren Historis` bila `< 2` tahun dan merender `Prediksi AI` hanya bila `GET /forecast` = `200`), CTA limau `Unduh Laporan`, toggle tema, `Sheet` seluler, dan `Footer.tsx`. Hero memuat diorama 3D sawah terasering low-poly interaktif full-viewport (`RiceTerraceHero.tsx` & `TerraceScene.tsx`) dengan fallback otomatis ke foto udara terasering lokal (`apps/web/public/images/hero-terasering.webp`) pada perangkat spek rendah atau `prefers-reduced-motion`.
 - **`AppShellLayout.tsx` (`/dashboard` s/d `/prediksi` & 404 publik):** sidebar kiri kolapsibel (`256px` / `72px`, tersimpan di `localStorage` kunci `riceguard-sidebar-collapsed`) dengan menu terkelompok (`UTAMA`, `ALAT & DATA`), pil aktif limau, tombol bawah `Unduh Laporan` + tautan `Beranda`, utility bar atas (`YearSelect`, judul konteks, toggle tema, drawer `< lg`), serta dua mode konten: `mode="standard"` (`max-w-7xl` + `Footer`) dan `mode="full-canvas"` (khusus `/peta` & `/distribusi` mengisi ruang viewport penuh).
 - **`LimitationBanner.tsx`:** alert satu baris lembut (`bg-secondary/80`) wajib tampil di atas `/dashboard`, `/peta`, `/distribusi`, `/rekomendasi`, dan `/rekomendasi/simulasi` dengan copy `"Neraca Beras = produksi − estimasi kebutuhan konsumsi, bukan stok aktual..."` dan tautan langsung ke `/data#batasan`.
 - **`Footer.tsx`:** ringkasan sumber data (BPS, Bapanas, tim WebGIS RiceGuard), tautan ke `/data` (`Metodologi`), dan tautan repositori.

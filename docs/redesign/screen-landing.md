@@ -2,7 +2,7 @@
 scope: redesign/screen-landing
 canonical-for: ["blueprint halaman beranda /", "LandingLayout & navbar mengambang", "hero terasering & strip KPI nasional"]
 sources: ["apps/web/src/features/landing/LandingPage.tsx", "apps/web/src/components/layout/Header.tsx", "docs/api/endpoints-public.md", "docs/KAMUS_KOSAKATA.md"]
-last-verified: 2026-11-29
+last-verified: 2026-11-30
 ---
 
 # Blueprint Layar: Beranda (`/`)
@@ -22,7 +22,7 @@ last-verified: 2026-11-29
 
 Saat membuka `/`, pengguna disambut oleh kanvas terang mineral hangat (`#F9F8F4` / `--background`) tanpa bilah samping agar ruang bernapas lega. Mengambang di atas hero (`top-3`) terdapat navbar berbentuk pil kaca buram (`LandingLayout`, terinspirasi VERDA) berlogo `RiceGuard`, tautan ringkas (`Beranda`, `Dasbor`, `Peta Beras`, `Analisis Wilayah`, `Distribusi`, `Data & Metodologi`), dropdown `Fitur Lain` (`Rekomendasi`, `Tren Historis`, `Prediksi AI` sesuai gating), tombol ikon tema, dan satu tombol CTA aksen limau (`Unduh Laporan`).
 
-Di bawah navbar, blok Hero membingkai foto udara terasering sawah Indonesia beresolusi tinggi (`apps/web/public/images/hero-terasering.webp`) dalam kontainer membulat lebar (`rounded-3xl`, tinggi `460px` desktop / `360px` mobile). Lapisan scrim gradien hijau-gelap lembut dari kiri bawah menjaga kontras teks di atas `7:1`: lencana `SDG 2` dari `content.sdg2`, judul besar berhuruf `Manrope` (`font-bold tracking-tight`) dari `content.hero.title`, paragraf pengantar dari `content.hero.body_md`, serta dua tombol (`Buka Dasbor` dengan latar aksen limau `--accent-lime` bertinta gelap dan `Lihat Peta Beras` bertipe kaca terang). Kredit fotografer dan atribusi lisensi tersemat halus di pojok kanan bawah foto.
+Di bawah navbar, blok Hero membingkai diorama 3D sawah terasering low-poly interaktif full-viewport (`100svh`, `RiceTerraceHero.tsx` & `TerraceScene.tsx`) yang transparan dan ringan (draw call $\le 25$, segitiga $< 3.000$, three.js chunk gzip $\le 135\text{ KB}$), dengan fallback bertingkat ke foto udara terasering sawah Indonesia (`apps/web/public/images/hero-terasering.webp`). Judul besar `RiceGuard` diletakkan di belakang puncak bukit dan pohon terasering depan sehingga menghasilkan kedalaman 3D berlapis. Kontainer memuat lencana `SDG 2`, subjudul ringkas, dua tombol CTA (`Buka Dashboard` aksen limau dan `Lihat Peta Beras` kaca buram), serta dua chip HUD kaca di sudut bawah.
 
 Tepat menyentuh tepi bawah hero, tiga kartu KPI nasional (`Produksi Beras`, `Estimasi Kebutuhan Beras`, `Neraca Beras`) berdiri di atas permukaan kartu putih hangat (`--card`) dengan angka besar `Public Sans` `tabular-nums`, diikuti pita lencana sebaran status (`Surplus`, `Seimbang`, `Defisit` berikon arah) dan rasio swasembada nasional.
 
@@ -104,7 +104,7 @@ Menggulir ke bawah, tata letak editorial asimetris membagi layar: sisi kiri mena
 | Komponen / Area | Deskripsi Implementasi | Token & Tipografi |
 |---|---|---|
 | `LandingLayout` + Floating Pill Navbar | Sticky mengambang (`top-4`, `max-w-7xl`), sudut `rounded-full`, tinggi `56px` | `--hud-bg`, `--hud-border`, `backdrop-blur-md`, link aktif `--accent-lime` / `--accent-lime-foreground` |
-| Hero Foto Terasering | `apps/web/public/images/hero-terasering.webp` (`object-cover`, `aspect-[21/9]` desktop) + `alt` & caption atribusi | Scrim `linear-gradient(105deg, oklch(0.18 0.04 150 / 0.88), oklch(0.18 0.04 150 / 0.25))`; H1 `Manrope` `text-3xl sm:text-5xl` |
+| Hero Diorama 3D Terasering | `src/components/hero/RiceTerraceHero.tsx` & `TerraceScene.tsx` (full-viewport `100svh`, low-poly flat-shaded WebGL, OrbitControls terbatas, auto-sway, partikel daun) + fallback foto udara terasering | `--font-hero` ("Bricolage Grotesque" / "Manrope" 800), `--primary`, `--accent-lime`, `--hud-*`; judul berlapis di belakang elemen depan scene |
 | CTA Utama Hero | `<Link to="/dashboard">Buka Dasbor</Link>` + `<Link to="/peta">Lihat Peta Beras</Link>` | Utama: `bg-[var(--accent-lime)] text-[var(--accent-lime-foreground)]`; sekunder: kaca putih transparan |
 | Strip 3 KPI Nasional | 3 kartu (`Produksi Beras`, `Estimasi Kebutuhan Beras`, `Neraca Beras`) + lencana status | `--card`, `--border`; angka `Public Sans` `tabular-nums`; status `--status-surplus` / `--status-balanced` / `--status-defisit` |
 | Pratinjau Mini Peta | `BaseMap` (`basemap="esri-light"`, `minimal` interaksi, `height: 280px`) + `ProvinceLayer` | Kanvas peta terang; poligon mengikuti `status`; klik memicu navigasi ke `/peta?prov={kode_bps}` |
