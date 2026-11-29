@@ -10,12 +10,11 @@ import {
   ExternalLink,
   Leaf,
   ListOrdered,
-  Map as MapIcon,
   Minus,
-  Sprout,
 } from "lucide-react"
 import { Link, useNavigate } from "react-router-dom"
 
+import { RiceFlowHero } from "@/components/hero/RiceFlowHero"
 import { BaseMap, ProvinceLayer } from "@/components/map"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
@@ -24,6 +23,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Skeleton } from "@/components/ui/skeleton"
 import {
   buildLayerFromProvinces,
+  useDistributionFlows,
   useMapProvinces,
   useProvincesGeoJSON,
 } from "@/features/map/mapData"
@@ -130,6 +130,7 @@ export function LandingPage() {
   const activeYear = summary.data?.tahun ?? tahun ?? 2025
   const geoQuery = useProvincesGeoJSON()
   const mapProvincesQuery = useMapProvinces(activeYear)
+  const flowsQuery = useDistributionFlows(activeYear)
 
   const miniLayerData = useMemo(() => {
     if (!mapProvincesQuery.data) return undefined
@@ -175,110 +176,82 @@ export function LandingPage() {
     )
   }
 
+  const hero = teks.get("hero")
+  const sdg2 = teks.get("sdg2")
+  const heroTitle = hero?.title || "RiceGuard"
+  const heroSubtitle =
+    hero?.body_md ||
+    "Beras surplus secara nasional, tetapi tidak merata. RiceGuard memetakan keseimbangan produksi dan kebutuhan beras 38 provinsi, lalu menunjukkan dari mana kekurangan bisa ditutup."
+  const heroSdg2 = sdg2?.title || "SDG 2 — Tanpa Kelaparan"
+
+  const summaryCount = summary.data
+    ? summary.data.jumlah_status.surplus +
+      summary.data.jumlah_status.balanced +
+      summary.data.jumlah_status.defisit
+    : 38
+  const provinceCount = mapProvincesQuery.data?.length ?? summaryCount
+  const provinceCountText = formatAngka(provinceCount)
+
+  const handleSelectHeroProvince = (kode: string) => {
+    navigate(`/peta?prov=${kode}${tahun ? `&tahun=${tahun}` : ""}`)
+  }
+
   if (loading || !summary.data) {
     return (
-      <div className="mx-auto w-full max-w-7xl space-y-12 px-4 pt-4 pb-16 sm:px-6">
-        <Skeleton className="h-[360px] w-full rounded-3xl sm:h-[410px] lg:h-[460px]" />
-        <div className="grid gap-4 sm:grid-cols-3">
-          <Skeleton className="h-28 w-full rounded-xl" />
-          <Skeleton className="h-28 w-full rounded-xl" />
-          <Skeleton className="h-28 w-full rounded-xl" />
-        </div>
-        <div className="grid gap-6 lg:grid-cols-12">
-          <Skeleton className="h-72 w-full rounded-xl lg:col-span-7" />
-          <Skeleton className="h-72 w-full rounded-xl lg:col-span-5" />
+      <div className="w-full">
+        <RiceFlowHero
+          activeYear={activeYear}
+          dashboardTo={`/dashboard${tahunSuffix}`}
+          flows={flowsQuery.data ?? []}
+          geoData={geoQuery.data}
+          mapTo={`/peta${tahunSuffix}`}
+          onSelectProvince={handleSelectHeroProvince}
+          provinces={mapProvincesQuery.data ?? []}
+          provincesByCode={mapProvincesQuery.byCode}
+          sdg2Title={heroSdg2}
+          subtitle={heroSubtitle}
+          title={heroTitle}
+        />
+        <div className="mx-auto w-full max-w-7xl space-y-12 px-4 pt-10 pb-16 sm:px-6">
+          <div className="grid gap-4 sm:grid-cols-3">
+            <Skeleton className="h-28 w-full rounded-xl" />
+            <Skeleton className="h-28 w-full rounded-xl" />
+            <Skeleton className="h-28 w-full rounded-xl" />
+          </div>
+          <div className="grid gap-6 lg:grid-cols-12">
+            <Skeleton className="h-72 w-full rounded-xl lg:col-span-7" />
+            <Skeleton className="h-72 w-full rounded-xl lg:col-span-5" />
+          </div>
         </div>
       </div>
     )
   }
 
   const data = summary.data
-  const hero = teks.get("hero")
   const about = teks.get("about")
-  const sdg2 = teks.get("sdg2")
   const caraKerja = teks.get("how_it_works")
   const batasan = teks.get("limitations")
   const balanceSign = Number.isFinite(data.rice_balance_ton) && data.rice_balance_ton > 0 ? "+" : ""
-  const summaryCount =
-    data.jumlah_status.surplus + data.jumlah_status.balanced + data.jumlah_status.defisit
-  const provinceCount = mapProvincesQuery.data?.length ?? summaryCount
-  const provinceCountText = formatAngka(provinceCount)
 
   return (
-    <div className="mx-auto w-full max-w-7xl space-y-12 px-4 pt-4 pb-16 sm:px-6">
-      {/* Hero Editorial Terasering */}
-      <section
-        aria-label="Pengantar RiceGuard"
-        className="relative overflow-hidden rounded-3xl bg-primary/95 text-white"
-      >
-        <div className="relative flex min-h-[360px] w-full flex-col sm:min-h-[410px] lg:min-h-[460px]">
-          <img
-            alt="Hamparan sawah terasering hijau di Indonesia pada pagi hari"
-            className="absolute inset-0 h-full w-full object-cover"
-            fetchPriority="high"
-            src="/images/hero-terasering.webp"
-          />
-          <div
-            aria-hidden="true"
-            className="absolute inset-0"
-            style={{
-              background:
-                "linear-gradient(105deg, oklch(0.18 0.04 150 / 0.88) 0%, oklch(0.18 0.04 150 / 0.62) 55%, oklch(0.18 0.04 150 / 0.28) 100%)",
-            }}
-          />
+    <div className="w-full">
+      {/* Hero Peta Indonesia 3D + Aliran Beras */}
+      <RiceFlowHero
+        activeYear={activeYear}
+        dashboardTo={`/dashboard${tahunSuffix}`}
+        flows={flowsQuery.data ?? []}
+        geoData={geoQuery.data}
+        jumlahStatus={data.jumlah_status}
+        mapTo={`/peta${tahunSuffix}`}
+        onSelectProvince={handleSelectHeroProvince}
+        provinces={mapProvincesQuery.data ?? []}
+        provincesByCode={mapProvincesQuery.byCode}
+        sdg2Title={heroSdg2}
+        subtitle={heroSubtitle}
+        title={heroTitle}
+      />
 
-          <div className="relative z-10 flex w-full flex-1 flex-col justify-between gap-6 p-5 sm:p-10 lg:p-12">
-            <div className="my-auto min-w-0 max-w-2xl">
-              {hero ? (
-                <>
-                  <h1 className="min-w-0 font-display text-2xl leading-[1.08] font-bold tracking-[-0.025em] text-white [overflow-wrap:anywhere] sm:text-4xl lg:text-5xl">
-                    {hero.title}
-                  </h1>
-                  <p className="mt-4 min-w-0 max-w-xl text-sm leading-relaxed text-white/88 [overflow-wrap:anywhere] sm:text-base">
-                    {hero.body_md}
-                  </p>
-                </>
-              ) : null}
-
-              <div className="mt-6 flex flex-wrap items-center gap-3">
-                <Button
-                  asChild
-                  className="rounded-full bg-accent-lime px-5 font-semibold text-accent-lime-foreground hover:bg-accent-lime hover:brightness-95"
-                  size="lg"
-                >
-                  <Link to={`/dashboard${tahunSuffix}`}>
-                    Buka Dashboard
-                    <ArrowRight aria-hidden="true" className="size-4" />
-                  </Link>
-                </Button>
-                <Button
-                  asChild
-                  className="rounded-full border-white/30 bg-white/14 px-5 font-medium text-white backdrop-blur-md hover:bg-white/24 hover:text-white"
-                  size="lg"
-                  variant="outline"
-                >
-                  <Link to={`/peta${tahunSuffix}`}>
-                    <MapIcon aria-hidden="true" className="size-4" />
-                    Lihat Peta Beras
-                  </Link>
-                </Button>
-              </div>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-2 pt-3">
-              {sdg2 ? (
-                <Badge
-                  className="max-w-full gap-1.5 rounded-full border-white/25 bg-white/14 px-3 py-1 text-xs font-medium whitespace-normal text-white backdrop-blur-md"
-                  variant="outline"
-                >
-                  <Sprout aria-hidden="true" className="size-3.5 shrink-0" />
-                  <span className="min-w-0 [overflow-wrap:anywhere]">{sdg2.title}</span>
-                </Badge>
-              ) : null}
-            </div>
-          </div>
-        </div>
-      </section>
+      <div className="mx-auto w-full max-w-7xl space-y-12 px-4 pt-10 pb-16 sm:px-6">
 
       {/* Strip 3 KPI Nasional & Sebaran Status */}
       <section aria-label={`Angka nasional ${data.tahun}`} className="space-y-4">
@@ -510,6 +483,7 @@ export function LandingPage() {
           </Alert>
         </section>
       ) : null}
+      </div>
     </div>
   )
 }
