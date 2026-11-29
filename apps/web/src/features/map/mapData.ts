@@ -1,7 +1,8 @@
 /**
  * Kontrak data dan query TanStack untuk halaman Peta WebGIS (`/peta`) dan komponen peta.
- * Default membaca dataset statis 2025 hasil pre-process `riceguard_calc`;
- * set `VITE_USE_API_MAP=true` untuk menyambungkan langsung ke FastAPI (`/provinces`, `/map/layers`).
+ * Default membaca API (`/provinces`, `/map/layers`, `/recommendations`);
+ * set `VITE_USE_API_MAP=false` untuk memakai snapshot statis `public/data/*.json`
+ * (mode demo tanpa backend). Kalau API gagal, snapshot statis dipakai sebagai cadangan.
  */
 import { useMemo } from "react"
 import { useQuery } from "@tanstack/react-query"
@@ -10,8 +11,9 @@ import type { FeatureCollection, Geometry } from "geojson"
 import { apiGet } from "@/lib/api"
 import { formatAngka } from "@/lib/format"
 import { SEMUA_STATUS, tampilanStatus, type StatusProvinsi } from "@/lib/status"
+import type { HetProvinceItem } from "@/lib/tipe-api"
 
-export type MapLayerId = "status" | "produksi" | "kebutuhan" | "kepadatan"
+export type MapLayerId = "status" | "produksi" | "kebutuhan" | "zona_het" | "kepadatan"
 export type BasemapId = "auto" | "esri-light" | "esri-dark" | "osm" | "satellite" | "minimal"
 
 export interface ProvinceRecord {
@@ -45,7 +47,7 @@ export interface DistributionFlow {
 export interface MapLayerClass {
   min: number | null
   max: number | null
-  key?: StatusProvinsi
+  key?: StatusProvinsi | "I" | "II" | "III"
   label: string
   color_token: string
   pola?: "solid" | "garis" | "titik"
@@ -73,7 +75,7 @@ export interface ProvinceGeoProperties {
 
 export type ProvinceGeoJSON = FeatureCollection<Geometry, ProvinceGeoProperties>
 
-const USE_API_MAP = import.meta.env.VITE_USE_API_MAP === "true"
+const USE_API_MAP = import.meta.env.VITE_USE_API_MAP !== "false"
 
 const SEQ_TOKENS = ["--seq-1", "--seq-2", "--seq-3", "--seq-4", "--seq-5"] as const
 
@@ -81,6 +83,18 @@ const STATUS_TOKEN_BY_KEY: Record<StatusProvinsi, string> = {
   surplus: "--status-surplus",
   balanced: "--status-balanced",
   defisit: "--status-defisit",
+}
+
+const ZONA_TOKEN_BY_KEY: Record<"I" | "II" | "III", string> = {
+  I: "--zona-1",
+  II: "--zona-2",
+  III: "--zona-3",
+}
+
+const ZONA_POLA_BY_KEY: Record<"I" | "II" | "III", "solid" | "garis" | "titik"> = {
+  I: "solid",
+  II: "garis",
+  III: "titik",
 }
 
 async function fetchStaticJson<T>(url: string): Promise<T> {
@@ -151,7 +165,7 @@ function buildQuantileClasses(
       classes.push({
         min: cMin,
         max: cMax,
-        label: `${formatAngka(Math.round(cMin))} – ${formatAngka(Math.round(cMax))} ton`,
+        label: `${formatAngka(Math.round(cMin))} - ${formatAngka(Math.round(cMax))} ton`,
         color_token: SEQ_TOKENS[tokenIdx],
       })
     }
@@ -172,6 +186,7 @@ export function buildLayerFromProvinces(
   provinces: ProvinceRecord[],
   layer: MapLayerId,
   tahun: number,
+  hetByCode?: Map<string, HetProvinceItem>,
 ): MapLayerResponse {
   if (layer === "kepadatan") {
     const values: Record<string, null> = {}
@@ -185,6 +200,44 @@ export function buildLayerFromProvinces(
       min: null,
       max: null,
       unavailable_reason: "Data luas wilayah (km²) belum tersedia",
+    }
+  }
+
+  if (layer === "zona_het") {
+    const values: Record<string, string | null> = {}
+    const tarifByZona: Partial<Record<"I" | "II" | "III", { med: number; prem: number }>> = {}
+    if (hetByCode) {
+      for (const item of hetByCode.values()) {
+        values[item.kode_bps] = item.zona_het
+        if (!tarifByZona[item.zona_het]) {
+          tarifByZona[item.zona_het] = {
+            med: item.het_medium_rp_kg,
+            prem: item.het_premium_rp_kg,
+          }
+        }
+      }
+    }
+    const classes: MapLayerClass[] = (["I", "II", "III"] as const).map((zona) => {
+      const t = tarifByZona[zona]
+      return {
+        key: zona,
+        min: null,
+        max: null,
+        label: t
+          ? `Zona ${zona} (Med Rp${formatAngka(t.med)} · Prem Rp${formatAngka(t.prem)})`
+          : `Zona ${zona}`,
+        color_token: ZONA_TOKEN_BY_KEY[zona],
+        pola: ZONA_POLA_BY_KEY[zona],
+      }
+    })
+    return {
+      layer: "zona_het",
+      tahun,
+      satuan: "zona",
+      values,
+      classes,
+      min: null,
+      max: null,
     }
   }
 
@@ -234,6 +287,11 @@ export function resolveFillColor(layerData: MapLayerResponse | undefined, kodeBp
     return token ? `var(${token})` : "var(--muted)"
   }
 
+  if (layerData.layer === "zona_het" && typeof val === "string") {
+    const token = ZONA_TOKEN_BY_KEY[val as "I" | "II" | "III"]
+    return token ? `var(${token})` : "var(--muted)"
+  }
+
   if (typeof val === "number" && layerData.classes.length > 0) {
     for (let i = 0; i < layerData.classes.length; i += 1) {
       const cls = layerData.classes[i]
@@ -263,8 +321,12 @@ export function useMapProvinces(tahun = 2025) {
     queryKey: ["provinces", tahun],
     queryFn: async () => {
       if (USE_API_MAP) {
-        const res = await apiGet<{ items: ProvinceRecord[] }>("/provinces", { tahun, limit: 100 })
-        return res.items
+        try {
+          const res = await apiGet<{ items: ProvinceRecord[] }>("/provinces", { tahun, limit: 100 })
+          return res.items
+        } catch {
+          // API belum siap (mis. demo tanpa backend): pakai snapshot statis.
+        }
       }
       return fetchStaticJson<ProvinceRecord[]>("/data/provinces-2025.json")
     },
@@ -294,16 +356,23 @@ export function useMapLayer(
   layer: MapLayerId,
   tahun = 2025,
   provinces?: ProvinceRecord[],
+  hetByCode?: Map<string, HetProvinceItem>,
 ) {
   return useQuery({
-    queryKey: ["map-layer", layer, tahun],
+    queryKey: ["map-layer", layer, tahun, hetByCode?.size ?? 0],
     queryFn: async () => {
       if (USE_API_MAP) {
-        return apiGet<MapLayerResponse>("/map/layers", { tahun, layer })
+        try {
+          return await apiGet<MapLayerResponse>("/map/layers", { tahun, layer })
+        } catch {
+          // 409 LAYER_UNAVAILABLE atau API mati: jatuh ke snapshot statis.
+        }
       }
-      return buildLayerFromProvinces(provinces ?? [], layer, tahun)
+      return buildLayerFromProvinces(provinces ?? [], layer, tahun, hetByCode)
     },
-    enabled: USE_API_MAP || Boolean(provinces && provinces.length > 0),
+    enabled:
+      USE_API_MAP ||
+      (layer === "zona_het" ? Boolean(hetByCode && hetByCode.size > 0) : Boolean(provinces && provinces.length > 0)),
     staleTime: 5 * 60 * 1000,
   })
 }
@@ -313,8 +382,12 @@ export function useDistributionFlows(tahun = 2025) {
     queryKey: ["distribution-flows", tahun],
     queryFn: async () => {
       if (USE_API_MAP) {
-        const res = await apiGet<{ items: DistributionFlow[] }>("/recommendations", { tahun })
-        return res.items
+        try {
+          const res = await apiGet<{ items: DistributionFlow[] }>("/recommendations", { tahun })
+          return res.items
+        } catch {
+          // Endpoint rekomendasi belum ada (wave 5): pakai snapshot statis.
+        }
       }
       return fetchStaticJson<DistributionFlow[]>("/data/distribution-2025.json")
     },

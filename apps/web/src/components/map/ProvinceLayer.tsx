@@ -10,8 +10,9 @@ import {
   type ProvinceGeoProperties,
   type ProvinceRecord,
 } from "@/features/map/mapData"
-import { formatPersen, formatTon } from "@/lib/format"
+import { formatAngka, formatPersen, formatTon } from "@/lib/format"
 import { tampilanStatus } from "@/lib/status"
+import type { HetProvinceItem } from "@/lib/tipe-api"
 
 type ProvinceFeature = Feature<Geometry, ProvinceGeoProperties>
 
@@ -40,43 +41,55 @@ function buildTooltipHtml(
   feature: ProvinceFeature,
   provincesByCode: Map<string, ProvinceRecord>,
   layerData: MapLayerResponse | undefined,
+  hetByCode?: Map<string, HetProvinceItem>,
 ): string {
   const props = feature.properties
   const record = provincesByCode.get(props.kode_bps)
   const nama = escapeHtml(record?.provinsi ?? props.provinsi)
+  const hetInfo = hetByCode?.get(props.kode_bps)
 
   if (!record) return `<strong>${nama}</strong>`
 
   const statusInfo = tampilanStatus(record.status)
 
+  if (layerData?.layer === "zona_het") {
+    if (!hetInfo) return `<strong>${nama}</strong>`
+    return `<div class="space-y-0.5">
+      <div class="font-semibold">${nama}</div>
+      <div class="text-xs opacity-90 tabular-nums">Zona HET ${escapeHtml(hetInfo.zona_het)} &middot; Med Rp${escapeHtml(formatAngka(hetInfo.het_medium_rp_kg))} / Prem Rp${escapeHtml(formatAngka(hetInfo.het_premium_rp_kg))}</div>
+    </div>`
+  }
+
   if (!layerData || layerData.layer === "status") {
     const sign = record.rice_balance_ton > 0 ? "+" : ""
     return `<div class="space-y-0.5">
       <div class="font-semibold">${nama}</div>
-      <div class="text-xs opacity-90">${escapeHtml(statusInfo.label)} &middot; ${sign}${escapeHtml(formatTon(record.rice_balance_ton))}</div>
+      <div class="text-xs opacity-90 tabular-nums">${escapeHtml(statusInfo.label)} &middot; Neraca Beras ${sign}${escapeHtml(formatTon(record.rice_balance_ton))}</div>
     </div>`
   }
 
   if (layerData.layer === "produksi") {
     return `<div class="space-y-0.5">
       <div class="font-semibold">${nama}</div>
-      <div class="text-xs opacity-90">Produksi: ${escapeHtml(formatTon(record.produksi_beras_ton))}</div>
+      <div class="text-xs opacity-90 tabular-nums">Produksi Beras: ${escapeHtml(formatTon(record.produksi_beras_ton))}</div>
     </div>`
   }
 
   return `<div class="space-y-0.5">
     <div class="font-semibold">${nama}</div>
-    <div class="text-xs opacity-90">Kebutuhan: ${escapeHtml(formatTon(record.kebutuhan_beras_ton))}</div>
+    <div class="text-xs opacity-90 tabular-nums">Kebutuhan Beras: ${escapeHtml(formatTon(record.kebutuhan_beras_ton))}</div>
   </div>`
 }
 
 function buildPopupHtml(
   feature: ProvinceFeature,
   provincesByCode: Map<string, ProvinceRecord>,
+  hetByCode?: Map<string, HetProvinceItem>,
 ): string {
   const props = feature.properties
   const record = provincesByCode.get(props.kode_bps)
   const nama = escapeHtml(record?.provinsi ?? props.provinsi)
+  const hetInfo = hetByCode?.get(props.kode_bps)
 
   if (!record) {
     return `<div class="text-xs"><strong>${nama}</strong><div>Data tidak tersedia</div></div>`
@@ -84,30 +97,43 @@ function buildPopupHtml(
 
   const statusInfo = tampilanStatus(record.status)
   const sign = record.rice_balance_ton > 0 ? "+" : ""
+  const hetRows = hetInfo
+    ? `<div class="mt-1 space-y-1 border-t pt-1">
+        <div class="flex justify-between gap-4">
+          <span class="opacity-75">Zona HET</span>
+          <span class="font-semibold">Zona ${escapeHtml(hetInfo.zona_het)}</span>
+        </div>
+        <div class="flex justify-between gap-4">
+          <span class="opacity-75">HET Med / Prem</span>
+          <span class="font-medium tabular-nums">Rp${escapeHtml(formatAngka(hetInfo.het_medium_rp_kg))} / Rp${escapeHtml(formatAngka(hetInfo.het_premium_rp_kg))}</span>
+        </div>
+      </div>`
+    : ""
 
-  return `<div class="min-w-[205px] space-y-1.5 text-xs">
+  return `<div class="min-w-[225px] space-y-1.5 text-xs">
     <div class="flex items-center justify-between gap-2 border-b pb-1">
       <strong class="text-sm font-semibold">${nama}</strong>
       <span class="rounded-full border px-2 py-0.5 text-[11px] font-medium">${escapeHtml(statusInfo.label)}</span>
     </div>
     <div class="space-y-1">
       <div class="flex justify-between gap-4">
-        <span class="opacity-75">Produksi</span>
+        <span class="opacity-75">Produksi Beras</span>
         <span class="font-medium tabular-nums">${escapeHtml(formatTon(record.produksi_beras_ton))}</span>
       </div>
       <div class="flex justify-between gap-4">
-        <span class="opacity-75">Kebutuhan</span>
+        <span class="opacity-75">Kebutuhan Beras</span>
         <span class="font-medium tabular-nums">${escapeHtml(formatTon(record.kebutuhan_beras_ton))}</span>
       </div>
       <div class="flex justify-between gap-4">
-        <span class="opacity-75">Balance</span>
+        <span class="opacity-75">Neraca Beras</span>
         <span class="font-semibold tabular-nums">${sign}${escapeHtml(formatTon(record.rice_balance_ton))}</span>
       </div>
       <div class="flex justify-between gap-4">
-        <span class="opacity-75">Rasio</span>
+        <span class="opacity-75">Rasio Swasembada</span>
         <span class="font-medium tabular-nums">${escapeHtml(formatPersen(record.rasio_swasembada * 100, 1))}</span>
       </div>
     </div>
+    ${hetRows}
   </div>`
 }
 
@@ -115,6 +141,7 @@ export interface ProvinceLayerProps {
   geoData: ProvinceGeoJSON
   layerData?: MapLayerResponse
   provincesByCode: Map<string, ProvinceRecord>
+  hetByCode?: Map<string, HetProvinceItem>
   matchingCodes: Set<string>
   selectedCode: string | null
   showCentroidLabels?: boolean
@@ -125,6 +152,7 @@ export function ProvinceLayer({
   geoData,
   layerData,
   provincesByCode,
+  hetByCode,
   matchingCodes,
   selectedCode,
   showCentroidLabels = false,
@@ -135,6 +163,7 @@ export function ProvinceLayer({
   const latestRef = useRef({
     layerData,
     provincesByCode,
+    hetByCode,
     matchingCodes,
     selectedCode,
     onSelectProvince,
@@ -142,6 +171,7 @@ export function ProvinceLayer({
   latestRef.current = {
     layerData,
     provincesByCode,
+    hetByCode,
     matchingCodes,
     selectedCode,
     onSelectProvince,
@@ -149,7 +179,11 @@ export function ProvinceLayer({
 
   const computeStyle = (feature: ProvinceFeature | undefined): PathOptions => {
     if (!feature) return {}
-    const { layerData: curLayer, matchingCodes: curMatch, selectedCode: curSelected } = latestRef.current
+    const {
+      layerData: curLayer,
+      matchingCodes: curMatch,
+      selectedCode: curSelected,
+    } = latestRef.current
     const kode = feature.properties.kode_bps
     const isMatch = curMatch.has(kode)
     const isSelected = curSelected === kode
@@ -157,7 +191,7 @@ export function ProvinceLayer({
     return {
       fillColor: resolveFillColor(curLayer, kode),
       fillOpacity: !isMatch ? 0.14 : isSelected ? 0.92 : 0.78,
-      weight: isSelected ? 2.8 : isMatch ? 1.2 : 0.8,
+      weight: isSelected ? 2.8 : 1,
       opacity: isMatch ? 0.95 : 0.35,
       color: isSelected ? "var(--ring)" : "var(--border)",
     }
@@ -174,24 +208,24 @@ export function ProvinceLayer({
       if (!feature) return
 
       pathLayer.setStyle(computeStyle(feature))
-      pathLayer.setTooltipContent(buildTooltipHtml(feature, provincesByCode, layerData))
-      pathLayer.setPopupContent(buildPopupHtml(feature, provincesByCode))
+      pathLayer.setTooltipContent(buildTooltipHtml(feature, provincesByCode, layerData, hetByCode))
+      pathLayer.setPopupContent(buildPopupHtml(feature, provincesByCode, hetByCode))
 
       if (feature.properties.kode_bps === selectedCode) {
         pathLayer.bringToFront()
       }
     })
-  }, [layerData, provincesByCode, matchingCodes, selectedCode])
+  }, [layerData, provincesByCode, hetByCode, matchingCodes, selectedCode])
 
   const handleEachFeature = (feature: ProvinceFeature, layer: Layer) => {
     const pathLayer = layer as L.Path
 
-    pathLayer.bindTooltip(buildTooltipHtml(feature, provincesByCode, layerData), {
+    pathLayer.bindTooltip(buildTooltipHtml(feature, provincesByCode, layerData, hetByCode), {
       sticky: true,
       direction: "top",
       opacity: 0.98,
     })
-    pathLayer.bindPopup(buildPopupHtml(feature, provincesByCode), {
+    pathLayer.bindPopup(buildPopupHtml(feature, provincesByCode, hetByCode), {
       maxWidth: 280,
     })
 
@@ -200,9 +234,9 @@ export function ProvinceLayer({
         const { matchingCodes: curMatch } = latestRef.current
         const isMatch = curMatch.has(feature.properties.kode_bps)
         pathLayer.setStyle({
-          weight: 2.5,
+          weight: 2.2,
           color: "var(--foreground)",
-          fillOpacity: isMatch ? 0.92 : 0.35,
+          fillOpacity: isMatch ? 0.9 : 0.35,
         })
         pathLayer.bringToFront()
       },
@@ -224,7 +258,10 @@ export function ProvinceLayer({
       if (!rec) continue
 
       let text = ""
-      if (!layerData || layerData.layer === "status") {
+      if (layerData?.layer === "zona_het") {
+        const hetInfo = hetByCode?.get(kode)
+        text = hetInfo ? `Zona ${hetInfo.zona_het}` : ""
+      } else if (!layerData || layerData.layer === "status") {
         text = formatCompactTon(rec.rice_balance_ton, true)
       } else if (layerData.layer === "produksi") {
         text = formatCompactTon(rec.produksi_beras_ton, false)
@@ -237,7 +274,7 @@ export function ProvinceLayer({
       }
     }
     return markers
-  }, [showCentroidLabels, matchingCodes, provincesByCode, layerData])
+  }, [showCentroidLabels, matchingCodes, provincesByCode, hetByCode, layerData])
 
   return (
     <>

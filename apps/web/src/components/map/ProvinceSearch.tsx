@@ -1,12 +1,15 @@
-import { useId, useMemo, useRef, useState } from "react"
+import { useEffect, useId, useMemo, useRef, useState } from "react"
 import { Search, X } from "lucide-react"
 
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import type { ProvinceRecord } from "@/features/map/mapData"
+import { formatAngka } from "@/lib/format"
 import { tampilanStatus } from "@/lib/status"
 import { cn } from "@/lib/utils"
+
+const MAX_SEARCH_RESULTS = 50
 
 export interface ProvinceSearchProps {
   provinces: ProvinceRecord[]
@@ -23,24 +26,60 @@ export function ProvinceSearch({
 }: ProvinceSearchProps) {
   const listboxId = useId()
   const inputRef = useRef<HTMLInputElement>(null)
+  const blurTimerRef = useRef<number | null>(null)
   const [query, setQuery] = useState("")
   const [open, setOpen] = useState(false)
   const [activeIndex, setActiveIndex] = useState(0)
 
+  const selectedProvinceName = useMemo(() => {
+    if (!selectedCode) return null
+    return provinces.find((p) => p.kode_bps === selectedCode)?.provinsi ?? null
+  }, [provinces, selectedCode])
+
+  useEffect(() => {
+    if (!selectedCode) {
+      setQuery("")
+      return
+    }
+    if (selectedProvinceName !== null) {
+      setQuery(selectedProvinceName)
+    }
+  }, [selectedCode, selectedProvinceName])
+
+  useEffect(() => {
+    return () => {
+      if (blurTimerRef.current !== null) {
+        window.clearTimeout(blurTimerRef.current)
+      }
+    }
+  }, [])
+
+  const clearBlurTimer = () => {
+    if (blurTimerRef.current !== null) {
+      window.clearTimeout(blurTimerRef.current)
+      blurTimerRef.current = null
+    }
+  }
+
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase()
-    const sorted = [...provinces].sort((a, b) => a.provinsi.localeCompare(b.provinsi, "id-ID"))
+    const sorted = [...provinces].sort((a, b) =>
+      (a.provinsi ?? "").localeCompare(b.provinsi ?? "", "id-ID"),
+    )
     if (!q) return sorted
     return sorted.filter(
       (p) =>
-        p.provinsi.toLowerCase().includes(q) ||
-        p.pulau.toLowerCase().includes(q) ||
-        p.kode_bps.includes(q),
+        (p.provinsi ?? "").toLowerCase().includes(q) ||
+        (p.pulau ?? "").toLowerCase().includes(q) ||
+        (p.kode_bps ?? "").toLowerCase().includes(q),
     )
   }, [provinces, query])
 
+  const visibleOptions = useMemo(() => filtered.slice(0, MAX_SEARCH_RESULTS), [filtered])
+
   const commitSelection = (province: ProvinceRecord) => {
-    setQuery(province.provinsi)
+    clearBlurTimer()
+    setQuery(province.provinsi ?? "")
     setOpen(false)
     onSelect(province)
   }
@@ -49,17 +88,21 @@ export function ProvinceSearch({
     if (e.key === "ArrowDown") {
       e.preventDefault()
       setOpen(true)
-      setActiveIndex((prev) => (filtered.length === 0 ? 0 : (prev + 1) % filtered.length))
+      setActiveIndex((prev) =>
+        visibleOptions.length === 0 ? 0 : (prev + 1) % visibleOptions.length,
+      )
     } else if (e.key === "ArrowUp") {
       e.preventDefault()
       setOpen(true)
       setActiveIndex((prev) =>
-        filtered.length === 0 ? 0 : (prev - 1 + filtered.length) % filtered.length,
+        visibleOptions.length === 0
+          ? 0
+          : (prev - 1 + visibleOptions.length) % visibleOptions.length,
       )
     } else if (e.key === "Enter") {
-      if (filtered.length > 0) {
+      if (visibleOptions.length > 0) {
         e.preventDefault()
-        const target = filtered[Math.min(activeIndex, filtered.length - 1)]
+        const target = visibleOptions[Math.min(activeIndex, visibleOptions.length - 1)]
         commitSelection(target)
       }
     } else if (e.key === "Escape") {
@@ -67,7 +110,10 @@ export function ProvinceSearch({
     }
   }
 
-  const activeOption = open && filtered[activeIndex] ? `${listboxId}-opt-${filtered[activeIndex].kode_bps}` : undefined
+  const activeOption =
+    open && visibleOptions[activeIndex]
+      ? `${listboxId}-opt-${visibleOptions[activeIndex].kode_bps}`
+      : undefined
 
   return (
     <div className={cn("relative", className)}>
@@ -82,16 +128,23 @@ export function ProvinceSearch({
           aria-controls={listboxId}
           aria-expanded={open}
           aria-label="Cari provinsi"
-          className="pr-8 pl-8"
+          className="rounded-xl border-(--hud-border) bg-(--hud-bg) pr-9 pl-9 shadow-(--hud-shadow) backdrop-blur-md"
           onBlur={() => {
-            window.setTimeout(() => setOpen(false), 150)
+            clearBlurTimer()
+            blurTimerRef.current = window.setTimeout(() => {
+              setOpen(false)
+              blurTimerRef.current = null
+            }, 150)
           }}
           onChange={(e) => {
             setQuery(e.target.value)
             setActiveIndex(0)
             setOpen(true)
           }}
-          onFocus={() => setOpen(true)}
+          onFocus={() => {
+            clearBlurTimer()
+            setOpen(true)
+          }}
           onKeyDown={handleKeyDown}
           placeholder="Cari provinsi (Enter untuk buka)..."
           ref={inputRef}
@@ -102,8 +155,9 @@ export function ProvinceSearch({
         {query ? (
           <Button
             aria-label="Hapus pencarian provinsi"
-            className="absolute top-1/2 right-1 size-7 -translate-y-1/2"
+            className="absolute top-1/2 right-1 -translate-y-1/2 rounded-full"
             onClick={() => {
+              clearBlurTimer()
               setQuery("")
               setActiveIndex(0)
               setOpen(true)
@@ -121,49 +175,69 @@ export function ProvinceSearch({
       {open ? (
         <ul
           aria-label="Daftar provinsi"
-          className="absolute z-50 mt-1 max-h-64 w-full overflow-y-auto rounded-lg border bg-popover p-1 text-popover-foreground shadow-lg"
+          className="absolute z-40 mt-1.5 max-h-64 w-full overflow-y-auto rounded-xl border bg-popover p-1 text-popover-foreground shadow-(--hud-shadow)"
           id={listboxId}
           role="listbox"
         >
-          {filtered.length === 0 ? (
-            <li className="px-2.5 py-2 text-xs text-muted-foreground">
+          {visibleOptions.length === 0 ? (
+            <li className="px-3 py-2 text-xs text-muted-foreground">
               Provinsi tidak ditemukan.
             </li>
           ) : (
-            filtered.map((province, index) => {
-              const statusInfo = tampilanStatus(province.status)
-              const isActive = index === activeIndex
-              const isSelected = province.kode_bps === selectedCode
+            <>
+              {visibleOptions.map((province, index) => {
+                const statusInfo = tampilanStatus(province.status)
+                const isActive = index === activeIndex
+                const isSelected = province.kode_bps === selectedCode
+                const namaTeks = province.provinsi ?? "—"
+                const pulauTeks = province.pulau ?? "—"
+                const kodeTeks = province.kode_bps ?? "—"
+                const metaTeks = `${pulauTeks} · BPS ${kodeTeks}`
 
-              return (
-                <li
-                  aria-selected={isSelected}
-                  className={cn(
-                    "flex cursor-pointer items-center justify-between gap-2 rounded-md px-2.5 py-1.5 text-xs transition-colors",
-                    isActive ? "bg-accent text-accent-foreground" : "hover:bg-accent/60",
-                    isSelected && "font-semibold",
-                  )}
-                  id={`${listboxId}-opt-${province.kode_bps}`}
-                  key={province.kode_bps}
-                  onMouseDown={(e) => {
-                    e.preventDefault()
-                    commitSelection(province)
-                  }}
-                  onMouseEnter={() => setActiveIndex(index)}
-                  role="option"
-                >
-                  <div className="min-w-0">
-                    <div className="truncate">{province.provinsi}</div>
-                    <div className="text-[11px] text-muted-foreground">
-                      {province.pulau} &middot; BPS {province.kode_bps}
+                return (
+                  <li
+                    aria-selected={isSelected}
+                    className={cn(
+                      "flex cursor-pointer items-center justify-between gap-2 rounded-lg px-3 py-2 text-xs transition-colors",
+                      isActive ? "bg-accent text-accent-foreground" : "hover:bg-accent/60",
+                      isSelected && "font-semibold",
+                    )}
+                    id={`${listboxId}-opt-${province.kode_bps}`}
+                    key={province.kode_bps}
+                    onMouseDown={(e) => {
+                      e.preventDefault()
+                      commitSelection(province)
+                    }}
+                    onMouseEnter={() => setActiveIndex(index)}
+                    role="option"
+                  >
+                    <div className="min-w-0 flex-1">
+                      <div className="truncate" title={namaTeks}>
+                        {namaTeks}
+                      </div>
+                      <div className="truncate text-[11px] text-muted-foreground" title={metaTeks}>
+                        <span>{pulauTeks}</span> &middot;{" "}
+                        <span className="font-mono tabular-nums">BPS {kodeTeks}</span>
+                      </div>
                     </div>
-                  </div>
-                  <Badge className={cn("shrink-0 text-[10px]", statusInfo.kelas)} variant="outline">
-                    {statusInfo.label}
-                  </Badge>
+                    <Badge
+                      className={cn("shrink-0 text-[10px]", statusInfo.kelas)}
+                      variant="outline"
+                    >
+                      {statusInfo.label}
+                    </Badge>
+                  </li>
+                )
+              })}
+              {filtered.length > MAX_SEARCH_RESULTS ? (
+                <li
+                  className="border-t px-2.5 py-1.5 text-[11px] text-muted-foreground tabular-nums"
+                  role="presentation"
+                >
+                  Menampilkan {MAX_SEARCH_RESULTS} dari {formatAngka(filtered.length)} hasil
                 </li>
-              )
-            })
+              ) : null}
+            </>
           )}
         </ul>
       ) : null}

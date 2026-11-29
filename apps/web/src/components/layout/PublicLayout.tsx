@@ -1,16 +1,9 @@
-import { Outlet } from "react-router-dom"
+import { AppShellLayout } from "@/components/layout/AppShellLayout"
 
-import { Footer } from "@/components/layout/Footer"
-import { Header } from "@/components/layout/Header"
-
+/**
+ * Pembungkus kompatibilitas untuk halaman publik standar.
+ * Shell utama kini terpisah menjadi `LandingLayout` dan `AppShellLayout`.
+ */
 export function PublicLayout() {
-  return (
-    <div className="flex min-h-svh flex-col">
-      <Header />
-      <main className="flex-1">
-        <Outlet />
-      </main>
-      <Footer />
-    </div>
-  )
+  return <AppShellLayout mode="standard" />
 }
