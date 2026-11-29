@@ -78,9 +78,11 @@ export function useLandingParallax(containerRef: RefObject<HTMLElement | null>, 
         if (overlap > 0.005) {
           const scale = 1 - overlap * 0.032
           const dim = 1 - overlap * 0.08
+          curr.style.willChange = "transform, filter"
           curr.style.transform = `scale(${scale.toFixed(4)})`
           curr.style.filter = `brightness(${dim.toFixed(3)})`
-        } else if (curr.style.transform || curr.style.filter) {
+        } else if (curr.style.transform || curr.style.filter || curr.style.willChange) {
+          curr.style.willChange = ""
           curr.style.transform = ""
           curr.style.filter = ""
         }
@@ -119,6 +121,7 @@ export function useLandingParallax(containerRef: RefObject<HTMLElement | null>, 
       for (const sec of stackSections) {
         sec.style.position = ""
         sec.style.top = ""
+        sec.style.willChange = ""
         sec.style.transform = ""
         sec.style.filter = ""
       }

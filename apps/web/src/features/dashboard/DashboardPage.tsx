@@ -66,7 +66,7 @@ const LABEL_RANKING: Record<ByRanking, string> = {
 
 const TOOLTIP_STYLE = {
   backgroundColor: "var(--popover)",
-  borderColor: "var(--input)",
+  borderColor: "var(--border)",
   borderRadius: "var(--radius-md)",
   boxShadow: "0 4px 16px rgba(16, 38, 26, 0.08)",
   color: "var(--popover-foreground)",
@@ -76,13 +76,13 @@ const TOOLTIP_STYLE = {
 const URUTAN_STATUS: StatusProvinsi[] = ["surplus", "defisit", "balanced"]
 
 const PALET_PULAU = [
-  { color: "var(--primary)", labelFill: "var(--primary-foreground)" },
-  { color: "var(--seq-4)", labelFill: "var(--foreground)" },
-  { color: "var(--foreground)", labelFill: "var(--background)" },
-  { color: "var(--line-dashed, var(--seq-3))", labelFill: "var(--foreground)" },
-  { color: "var(--muted-foreground)", labelFill: "var(--background)" },
-  { color: "var(--seq-2)", labelFill: "var(--foreground)" },
   { color: "var(--seq-5)", labelFill: "var(--primary-foreground)" },
+  { color: "var(--seq-4)", labelFill: "#ffffff" },
+  { color: "var(--seq-3)", labelFill: "var(--foreground)" },
+  { color: "var(--seq-2)", labelFill: "var(--foreground)" },
+  { color: "var(--line-dashed, var(--seq-3))", labelFill: "var(--foreground)" },
+  { color: "var(--seq-1)", labelFill: "var(--foreground)" },
+  { color: "var(--muted-foreground)", labelFill: "var(--background)" },
 ] as const
 
 function StatusIcon({ status }: { status: StatusProvinsi }) {
@@ -91,19 +91,19 @@ function StatusIcon({ status }: { status: StatusProvinsi }) {
   return <ArrowDownRight aria-hidden="true" className="size-3" />
 }
 
-/** Format ringkas: 34.690.959 → "34,7 jt ton" */
-function formatRingkasTon(nilai: number): string {
+/** Format ringkas: 34.690.959 → "34,7 juta ton" */
+function formatRingkasTon(nilai: number, opsi: { withSign?: boolean } = {}): string {
   if (!Number.isFinite(nilai)) return "—"
   const abs = Math.abs(nilai)
-  const sign = nilai < 0 ? "-" : nilai > 0 ? "+" : ""
+  const sign = opsi.withSign ? (nilai < 0 ? "-" : nilai > 0 ? "+" : "") : (nilai < 0 ? "-" : "")
   if (abs >= 1_000_000) {
-    const jt = nilai / 1_000_000
-    return `${abs >= 1_000_000 ? sign : ""}${formatAngka(jt, 1)} juta ton`
+    const jt = abs / 1_000_000
+    return `${sign}${formatAngka(jt, 1)} juta ton`
   }
   if (abs >= 1_000) {
-    return `${sign}${formatAngka(nilai / 1_000, 1)} ribu ton`
+    return `${sign}${formatAngka(abs / 1_000, 1)} ribu ton`
   }
-  return `${sign}${formatAngka(nilai)} ton`
+  return `${sign}${formatAngka(abs)} ton`
 }
 
 function formatSumbuTon(nilai: number): string {
@@ -253,6 +253,34 @@ function KartuKpi({
 
 type NeracaView = "neraca" | "produksi-kebutuhan"
 
+function ProvinceYAxisTick({
+  x = 0,
+  y = 0,
+  payload,
+}: {
+  x?: string | number
+  y?: string | number
+  payload?: { value?: string | number }
+}) {
+  const label = String(payload?.value ?? "")
+  const truncated = label.length > 21 ? `${label.slice(0, 19)}…` : label
+  return (
+    <g transform={`translate(${x},${y})`}>
+      <title>{label}</title>
+      <text
+        dy={4}
+        fill="var(--foreground)"
+        fontSize={11}
+        textAnchor="end"
+        x={-4}
+        y={0}
+      >
+        {truncated}
+      </text>
+    </g>
+  )
+}
+
 function GrafikNeracaUtama({
   data,
   view,
@@ -284,7 +312,7 @@ function GrafikNeracaUtama({
     return true
   })
 
-  const tinggi = Math.max(360, final.length * 24 + 24)
+  const tinggi = Math.max(380, final.length * 24 + 44)
 
   return (
     <div className="max-h-[600px] overflow-y-auto pr-1">
@@ -297,21 +325,28 @@ function GrafikNeracaUtama({
             accessibilityLayer
             data={final}
             layout="vertical"
-            margin={{ bottom: 4, left: 4, right: 12, top: 4 }}
+            margin={{ bottom: 8, left: 4, right: 16, top: 4 }}
           >
             <CartesianGrid horizontal={false} stroke="var(--border)" strokeDasharray="3 3" />
             <ReferenceLine stroke="var(--muted-foreground)" strokeOpacity={0.5} x={0} />
-            <XAxis hide tickFormatter={formatSumbuTon} type="number" />
+            <XAxis
+              axisLine={false}
+              tick={{ fill: "var(--muted-foreground)", fontSize: 11 }}
+              tickFormatter={formatSumbuTon}
+              tickLine={false}
+              type="number"
+            />
             <YAxis
               dataKey="provinsi"
               interval={0}
-              tick={{ fill: "var(--foreground)", fontSize: 11 }}
+              tick={ProvinceYAxisTick}
               tickLine={false}
               type="category"
-              width={140}
+              width={136}
             />
             <Tooltip
               contentStyle={TOOLTIP_STYLE}
+              cursor={{ fill: "var(--primary-tint)", fillOpacity: 0.45 }}
               formatter={(nilai) => {
                 const num = Number(nilai ?? 0)
                 const sign = num > 0 ? "+" : ""
@@ -325,7 +360,7 @@ function GrafikNeracaUtama({
             />
             <Bar
               background={{ fill: "var(--muted)", radius: 3 }}
-              barSize={16}
+              barSize={15}
               dataKey="rice_balance_ton"
               name="Neraca Beras"
               radius={[0, 3, 3, 0]}
@@ -350,7 +385,7 @@ function GrafikProduksiKebutuhanHorizontal({
 }) {
   const terurut = [...data].sort((a, b) => b.produksi_beras_ton - a.produksi_beras_ton)
   const tampil = showAll ? terurut : terurut.slice(0, 20)
-  const tinggi = Math.max(360, tampil.length * 24 + 24)
+  const tinggi = Math.max(380, tampil.length * 24 + 44)
 
   return (
     <div className="max-h-[600px] overflow-y-auto pr-1">
@@ -363,20 +398,27 @@ function GrafikProduksiKebutuhanHorizontal({
             accessibilityLayer
             data={tampil}
             layout="vertical"
-            margin={{ bottom: 4, left: 4, right: 12, top: 4 }}
+            margin={{ bottom: 8, left: 4, right: 16, top: 4 }}
           >
             <CartesianGrid horizontal={false} stroke="var(--border)" strokeDasharray="3 3" />
-            <XAxis hide tickFormatter={formatSumbuTon} type="number" />
+            <XAxis
+              axisLine={false}
+              tick={{ fill: "var(--muted-foreground)", fontSize: 11 }}
+              tickFormatter={formatSumbuTon}
+              tickLine={false}
+              type="number"
+            />
             <YAxis
               dataKey="provinsi"
               interval={0}
-              tick={{ fill: "var(--foreground)", fontSize: 11 }}
+              tick={ProvinceYAxisTick}
               tickLine={false}
               type="category"
-              width={140}
+              width={136}
             />
             <Tooltip
               contentStyle={TOOLTIP_STYLE}
+              cursor={{ fill: "var(--primary-tint)", fillOpacity: 0.45 }}
               formatter={(nilai, nama) => [formatTon(Number(nilai ?? 0)), String(nama ?? "")]}
               labelFormatter={(label) => String(label ?? "")}
             />
@@ -426,15 +468,16 @@ function GrafikPulau({ pulau }: { pulau: PulauBreakdown[] }) {
   ]
 
   return (
-    <div className="space-y-3">
-      <ChartContainer height={80} label="Kontribusi produksi beras per pulau, 100 persen bertumpuk">
+    <div className="space-y-4">
+      <ChartContainer height={56} label="Kontribusi produksi beras per pulau, 100 persen bertumpuk">
         <ResponsiveContainer height="100%" width="100%">
-          <BarChart data={baris} layout="vertical" margin={{ left: 0, right: 8 }}>
+          <BarChart data={baris} layout="vertical" margin={{ bottom: 0, left: 0, right: 0, top: 0 }}>
             <XAxis domain={[0, 100]} hide type="number" unit="%" />
             <YAxis dataKey="__rowLabel" hide type="category" />
             <Tooltip
               contentStyle={TOOLTIP_STYLE}
-              formatter={(nilai) => [`${formatAngka(Number(nilai ?? 0), 1)}%`, "Porsi"]}
+              cursor={false}
+              formatter={(nilai) => [`${formatAngka(Number(nilai ?? 0), 1)}%`, "Porsi Nasional"]}
             />
             {pulau.map((p, i) => {
               const slot = PALET_PULAU[i % PALET_PULAU.length]
@@ -443,17 +486,26 @@ function GrafikPulau({ pulau }: { pulau: PulauBreakdown[] }) {
 
               return (
                 <Bar
+                  barSize={40}
                   dataKey={p.pulau}
                   fill={slot.color}
                   key={`${p.pulau}-${i}`}
                   name={p.pulau}
+                  radius={
+                    i === 0
+                      ? [6, 0, 0, 6]
+                      : i === pulau.length - 1
+                        ? [0, 6, 6, 0]
+                        : [0, 0, 0, 0]
+                  }
                   stackId="pulau"
                 >
                   {tampilLabel ? (
                     <LabelList
                       dataKey={p.pulau}
                       fill={slot.labelFill}
-                      fontSize={10}
+                      fontSize={11}
+                      fontWeight={600}
                       formatter={(nilai) => `${Number(nilai ?? 0).toFixed(0)}%`}
                       position="center"
                     />
@@ -465,25 +517,38 @@ function GrafikPulau({ pulau }: { pulau: PulauBreakdown[] }) {
         </ResponsiveContainer>
       </ChartContainer>
 
-      <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs">
+      <ul className="divide-y divide-border/60 text-xs">
         {pulau.map((p, i) => {
           const slot = PALET_PULAU[i % PALET_PULAU.length]
           const pct = porsiPersenAngka(p.porsi_produksi)
           return (
-            <span className="inline-flex items-center gap-1.5" key={`${p.pulau}-${i}`}>
-              <span
-                aria-hidden="true"
-                className="size-2.5 rounded-xs"
-                style={{ background: slot.color }}
-              />
-              <span className="font-medium text-foreground">{p.pulau}</span>
-              <span className="text-muted-foreground tabular-nums">
-                {pct !== null ? formatPersen(pct) : "—"}
+            <li
+              className="flex items-center justify-between gap-3 py-1.5 first:pt-0 last:pb-0"
+              key={`${p.pulau}-${i}`}
+            >
+              <span className="flex min-w-0 items-center gap-2">
+                <span
+                  aria-hidden="true"
+                  className="size-2.5 shrink-0 rounded-xs"
+                  style={{ background: slot.color }}
+                />
+                <span className="truncate font-medium text-foreground">{p.pulau}</span>
+                <span className="hidden shrink-0 text-[11px] text-muted-foreground sm:inline">
+                  ({p.jumlah_provinsi} prov)
+                </span>
               </span>
-            </span>
+              <span className="flex shrink-0 items-baseline gap-3 tabular-nums">
+                <span className="hidden text-[11px] text-muted-foreground sm:inline">
+                  {formatRingkasTon(p.produksi_beras_ton)}
+                </span>
+                <span className="w-12 text-right font-semibold text-foreground">
+                  {pct !== null ? formatPersen(pct) : "—"}
+                </span>
+              </span>
+            </li>
           )
         })}
-      </div>
+      </ul>
     </div>
   )
 }
@@ -564,24 +629,30 @@ function PeringkatList({
   }
 
   return (
-    <ol className="space-y-0.5">
+    <ol className="divide-y divide-border/50">
       {items.map((item) => (
         <li className="min-w-0" key={item.kode_bps}>
           <Link
-            className="flex items-baseline justify-between gap-2 rounded-lg px-2 py-2 text-sm transition-colors hover:bg-accent"
+            className="group/row flex items-center justify-between gap-2 rounded-md px-2 py-2.5 text-sm transition-colors hover:bg-accent active:scale-[0.99]"
             to={`/analisis/${item.kode_bps}${tahunSuffix}`}
           >
             <span
-              className="flex min-w-0 items-baseline gap-2 font-medium"
+              className="flex min-w-0 items-baseline gap-2.5 font-medium"
               title={item.provinsi}
             >
-              <span className="shrink-0 text-xs text-muted-foreground tabular-nums">
+              <span className="w-4 shrink-0 text-right text-xs text-muted-foreground tabular-nums">
                 {item.peringkat}.
               </span>
               <span className="min-w-0 truncate">{item.provinsi}</span>
             </span>
-            <span className={cn("shrink-0 text-xs font-semibold tabular-nums", valueTone)}>
-              {formatTon(item.nilai)}
+            <span className="flex shrink-0 items-center gap-1.5">
+              <span className={cn("text-xs font-semibold tabular-nums", valueTone)}>
+                {formatTon(item.nilai)}
+              </span>
+              <ArrowRight
+                aria-hidden="true"
+                className="size-3 text-muted-foreground opacity-0 transition-all duration-150 group-hover/row:translate-x-0.5 group-hover/row:opacity-100"
+              />
             </span>
           </Link>
         </li>
@@ -643,9 +714,9 @@ export function DashboardPage() {
         <LimitationBanner />
         <div className="mx-auto w-full max-w-7xl space-y-8 px-4 py-6 sm:px-6">
           <Skeleton className="h-8 w-72" />
-          <div className="grid gap-4 grid-cols-2 lg:grid-cols-4">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {[0, 1, 2, 3].map((i) => (
-              <Skeleton className="h-24 w-full rounded-xl" key={i} />
+              <Skeleton className="h-28 w-full rounded-xl" key={i} />
             ))}
           </div>
           <Skeleton className="h-80 w-full rounded-xl" />
@@ -673,15 +744,15 @@ export function DashboardPage() {
         {/* 1. Header: judul + satu CTA */}
         <header className="rg-enter flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div className="min-w-0 space-y-1">
-            <h1 className="font-display text-2xl leading-[1.2] font-bold tracking-[-0.02em] sm:text-[1.75rem]">
+            <h1 className="font-display text-2xl leading-[1.18] font-bold tracking-[-0.02em] text-balance sm:text-[1.75rem]">
               Dashboard Ketahanan Beras Nasional
             </h1>
-            <p className="text-sm text-muted-foreground tabular-nums">
+            <p className="max-w-[65ch] text-sm text-muted-foreground text-pretty tabular-nums">
               Gambaran nasional produksi dan kebutuhan beras {jumlahTeks} provinsi, data{" "}
               {data.tahun}.
             </p>
           </div>
-          <Button asChild size="sm">
+          <Button asChild className="active:scale-[0.98]" size="sm">
             <Link to={`/peta${tahunSuffix}`}>
               <MapIcon aria-hidden="true" className="size-3.5" />
               Buka Peta Beras
@@ -693,7 +764,7 @@ export function DashboardPage() {
         {/* 2. KPI (4 kartu, satu baris) — angka ringkas, nowrap */}
         <section
           aria-label="KPI nasional"
-          className="rg-enter rg-delay-1 grid gap-4 grid-cols-2 lg:grid-cols-4"
+          className="rg-enter rg-delay-1 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4"
         >
           <KartuKpi
             delta={delta?.produksi_persen}
@@ -717,7 +788,7 @@ export function DashboardPage() {
             icon={Scale}
             judul="Neraca Beras"
             keterangan={`Rasio swasembada ${formatAngka(data.rasio_swasembada, 4)}`}
-            nilai={`${balanceSign}${formatRingkasTon(animBalance)}`}
+            nilai={formatRingkasTon(animBalance, { withSign: true })}
             nilaiPenuh={`${balanceSign}${formatTon(data.rice_balance_ton)}`}
             valueClassName={
               data.rice_balance_ton >= 0 ? "text-status-surplus-fg" : "text-status-defisit-fg"
@@ -735,20 +806,36 @@ export function DashboardPage() {
                   className="size-4 shrink-0 text-primary transition-transform duration-200 group-hover:scale-110"
                 />
               </CardDescription>
+              <CardTitle
+                className="flex min-w-0 items-baseline gap-1 font-bold tracking-tight tabular-nums whitespace-nowrap text-[clamp(1.125rem,2.5vw,1.5rem)]"
+                title={`${data.jumlah_status.surplus} Surplus · ${data.jumlah_status.balanced} Seimbang · ${data.jumlah_status.defisit} Defisit`}
+              >
+                <span className="text-status-surplus-fg">
+                  {formatAngka(data.jumlah_status.surplus)}
+                </span>
+                <span className="text-sm font-normal text-muted-foreground">/</span>
+                <span className="text-status-balanced-fg">
+                  {formatAngka(data.jumlah_status.balanced)}
+                </span>
+                <span className="text-sm font-normal text-muted-foreground">/</span>
+                <span className="text-status-defisit-fg">
+                  {formatAngka(data.jumlah_status.defisit)}
+                </span>
+              </CardTitle>
             </CardHeader>
-            <CardContent className="flex min-w-0 flex-col gap-3">
-              <div className="flex flex-wrap gap-2">
+            <CardContent className="mt-auto flex min-w-0 flex-col gap-2.5">
+              <div className="flex flex-wrap gap-1.5">
                 {URUTAN_STATUS.map((status) => {
                   const info = tampilanStatus(status)
                   return (
                     <Link
-                      className="inline-flex min-h-8 items-center"
+                      className="inline-flex min-h-7 items-center"
                       key={status}
                       to={`/analisis?status=${status}${tahun ? `&tahun=${tahun}` : ""}`}
                     >
                       <Badge
                         className={cn(
-                          "gap-1 px-2.5 py-1 tabular-nums transition-opacity hover:opacity-85",
+                          "gap-1 px-2 py-0.5 text-[11px] tabular-nums transition-opacity hover:opacity-85",
                           info.kelas,
                         )}
                         variant="outline"
@@ -765,7 +852,7 @@ export function DashboardPage() {
               {totalProvinsi > 0 ? (
                 <div
                   aria-hidden="true"
-                  className="flex h-2 w-full overflow-hidden rounded-full bg-muted"
+                  className="flex h-1.5 w-full overflow-hidden rounded-full bg-muted"
                 >
                   <div
                     className="h-full bg-(--status-surplus) transition-[width] duration-700 ease-out"
@@ -799,13 +886,58 @@ export function DashboardPage() {
                         : "Produksi vs Kebutuhan per Provinsi"}
                     </span>
                   </CardTitle>
-                  <CardDescription className="tabular-nums">
-                    {showAll
-                      ? `Seluruh ${formatAngka(items.length)} provinsi`
-                      : chartView === "neraca"
-                        ? "10 surplus tertinggi dan 10 defisit terbesar"
-                        : `20 provinsi teratas`}
-                    . Warna mengikuti status.
+                  <CardDescription className="flex flex-wrap items-center gap-x-3 gap-y-1 tabular-nums">
+                    <span>
+                      {showAll
+                        ? `Seluruh ${formatAngka(items.length)} provinsi`
+                        : chartView === "neraca"
+                          ? "10 surplus tertinggi dan 10 defisit terbesar"
+                          : "20 provinsi teratas"}
+                    </span>
+                    <span className="inline-flex flex-wrap items-center gap-2.5 text-[11px]">
+                      {chartView === "neraca" ? (
+                        <>
+                          <span className="inline-flex items-center gap-1">
+                            <span
+                              aria-hidden="true"
+                              className="size-2 rounded-xs bg-(--status-surplus)"
+                            />
+                            Surplus
+                          </span>
+                          <span className="inline-flex items-center gap-1">
+                            <span
+                              aria-hidden="true"
+                              className="size-2 rounded-xs bg-(--status-balanced)"
+                            />
+                            Seimbang
+                          </span>
+                          <span className="inline-flex items-center gap-1">
+                            <span
+                              aria-hidden="true"
+                              className="size-2 rounded-xs bg-(--status-defisit)"
+                            />
+                            Defisit
+                          </span>
+                        </>
+                      ) : (
+                        <>
+                          <span className="inline-flex items-center gap-1">
+                            <span
+                              aria-hidden="true"
+                              className="size-2 rounded-xs bg-(--status-surplus)"
+                            />
+                            Produksi Beras
+                          </span>
+                          <span className="inline-flex items-center gap-1">
+                            <span
+                              aria-hidden="true"
+                              className="size-2 rounded-xs bg-(--status-defisit)"
+                            />
+                            Estimasi Kebutuhan
+                          </span>
+                        </>
+                      )}
+                    </span>
                   </CardDescription>
                 </div>
                 <div className="flex shrink-0 items-center gap-2">
@@ -830,20 +962,20 @@ export function DashboardPage() {
             </CardHeader>
             <CardContent className="px-5">
               <GrafikNeracaUtama data={items} showAll={showAll} view={chartView} />
-              {!showAll ? (
-                <div className="mt-3 text-center">
-                  <Button
-                    className="gap-1 text-xs"
-                    onClick={() => setShowAll(true)}
-                    size="sm"
-                    type="button"
-                    variant="ghost"
-                  >
-                    Lihat semua {formatAngka(items.length)} provinsi
-                    <ArrowRight aria-hidden="true" className="size-3" />
-                  </Button>
-                </div>
-              ) : null}
+              <div className="mt-3 text-center">
+                <Button
+                  className="gap-1 text-xs active:scale-[0.98]"
+                  onClick={() => setShowAll((prev) => !prev)}
+                  size="sm"
+                  type="button"
+                  variant="ghost"
+                >
+                  {showAll
+                    ? "Tampilkan 20 teratas"
+                    : `Lihat semua ${formatAngka(items.length)} provinsi`}
+                  <ArrowRight aria-hidden="true" className="size-3" />
+                </Button>
+              </div>
             </CardContent>
           </Card>
         </section>

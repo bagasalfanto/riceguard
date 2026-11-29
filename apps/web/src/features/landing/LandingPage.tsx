@@ -33,6 +33,7 @@ import {
   useDistributionFlows,
   useMapProvinces,
   useProvincesGeoJSON,
+  type DistributionFlow,
   type ProvinceGeoJSON,
   type ProvinceRecord,
 } from "@/features/map/mapData"
@@ -44,6 +45,9 @@ import type { ContentItem, SourceItem, SummaryResponse } from "@/lib/tipe-api"
 import { cn } from "@/lib/utils"
 
 type PreviewLayerKey = "status" | "produksi" | "kebutuhan"
+
+const EMPTY_PROVINCES: ProvinceRecord[] = []
+const EMPTY_FLOWS: DistributionFlow[] = []
 
 const PREVIEW_LAYERS: Array<{ key: PreviewLayerKey; label: string }> = [
   { key: "status", label: "Status Neraca" },
@@ -537,22 +541,50 @@ export function LandingPage() {
     navigate(`/peta?prov=${kode}${tahun ? `&tahun=${tahun}` : ""}`)
   }
 
-  if (loading || !summary.data) {
-    return (
-      <div className="w-full bg-(--bg)">
+  const data = summary.data
+  const isWaitingData = loading || !data
+  const about = teks.get("about")
+  const caraKerja = teks.get("how_it_works")
+  const batasan = teks.get("limitations")
+  const balanceSign =
+    data && Number.isFinite(data.rice_balance_ton) && data.rice_balance_ton > 0 ? "+" : ""
+
+  const limitationPoints = parseLimitationPoints(batasan?.body_md || "")
+  const mapPreviewStatusInfo = mapPreviewProvince
+    ? tampilanStatus(mapPreviewProvince.status)
+    : null
+
+  const totalProv = Math.max(provinceCount, 1)
+  const surplusPct = data ? (data.jumlah_status.surplus / totalProv) * 100 : 0
+  const balancedPct = data ? (data.jumlah_status.balanced / totalProv) * 100 : 0
+  const defisitPct = data ? (data.jumlah_status.defisit / totalProv) * 100 : 0
+
+  const coveragePct =
+    topExampleFlow && exampleToProv && exampleToProv.kebutuhan_beras_ton > 0
+      ? Math.min(100, (topExampleFlow.ton / exampleToProv.kebutuhan_beras_ton) * 100)
+      : null
+
+  return (
+    <div className="w-full overflow-x-clip bg-(--bg) text-(--ink)" ref={landingRootRef}>
+      {/* 1. HERO (tetap satu instance saat loading selesai agar kanvas 3D tidak ter-remount) */}
+      <div className="relative z-10" data-stack-section="">
         <RiceFlowHero
           activeYear={activeYear}
           dashboardTo={`/dashboard${tahunSuffix}`}
-          flows={flowsQuery.data ?? []}
+          flows={flowsQuery.data ?? EMPTY_FLOWS}
           geoData={geoQuery.data}
+          jumlahStatus={data?.jumlah_status}
           mapTo={`/peta${tahunSuffix}`}
           onSelectProvince={handleSelectHeroProvince}
-          provinces={mapProvincesQuery.data ?? []}
+          provinces={mapProvincesQuery.data ?? EMPTY_PROVINCES}
           provincesByCode={mapProvincesQuery.byCode}
           sdg2Title={heroSdg2}
           subtitle={heroSubtitle}
           title={heroTitle}
         />
+      </div>
+
+      {isWaitingData ? (
         <div className="mx-auto w-full max-w-[1200px] space-y-12 px-6 py-20 sm:px-8">
           <Skeleton className="h-32 w-full rounded-[28px]" />
           <Skeleton className="h-[380px] w-full rounded-[28px]" />
@@ -563,50 +595,8 @@ export function LandingPage() {
             <Skeleton className="h-28 w-full rounded-[16px]" />
           </div>
         </div>
-      </div>
-    )
-  }
-
-  const data = summary.data
-  const about = teks.get("about")
-  const caraKerja = teks.get("how_it_works")
-  const batasan = teks.get("limitations")
-  const balanceSign = Number.isFinite(data.rice_balance_ton) && data.rice_balance_ton > 0 ? "+" : ""
-
-  const limitationPoints = parseLimitationPoints(batasan?.body_md || "")
-  const mapPreviewStatusInfo = mapPreviewProvince
-    ? tampilanStatus(mapPreviewProvince.status)
-    : null
-
-  const totalProv = Math.max(provinceCount, 1)
-  const surplusPct = (data.jumlah_status.surplus / totalProv) * 100
-  const balancedPct = (data.jumlah_status.balanced / totalProv) * 100
-  const defisitPct = (data.jumlah_status.defisit / totalProv) * 100
-
-  const coveragePct =
-    topExampleFlow && exampleToProv && exampleToProv.kebutuhan_beras_ton > 0
-      ? Math.min(100, (topExampleFlow.ton / exampleToProv.kebutuhan_beras_ton) * 100)
-      : null
-
-  return (
-    <div className="w-full overflow-x-clip bg-(--bg) text-(--ink)" ref={landingRootRef}>
-      {/* 1. HERO (struktur & 3D dipertahankan penuh, tertimpa lembut oleh section Tentang saat digulir) */}
-      <div className="relative z-10" data-stack-section="">
-        <RiceFlowHero
-          activeYear={activeYear}
-          dashboardTo={`/dashboard${tahunSuffix}`}
-          flows={flowsQuery.data ?? []}
-          geoData={geoQuery.data}
-          jumlahStatus={data.jumlah_status}
-          mapTo={`/peta${tahunSuffix}`}
-          onSelectProvince={handleSelectHeroProvince}
-          provinces={mapProvincesQuery.data ?? []}
-          provincesByCode={mapProvincesQuery.byCode}
-          sdg2Title={heroSdg2}
-          subtitle={heroSubtitle}
-          title={heroTitle}
-        />
-      </div>
+      ) : (
+        <>
 
       {/* 2. TENTANG — ringkas + animasi warna mengikuti scroll + efek menimpa hero */}
       <div aria-hidden="true" className="h-0 scroll-mt-20" id="tentang" />
@@ -1388,6 +1378,8 @@ export function LandingPage() {
         deficitCount={data.jumlah_status.defisit}
         tahunSuffix={tahunSuffix}
       />
+        </>
+      )}
     </div>
   )
 }

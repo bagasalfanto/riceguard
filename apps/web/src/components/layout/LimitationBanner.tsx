@@ -45,9 +45,9 @@ export function LimitationBanner() {
           aria-hidden="true"
           className="size-4 shrink-0 text-primary"
         />
-        <p className="flex-1">
-          Neraca Beras = produksi - estimasi kebutuhan konsumsi, bukan stok aktual. Rekomendasi
-          bersifat potensial, bukan rencana logistik.{" "}
+        <p className="flex-1 text-pretty">
+          Neraca Beras = produksi &minus; estimasi kebutuhan konsumsi, bukan stok aktual.
+          Rekomendasi bersifat potensial, bukan rencana logistik.{" "}
           <Link
             className="font-medium text-primary underline decoration-primary/50 underline-offset-4 transition-colors hover:text-primary/80"
             to="/data#batasan"

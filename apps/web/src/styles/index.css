@@ -542,7 +542,6 @@
 /* Efek section saling menimpa (sticky curtain stack) di layar desktop */
 [data-stack-section] {
   transform-origin: center top;
-  will-change: transform, filter;
 }
 
 /* Matikan animasi jika pengguna memilih reduced motion */
