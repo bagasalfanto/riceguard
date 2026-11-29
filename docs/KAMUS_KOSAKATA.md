@@ -108,7 +108,7 @@ Label kontrol baku (dipakai di semua halaman):
 | Pemilih urutan grafik | `Urutkan:` | `Produksi tertinggi`, `Produksi terendah`, `Kebutuhan terbesar`, `Kebutuhan terkecil`, `Nama provinsi A-Z`, `Nama provinsi Z-A` |
 | Paginasi tabel | `Menampilkan a-b dari N`, `Sebelumnya`, `Berikutnya` | Ukuran halaman rekomendasi resmi 10 baris |
 | `Filter rekomendasi resmi` | `Pemasok`, `Penerima` (label di atas select, tanpa titik dua) | Badge header `Bukan rencana logistik` dihapus; catatan tetap di alert |
-| HUD Hero Peta 3D (`/`) | `Surplus {n} · Seimbang {n} · Defisit {n}`, `Top 10 aliran potensial · Klik provinsi untuk detail · Bukan rencana logistik (jarak garis lurus)` | Memakai data aktual 38 provinsi & aliran resmi; deskripsi 1 kalimat minimalis di atas peta |
+| HUD Hero Peta 3D (`/`) | `Surplus {n} · Seimbang {n} · Defisit {n}`, `Top 10 aliran potensial · Klik provinsi untuk detail · Bukan rencana logistik (jarak garis lurus)` | Memakai data aktual 38 provinsi & aliran resmi, rumpun padi berhelai pada sentra surplus, awan low-poly tepi, dan deskripsi 1 kalimat minimalis |
 
 Label yang **tidak** dipakai lagi: `Bukan rencana logistik`, `Catatan rekonsiliasi`, awalan `Peta dasar:`, badge `n/38` pada HUD peta, dan judul `Peta Interaktif Keseimbangan Beras` di HUD.
 

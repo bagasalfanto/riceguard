@@ -7,6 +7,7 @@ import {
   Color,
   ConeGeometry,
   DirectionalLight,
+  DoubleSide,
   ExtrudeGeometry,
   Group,
   HemisphereLight,
@@ -165,6 +166,106 @@ function buildTopBorderSegments(shapes: Shape[], height: number): Float32Array {
   return out
 }
 
+/**
+ * Geometri 1 rumpun padi low-poly: 5 helai bilah runcing tipis yang mekar menyebar ke atas
+ * (mirip rumpun padi asli, bukan bentuk bola/permen). Total hanya 10 segitiga per rumpun.
+ */
+function buildRiceTuftGeometry(): BufferGeometry {
+  const blades = [
+    { angle: 0.1, tilt: 0.28, height: 0.28, width: 0.036 },
+    { angle: 1.35, tilt: 0.34, height: 0.24, width: 0.034 },
+    { angle: 2.55, tilt: 0.26, height: 0.31, width: 0.038 },
+    { angle: 3.85, tilt: 0.36, height: 0.23, width: 0.033 },
+    { angle: 5.1, tilt: 0.3, height: 0.27, width: 0.035 },
+  ]
+
+  // Tiap helai = 2 segitiga (pangkal-tengah-ujung melengkung keluar sedikit)
+  const positions = new Float32Array(blades.length * 2 * 3 * 3)
+  let ptr = 0
+
+  const pushTri = (ax: number, ay: number, az: number, bx: number, by: number, bz: number, cx: number, cy: number, cz: number) => {
+    positions[ptr++] = ax
+    positions[ptr++] = ay
+    positions[ptr++] = az
+    positions[ptr++] = bx
+    positions[ptr++] = by
+    positions[ptr++] = bz
+    positions[ptr++] = cx
+    positions[ptr++] = cy
+    positions[ptr++] = cz
+  }
+
+  for (const b of blades) {
+    const dirX = Math.cos(b.angle)
+    const dirZ = Math.sin(b.angle)
+    const perpX = -dirZ
+    const perpZ = dirX
+    const hw = b.width * 0.5
+
+    // Pangkal sedikit menyebar dari pusat rumpun
+    const baseOff = 0.014
+    const bx = dirX * baseOff
+    const bz = dirZ * baseOff
+
+    // Titik tengah helai
+    const midY = b.height * 0.56
+    const midOut = b.height * b.tilt * 0.45
+    const mx = bx + dirX * midOut
+    const mz = bz + dirZ * midOut
+    const mhw = hw * 0.65
+
+    // Ujung runcing melengkung keluar
+    const tipY = b.height
+    const tipOut = b.height * b.tilt * 1.15
+    const tx = bx + dirX * tipOut
+    const tz = bz + dirZ * tipOut
+
+    // Segmen bawah (trapesium -> 1 segitiga kiri-tengah + 1 segitiga kanan-tengah, atau 1 bilah runcing penuh)
+    // Gunakan 2 segitiga: pangkal-kiri -> pangkal-kanan -> tengah-kanan, dan pangkal-kiri -> tengah-kanan -> ujung
+    pushTri(
+      bx - perpX * hw,
+      0,
+      bz - perpZ * hw,
+      bx + perpX * hw,
+      0,
+      bz + perpZ * hw,
+      mx + perpX * mhw,
+      midY,
+      mz + perpZ * mhw,
+    )
+    pushTri(
+      bx - perpX * hw,
+      0,
+      bz - perpZ * hw,
+      mx + perpX * mhw,
+      midY,
+      mz + perpZ * mhw,
+      tx,
+      tipY,
+      tz,
+    )
+  }
+
+  const geo = new BufferGeometry()
+  geo.setAttribute("position", new BufferAttribute(positions, 3))
+  geo.computeVertexNormals()
+  return geo
+}
+
+interface CloudPuffSpec {
+  cloudIdx: number
+  baseX: number
+  y: number
+  z: number
+  offsetX: number
+  offsetY: number
+  offsetZ: number
+  sx: number
+  sy: number
+  sz: number
+  speed: number
+}
+
 interface ProvinceVertexSlice {
   kodeBps: string
   status: StatusProvinsi
@@ -183,8 +284,7 @@ interface RiceTuftSpec {
   x: number
   baseY: number
   z: number
-  leanX: number
-  leanZ: number
+  rotY: number
   scale: number
   phase: number
   westToEastT: number
@@ -215,8 +315,9 @@ interface BuiltFlowMapScene {
   provinceSlices: ProvinceVertexSlice[]
   sliceByCode: Map<string, ProvinceVertexSlice>
   riceTufts: RiceTuftSpec[]
-  stalkMesh: InstancedMesh | null
-  grainMesh: InstancedMesh | null
+  riceTuftMesh: InstancedMesh | null
+  cloudPuffs: CloudPuffSpec[]
+  cloudMesh: InstancedMesh | null
   arcEntries: FlowArcEntry[]
   arrowMesh: InstancedMesh | null
   particleMesh: InstancedMesh | null
@@ -563,19 +664,20 @@ async function buildFlowMapScene(
 
   const provinceSlices = Array.from(sliceMap.values())
 
-  // 3. Aset Tanaman Padi Low-Poly di pulau sentra Surplus (2 InstancedMesh = 2 draw calls)
-  //    Memberi sentuhan botani khas RiceGuard pada sentra produksi tanpa memberatkan render.
+  // 3. Aset Rumpun Padi Berhelai Runcing (1 InstancedMesh = 1 draw call) pada pulau sentra Surplus
   const surplusRanked = [...provinces]
     .filter((p) => p.status === "surplus" && p.rice_balance_ton > 0)
     .sort((a, b) => b.rice_balance_ton - a.rice_balance_ton)
-    .slice(0, isMobile ? 7 : 12)
+    .slice(0, isMobile ? 8 : 13)
 
   const riceTufts: RiceTuftSpec[] = []
-  const tuftOffsets: Array<[number, number, number, number]> = [
-    [0.0, 0.0, 0.14, 0.08],
-    [-0.22, 0.12, -0.18, 0.12],
-    [0.24, -0.1, 0.18, -0.12],
-    [0.12, 0.2, 0.1, 0.18],
+  const tuftOffsets: Array<[number, number]> = [
+    [0.0, 0.0],
+    [-0.24, 0.11],
+    [0.26, -0.09],
+    [-0.12, -0.16],
+    [0.18, 0.17],
+    [-0.32, -0.05],
   ]
 
   for (let sIdx = 0; sIdx < surplusRanked.length; sIdx++) {
@@ -585,54 +687,102 @@ async function buildFlowMapScene(
     if (!center || !slice) continue
 
     const baseH = provinceHeightByCode.get(prov.kode_bps) ?? 0.2
-    const tuftsPerProv = sIdx < 4 ? (isMobile ? 2 : 4) : isMobile ? 2 : 3
+    const tuftsPerProv = sIdx < 4 ? (isMobile ? 3 : 5) : isMobile ? 2 : 3
     for (let k = 0; k < tuftsPerProv; k++) {
-      const [ox, oz, lx, lz] = tuftOffsets[k % tuftOffsets.length]
+      const [ox, oz] = tuftOffsets[k % tuftOffsets.length]
+      const spread = sIdx < 4 ? 1.15 : 0.82
       riceTufts.push({
         kodeBps: prov.kode_bps,
-        x: center[0] + ox * (sIdx < 4 ? 1.15 : 0.85),
+        x: center[0] + ox * spread,
         baseY: baseH,
-        z: center[1] + oz * (sIdx < 4 ? 1.15 : 0.85),
-        leanX: lx,
-        leanZ: lz,
-        scale: (sIdx < 4 ? 1.08 : 0.88) + (k % 2) * 0.14,
+        z: center[1] + oz * spread,
+        rotY: sIdx * 1.3 + k * 0.9,
+        scale: (sIdx < 4 ? 1.05 : 0.88) + (k % 3) * 0.1,
         phase: sIdx * 1.1 + k * 0.7,
         westToEastT: slice.westToEastT,
       })
     }
   }
 
-  let stalkMesh: InstancedMesh | null = null
-  let grainMesh: InstancedMesh | null = null
-
+  let riceTuftMesh: InstancedMesh | null = null
   if (riceTufts.length > 0) {
-    const stalkGeo = new ConeGeometry(0.036, 0.26, 4)
-    const stalkMat = new MeshLambertMaterial({
-      color: isDark ? new Color("#6bbf7a") : accentLime.clone().lerp(primaryColor, 0.45),
+    const tuftGeo = buildRiceTuftGeometry()
+    const tuftMat = new MeshLambertMaterial({
+      color: 0xffffff,
+      side: DoubleSide,
       flatShading: true,
     })
-    stalkMesh = new InstancedMesh(stalkGeo, stalkMat, riceTufts.length)
-    stalkMesh.frustumCulled = false
+    riceTuftMesh = new InstancedMesh(tuftGeo, tuftMat, riceTufts.length)
+    riceTuftMesh.frustumCulled = false
 
-    const grainGeo = new IcosahedronGeometry(0.048, 0)
-    const grainMat = new MeshLambertMaterial({
-      color: isDark ? new Color("#f5d96b") : new Color("#eab93c"),
-      emissive: isDark ? new Color("#8a6d1c") : new Color("#000000"),
-      emissiveIntensity: isDark ? 0.3 : 0,
-      flatShading: true,
-    })
-    grainMesh = new InstancedMesh(grainGeo, grainMat, riceTufts.length)
-    grainMesh.frustumCulled = false
+    // Variasi warna alami seperti sawah padi: kuning keemasan matang + hijau-limau muda
+    const tuftPalette = isDark
+      ? [new Color("#e6c449"), new Color("#d4b43f"), new Color("#8ec957"), new Color("#f0d365")]
+      : [new Color("#eab82e"), new Color("#d9a324"), new Color("#84bd3c"), new Color("#f2c94c")]
 
     for (let i = 0; i < riceTufts.length; i++) {
-      stalkMesh.setMatrixAt(i, ZERO_MATRIX_OBJ.matrix)
-      grainMesh.setMatrixAt(i, ZERO_MATRIX_OBJ.matrix)
+      riceTuftMesh.setMatrixAt(i, ZERO_MATRIX_OBJ.matrix)
+      riceTuftMesh.setColorAt(i, tuftPalette[i % tuftPalette.length])
     }
-    stalkMesh.instanceMatrix.needsUpdate = true
-    grainMesh.instanceMatrix.needsUpdate = true
-    mapGroup.add(stalkMesh, grainMesh)
-    createdGeos.push(stalkGeo, grainGeo)
-    createdMats.push(stalkMat, grainMat)
+    riceTuftMesh.instanceMatrix.needsUpdate = true
+    if (riceTuftMesh.instanceColor) riceTuftMesh.instanceColor.needsUpdate = true
+    mapGroup.add(riceTuftMesh)
+    createdGeos.push(tuftGeo)
+    createdMats.push(tuftMat)
+  }
+
+  // 3b. Awan Low-Poly Melayang Halus di atas lautan & tepi Nusantara (1 InstancedMesh = 1 draw call)
+  const cloudDefs = [
+    { x: -8.2, y: 1.9, z: -2.2, speed: 0.14, scale: 0.85 },
+    { x: 6.4, y: 2.0, z: -2.6, speed: 0.13, scale: 0.9 },
+    { x: 9.2, y: 1.75, z: 1.2, speed: 0.11, scale: 0.78 },
+    { x: -7.8, y: 1.65, z: 3.1, speed: 0.12, scale: 0.8 },
+    { x: 3.8, y: 1.7, z: 3.8, speed: 0.1, scale: 0.82 },
+  ]
+  const activeClouds = isMobile ? cloudDefs.slice(0, 3) : cloudDefs
+  const cloudPuffs: CloudPuffSpec[] = []
+  const puffOffsets: Array<[number, number, number, number, number, number]> = [
+    [0, 0.06, 0, 1.22, 0.32, 0.68],
+    [-0.64, -0.02, 0.06, 0.82, 0.24, 0.54],
+    [0.62, -0.02, -0.05, 0.88, 0.26, 0.56],
+    [0.12, 0.13, -0.1, 0.72, 0.23, 0.48],
+  ]
+
+  activeClouds.forEach((c, idx) => {
+    for (const [ox, oy, oz, sx, sy, sz] of puffOffsets) {
+      cloudPuffs.push({
+        cloudIdx: idx,
+        baseX: c.x,
+        y: c.y,
+        z: c.z,
+        offsetX: ox * c.scale,
+        offsetY: oy * c.scale,
+        offsetZ: oz * c.scale,
+        sx: sx * c.scale,
+        sy: sy * c.scale,
+        sz: sz * c.scale,
+        speed: c.speed,
+      })
+    }
+  })
+
+  let cloudMesh: InstancedMesh | null = null
+  if (cloudPuffs.length > 0) {
+    const cloudGeo = new IcosahedronGeometry(0.52, 1)
+    const cloudMat = new MeshLambertMaterial({
+      color: isDark ? new Color("#9ec4d4") : new Color("#ffffff"),
+      emissive: isDark ? new Color("#4f7486") : new Color("#f2f7f2"),
+      emissiveIntensity: isDark ? 0.35 : 0.58,
+      transparent: true,
+      opacity: isDark ? 0.18 : 0.72,
+      flatShading: true,
+      depthWrite: false,
+    })
+    cloudMesh = new InstancedMesh(cloudGeo, cloudMat, cloudPuffs.length)
+    cloudMesh.frustumCulled = false
+    mapGroup.add(cloudMesh)
+    createdGeos.push(cloudGeo)
+    createdMats.push(cloudMat)
   }
 
   // 4. Jalur Aliran Beras (QuadraticBezierCurve3) — top 10 desktop / top 6 mobile
@@ -774,8 +924,9 @@ async function buildFlowMapScene(
     provinceSlices,
     sliceByCode: sliceMap,
     riceTufts,
-    stalkMesh,
-    grainMesh,
+    riceTuftMesh,
+    cloudPuffs,
+    cloudMesh,
     arcEntries,
     arrowMesh,
     particleMesh,
@@ -966,8 +1117,8 @@ export function FlowMapScene({
             built.edgePosAttr.needsUpdate = true
           }
 
-          // Update posisi rumpun padi (tumbuh bersama ekstrusi & bergoyang sangat halus tertiup angin)
-          if (built.stalkMesh && built.grainMesh && built.riceTufts.length > 0) {
+          // Update posisi rumpun padi berhelai runcing (tumbuh bersama ekstrusi & bergoyang halus)
+          if (built.riceTuftMesh && built.riceTufts.length > 0) {
             for (let i = 0; i < built.riceTufts.length; i++) {
               const tuft = built.riceTufts[i]
               const slice = built.sliceByCode.get(tuft.kodeBps)
@@ -975,37 +1126,45 @@ export function FlowMapScene({
               const growT = introComplete
                 ? 1
                 : easeOutCubic((introElapsed - tuft.westToEastT * 0.42 - 0.14) / 0.36)
-              const surfaceY = tuft.baseY * (introComplete ? 1 : easeOutCubic((introElapsed - tuft.westToEastT * 0.42) / 0.43)) + lift
+              const surfaceY =
+                tuft.baseY *
+                  (introComplete
+                    ? 1
+                    : easeOutCubic((introElapsed - tuft.westToEastT * 0.42) / 0.43)) +
+                lift
 
               if (growT <= 0.01) {
-                built.stalkMesh.setMatrixAt(i, ZERO_MATRIX_OBJ.matrix)
-                built.grainMesh.setMatrixAt(i, ZERO_MATRIX_OBJ.matrix)
+                built.riceTuftMesh.setMatrixAt(i, ZERO_MATRIX_OBJ.matrix)
                 continue
               }
 
-              const breeze = isMobile ? 0 : Math.sin(elapsedAnim * 1.6 + tuft.phase) * 0.06
+              const breeze = isMobile ? 0 : Math.sin(elapsedAnim * 1.7 + tuft.phase) * 0.07
               const s = tuft.scale * growT
 
-              // Batang padi
-              tempObj.position.set(tuft.x, surfaceY + 0.12 * s, tuft.z)
-              tempObj.rotation.set(tuft.leanZ + breeze, tuft.phase, tuft.leanX + breeze)
+              tempObj.position.set(tuft.x, surfaceY, tuft.z)
+              tempObj.rotation.set(breeze * 0.5, tuft.rotY, breeze)
               tempObj.scale.setScalar(s)
               tempObj.updateMatrix()
-              built.stalkMesh.setMatrixAt(i, tempObj.matrix)
-
-              // Bulir emas di pucuk batang sedikit merunduk
-              tempObj.position.set(
-                tuft.x - Math.sin(tuft.leanX + breeze) * 0.22 * s,
-                surfaceY + 0.25 * s,
-                tuft.z + Math.sin(tuft.leanZ + breeze) * 0.22 * s,
-              )
-              tempObj.rotation.set(0.3, tuft.phase, 0.2)
-              tempObj.scale.set(s * 0.9, s * 1.15, s * 0.9)
-              tempObj.updateMatrix()
-              built.grainMesh.setMatrixAt(i, tempObj.matrix)
+              built.riceTuftMesh.setMatrixAt(i, tempObj.matrix)
             }
-            built.stalkMesh.instanceMatrix.needsUpdate = true
-            built.grainMesh.instanceMatrix.needsUpdate = true
+            built.riceTuftMesh.instanceMatrix.needsUpdate = true
+          }
+
+          // Update awan low-poly melayang sangat pelan ke timur melintasi lautan Nusantara
+          if (built.cloudMesh && built.cloudPuffs.length > 0) {
+            for (let i = 0; i < built.cloudPuffs.length; i++) {
+              const cp = built.cloudPuffs[i]
+              const drift = isMobile ? 0 : elapsedAnim * cp.speed
+              // Wrap melingkar halus dari -11 ke +11 di atas peta
+              const wrappedX = ((((cp.baseX + drift + 11.5) % 23) + 23) % 23) - 11.5
+              const bobY = isMobile ? 0 : Math.sin(elapsedAnim * 0.55 + cp.cloudIdx * 1.4) * 0.06
+              tempObj.position.set(wrappedX + cp.offsetX, cp.y + cp.offsetY + bobY, cp.z + cp.offsetZ)
+              tempObj.rotation.set(0, cp.cloudIdx * 0.4, 0)
+              tempObj.scale.set(cp.sx, cp.sy, cp.sz)
+              tempObj.updateMatrix()
+              built.cloudMesh.setMatrixAt(i, tempObj.matrix)
+            }
+            built.cloudMesh.instanceMatrix.needsUpdate = true
           }
 
           return anyChanged
