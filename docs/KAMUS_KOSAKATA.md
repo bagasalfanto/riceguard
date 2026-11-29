@@ -105,6 +105,7 @@ Label kontrol baku (dipakai di semua halaman):
 | Toggle label nilai | `Label Nilai` | Menampilkan angka di centroid provinsi |
 | Pemilih urutan grafik | `Urutkan:` | `Produksi tertinggi`, `Produksi terendah`, `Kebutuhan terbesar`, `Kebutuhan terkecil`, `Nama provinsi A-Z`, `Nama provinsi Z-A` |
 | Paginasi tabel | `Menampilkan a-b dari N`, `Sebelumnya`, `Berikutnya` | Ukuran halaman rekomendasi resmi 10 baris |
+| Filter rekomendasi resmi | `Pemasok`, `Penerima` (label di atas select, tanpa titik dua) | Badge header `Bukan rencana logistik` dihapus; catatan tetap di alert |
 
 Label yang **tidak** dipakai lagi: `Bukan rencana logistik`, `Catatan rekonsiliasi`, awalan `Peta dasar:`, badge `n/38` pada HUD peta, dan judul `Peta Interaktif Keseimbangan Beras` di HUD.
 
@@ -150,7 +151,7 @@ Label yang **tidak** dipakai lagi: `Bukan rencana logistik`, `Catatan rekonsilia
 
 ### 6.1 Pemformat Frontend (`apps/web/src/lib/format.ts`)
 
-Seluruh nilai kosong atau tidak terhingga (`null`, `undefined`, `NaN`, `Infinity`) menampilkan em-dash `"—"`. Paginasi tabel klien (`table-pager.tsx`) memakai label baku `Menampilkan a-b dari N` dengan tombol `Sebelumnya` / `Berikutnya`, dan ringkasan jumlah provinsi mengikuti data aktif. Pemisah ribuan `.` dan desimal `,` (`Intl.NumberFormat("id-ID")`):
+Seluruh nilai kosong atau tidak terhingga (`null`, `undefined`, `NaN`, `Infinity`) menampilkan em-dash `"—"`. Paginasi tabel klien (`table-pager.tsx`) memakai label baku `Menampilkan a-b dari N` dengan tombol `Sebelumnya` / `Berikutnya`, dan ringkasan jumlah provinsi mengikuti data aktif. Pemisah ribuan `.` dan desimal `,` (`Intl.NumberFormat("id-ID")`): Rentang dan pemisah judul memakai `-` atau `:`, bukan em/en dash; label navigasi memakai `Dashboard`, bukan "Dasbor".
 
 - `formatTon(nilai, desimal = 0)` → `"34.690.959 ton"`
 - `formatJiwa(nilai)` → `"5.631.760 jiwa"`

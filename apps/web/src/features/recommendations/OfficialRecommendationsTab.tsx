@@ -117,12 +117,12 @@ export function OfficialRecommendationsTab() {
   return (
     <div className="space-y-5">
       <Card className="shadow-none" density="compact">
-        <CardContent className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
-          <label className="flex items-center gap-2 text-xs">
-            <span className="shrink-0 font-medium text-muted-foreground">Pemasok:</span>
+        <CardContent className="grid gap-3 sm:grid-cols-2 lg:flex lg:items-end">
+          <label className="grid gap-1 text-xs">
+            <span className="font-medium text-muted-foreground">Pemasok</span>
             <select
               aria-label="Filter provinsi pemasok"
-              className="h-9 w-full max-w-full min-w-0 flex-1 rounded-md border bg-background px-2.5 text-xs text-foreground focus-visible:outline-2 focus-visible:outline-ring sm:flex-none"
+              className="h-9 w-full rounded-md border bg-background px-2.5 text-xs text-foreground focus-visible:outline-2 focus-visible:outline-ring sm:w-64"
               onChange={(e) => updateFilter("dari", e.target.value)}
               value={dariKode}
             >
@@ -135,11 +135,11 @@ export function OfficialRecommendationsTab() {
             </select>
           </label>
 
-          <label className="flex items-center gap-2 text-xs">
-            <span className="shrink-0 font-medium text-muted-foreground">Penerima:</span>
+          <label className="grid gap-1 text-xs">
+            <span className="font-medium text-muted-foreground">Penerima</span>
             <select
               aria-label="Filter provinsi penerima"
-              className="h-9 w-full max-w-full min-w-0 flex-1 rounded-md border bg-background px-2.5 text-xs text-foreground focus-visible:outline-2 focus-visible:outline-ring sm:flex-none"
+              className="h-9 w-full rounded-md border bg-background px-2.5 text-xs text-foreground focus-visible:outline-2 focus-visible:outline-ring sm:w-64"
               onChange={(e) => updateFilter("ke", e.target.value)}
               value={keKode}
             >
@@ -164,7 +164,7 @@ export function OfficialRecommendationsTab() {
             </Button>
           ) : null}
 
-          <div className="flex flex-wrap items-center gap-2 sm:ml-auto">
+          <div className="flex flex-wrap items-center gap-2 sm:col-span-2 lg:col-span-1 lg:ml-auto">
             <Button
               className="h-9 text-xs"
               disabled={items.length === 0 || recQuery.isLoading}
