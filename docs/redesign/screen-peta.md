@@ -1,7 +1,7 @@
 ---
 scope: redesign/screen-peta
 canonical-for: ["blueprint halaman peta beras /peta", "kanvas penuh Leaflet & HUD kaca terang", "mode banding 2 tahun tersinkron"]
-sources: ["apps/web/src/features/map/PetaPage.tsx", "apps/web/src/features/map/ProvinceDetailPanel.tsx", "apps/web/src/features/map/mapData.ts", "apps/web/src/components/map/BaseMap.tsx", "docs/api/endpoints-public.md", "docs/KAMUS_KOSAKATA.md"]
+sources: ["apps/web/src/features/map/PetaPage.tsx", "apps/web/src/features/map/ProvinceDetailPanel.tsx", "apps/web/src/features/map/mapData.ts", "apps/web/src/components/map/BaseMap.tsx", "apps/web/public/data/het-2025.json", "docs/api/endpoints-public.md", "docs/KAMUS_KOSAKATA.md"]
 last-verified: 2026-11-29
 ---
 
@@ -14,8 +14,8 @@ last-verified: 2026-11-29
 - **Pengguna sasaran:** analis spasial, perencana pangan daerah, jurnalis, dan pengambil keputusan yang ingin membaca pola geografis surplus–defisit 38 provinsi serta membandingkan perubahan antar tahun.
 - **Mode interaksi:** **Spatial-Analytical** full-canvas di dalam `AppShellLayout` — memaksimalkan luas peta Nusantara sebagai pusat visual sambil meletakkan kontrol pencarian, layer, dan inspektor di dalam HUD kaca-buram terang.
 - **Tujuan utama:**
-  1. Menampilkan peta tematik 38 provinsi dengan default basemap terang bersih (`esri-light`) dan 3 layer aktif (`status`, `produksi`, `kebutuhan`) + layer ter-gating (`kepadatan`).
-  2. Menyediakan inspektor cepat (`ProvinceDetailPanel`) per provinsi (`?prov={kode_bps}`) di sisi kanan desktop atau bottom sheet mobile.
+  1. Menampilkan peta tematik 38 provinsi dengan default basemap terang bersih (`esri-light`) dan 4 layer aktif (`status`, `produksi`, `kebutuhan`, `zona_het`) + layer ter-gating (`kepadatan`).
+  2. Menyediakan inspektor cepat (`ProvinceDetailPanel`) per provinsi (`?prov={kode_bps}`) di sisi kanan desktop atau bottom sheet mobile, lengkap dengan acuan **Zona HET (Kepbadan 299/2025)** dan pintasan ke `Cek Harga Wajar`.
   3. Mendukung `Mode Banding Tahun` (`?compare=1&tahun_a=...&tahun_b=...`) dengan sinkronisasi pan & zoom dua arah bila tersedia `>= 2` tahun `published`.
 
 ## 2. Bayangan Hasil Visual

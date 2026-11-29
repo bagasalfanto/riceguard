@@ -24,6 +24,11 @@ export type ProvinceDetailResponse = components["schemas"]["ProvinceDetailRespon
 export type RankingItem = components["schemas"]["RankingItem"]
 export type RankingsResponse = components["schemas"]["RankingsResponse"]
 
+export type HetSumberInfo = components["schemas"]["HetSumberInfo"]
+export type HetProvinceItem = components["schemas"]["HetProvinceItem"]
+export type HetListResponse = components["schemas"]["HetListResponse"]
+export type HetCheckResponse = components["schemas"]["HetCheckResponse"]
+
 export type MapLayerClass = components["schemas"]["MapLayerClass"]
 export type MapLayerResponse = components["schemas"]["MapLayerResponse"]
 

@@ -1,7 +1,7 @@
 ---
 scope: kamus-kosakata
 canonical-for: ["teks antarmuka", "navigasi & rute UI", "label status", "parameter URL", "header CSV", "larangan kata"]
-sources: ["GLOSSARY.md", "apps/web/src/components/layout/LandingLayout.tsx", "apps/web/src/components/layout/AppShellLayout.tsx", "apps/web/src/components/layout/AdminLayout.tsx", "apps/web/src/components/ui/table-pager.tsx", "apps/web/src/router.tsx", "apps/web/src/lib/api.ts", "apps/web/src/lib/status.ts", "apps/web/src/lib/format.ts", "apps/api/app/services/exports.py", "apps/api/app/core/errors.py"]
+sources: ["GLOSSARY.md", "apps/web/src/components/layout/LandingLayout.tsx", "apps/web/src/components/layout/AppShellLayout.tsx", "apps/web/src/components/layout/AdminLayout.tsx", "apps/web/src/components/ui/table-pager.tsx", "apps/web/src/router.tsx", "apps/web/src/lib/api.ts", "apps/web/src/lib/status.ts", "apps/web/src/lib/format.ts", "apps/api/app/services/exports.py", "apps/api/app/core/errors.py", "apps/web/src/features/analysis/", "apps/web/src/features/map/"]
 last-verified: 2026-11-29
 ---
 
@@ -56,9 +56,11 @@ Dilarang memakai sinonim bergantian untuk entitas, aksi, atau status yang sama. 
 | **Simulasi Skenario** | `/rekomendasi/simulasi`, `POST /recommendations/simulate` | what-if, prediksi |
 | **Prediksi AI** | `/prediksi`, `GET /forecast` | proyeksi resmi, angka dataset, simulasi |
 | **Batasan klaim** | `LimitationBanner`, `site_content.limitations`, `#batasan` | disclaimer, catatan kaki |
+| **Cek Harga Wajar / Zona HET** | `HetPriceCheckerCard`, `GET /het/check`, `?layer=zona_het` | HET beras SPHP, harga pasar |
+| **Di bawah / Sesuai batas / Di atas HET** | `status_harga` (`di_bawah_het` / `sesuai_het` / `di_atas_het`) | **harga murah**, **harga mahal** |
 
 > [!CAUTION]
-> **Larangan kata "rute":** Kata `"rute"` dilarang keras muncul pada label UI, judul, tooltip, legenda peta, maupun teks penjelasan aplikasi web. Selalu gunakan **alur alokasi** atau **jarak garis lurus**.
+> **Larangan kata "rute" & "murah/mahal":** Kata `"rute"` dilarang keras muncul pada label UI, judul, tooltip, legenda peta, maupun teks penjelasan (gunakan **alur alokasi** atau **jarak garis lurus**). Untuk perbandingan HET, dilarang menulis `"harga murah"` atau `"harga mahal"` — selalu gunakan **di bawah HET**, **sesuai batas HET**, atau **di atas HET**, dan jelaskan bahwa HET adalah batas atas non-SPHP.
 
 ---
 
@@ -119,8 +121,9 @@ Dilarang memakai sinonim bergantian untuk entitas, aksi, atau status yang sama. 
 | Parameter / Hash | Halaman | Nilai Sah / Kegunaan |
 |---|---|---|
 | `?tahun=` | Semua halaman data | 4 digit tahun (`2025`), dikelola `useTahun` |
-| `?layer=` | `/peta` | `status` (default), `produksi`, `kebutuhan` (`kepadatan` ter-gating jika `luas_km2` kosong) |
+| `?layer=` | `/peta` | `status` (default), `produksi`, `kebutuhan`, `zona_het` (`kepadatan` ter-gating jika `luas_km2` kosong) |
 | `?prov=` | `/peta` | `kode_bps` provinsi terpilih (`"31"`, `"32"`, dst.) |
+| `?warga=` & `#cek-harga` | `/analisis`, `/analisis/:kode` | `kode_bps` provinsi pada pemilih warga `/analisis` dan fokus kalkulator HET `/analisis/:kode#cek-harga` |
 | `?status=` | `/peta`, `/analisis` | `surplus`, `balanced`, `defisit` |
 | `?pulau=` | `/analisis` | Nama pulau atau daftar berkoma |
 | `?q=` | `/analisis` | Kata kunci nama provinsi atau `kode_bps` |

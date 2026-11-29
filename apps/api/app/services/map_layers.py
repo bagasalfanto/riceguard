@@ -7,13 +7,14 @@ from __future__ import annotations
 
 import math
 
+from riceguard_calc import HET_ZONA_TARIF, ambil_het_provinsi
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.core.errors import AppError
 from app.db.models import DatasetVersion, Province, ProvinceStat
 
-LAYER_VALID = ("status", "produksi", "kebutuhan", "kepadatan")
+LAYER_VALID = ("status", "produksi", "kebutuhan", "zona_het", "kepadatan")
 
 SEQ_TOKENS = ["--seq-1", "--seq-2", "--seq-3", "--seq-4", "--seq-5"]
 
@@ -26,6 +27,14 @@ STATUS_TOKEN = {
 STATUS_POLA = {"surplus": "solid", "balanced": "garis", "defisit": "titik"}
 
 STATUS_LABEL = {"surplus": "Surplus", "balanced": "Balanced", "defisit": "Defisit"}
+
+ZONA_TOKEN = {
+    "I": "--zona-1",
+    "II": "--zona-2",
+    "III": "--zona-3",
+}
+
+ZONA_POLA = {"I": "solid", "II": "garis", "III": "titik"}
 
 
 def _angka(nilai: float) -> str:
@@ -161,6 +170,30 @@ def _layer_kepadatan(baris) -> dict:
     return hasil
 
 
+def _layer_zona_het(baris) -> dict:
+    values: dict[str, str | None] = {}
+    for stat, _ in baris:
+        info = ambil_het_provinsi(stat.kode_bps)
+        values[stat.kode_bps] = str(info["zona_het"]) if info is not None else None
+
+    classes = [
+        {
+            "min": None,
+            "max": None,
+            "key": zona,
+            "label": (
+                f"Zona {zona} "
+                f"(Med Rp{_angka(HET_ZONA_TARIF[zona]['medium'])} · "
+                f"Prem Rp{_angka(HET_ZONA_TARIF[zona]['premium'])})"
+            ),
+            "color_token": ZONA_TOKEN[zona],
+            "pola": ZONA_POLA[zona],
+        }
+        for zona in ("I", "II", "III")
+    ]
+    return {"satuan": "zona", "values": values, "classes": classes, "min": None, "max": None}
+
+
 def bangun_layer(db: Session, versi: DatasetVersion, layer: str) -> dict:
     if layer not in LAYER_VALID:
         raise AppError(
@@ -178,6 +211,8 @@ def bangun_layer(db: Session, versi: DatasetVersion, layer: str) -> dict:
         isi = _layer_ton(baris, "produksi_beras_ton")
     elif layer == "kebutuhan":
         isi = _layer_ton(baris, "kebutuhan_beras_ton")
+    elif layer == "zona_het":
+        isi = _layer_zona_het(baris)
     else:
         isi = _layer_kepadatan(baris)
 

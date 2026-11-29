@@ -29,6 +29,7 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip"
+import { useHetProvinces } from "@/features/analysis/analysisData"
 import {
   useMapLayer,
   useMapProvinces,
@@ -42,17 +43,18 @@ import { ProvinceDetailPanel } from "@/features/map/ProvinceDetailPanel"
 import { useTahun } from "@/hooks/useTahun"
 import { apiGet } from "@/lib/api"
 import { SEMUA_STATUS, tampilanStatus, type StatusProvinsi } from "@/lib/status"
-import type { MetaYears } from "@/lib/tipe-api"
+import type { HetProvinceItem, MetaYears } from "@/lib/tipe-api"
 import { cn } from "@/lib/utils"
 
 const LAYER_OPTIONS: Array<{ id: Exclude<MapLayerId, "kepadatan">; label: string }> = [
   { id: "status", label: "Status Neraca" },
   { id: "produksi", label: "Produksi Beras" },
   { id: "kebutuhan", label: "Kebutuhan Beras" },
+  { id: "zona_het", label: "Zona HET" },
 ]
 
 function parseLayerParam(raw: string | null): MapLayerId {
-  if (raw === "produksi" || raw === "kebutuhan") return raw
+  if (raw === "produksi" || raw === "kebutuhan" || raw === "zona_het") return raw
   return "status"
 }
 
@@ -243,6 +245,7 @@ interface CompareMapPanelProps {
   geoData: ProvinceGeoJSON | undefined
   geoLoading: boolean
   geoError: unknown
+  hetByCode?: Map<string, HetProvinceItem>
   focusTarget: MapFocusTarget | null
   syncView: MapViewState | null
   onViewChange: (view: MapViewState) => void
@@ -266,6 +269,7 @@ function CompareMapPanel({
   geoData,
   geoLoading,
   geoError,
+  hetByCode,
   focusTarget,
   syncView,
   onViewChange,
@@ -275,7 +279,7 @@ function CompareMapPanel({
   onRetryGeo,
 }: CompareMapPanelProps) {
   const provincesQuery = useMapProvinces(year)
-  const layerQuery = useMapLayer(activeLayer, year, provincesQuery.data)
+  const layerQuery = useMapLayer(activeLayer, year, provincesQuery.data, hetByCode)
 
   const provinces = provincesQuery.data ?? []
   const { byCode } = provincesQuery
@@ -365,6 +369,7 @@ function CompareMapPanel({
           >
             <ProvinceLayer
               geoData={geoData}
+              hetByCode={hetByCode}
               layerData={layerQuery.data}
               matchingCodes={matchingCodes}
               onSelectProvince={(kode) => onSelectProvince(kode, year, provinces)}
@@ -421,8 +426,9 @@ export function PetaPage() {
   const [compareDetailYear, setCompareDetailYear] = useState<number | null>(null)
 
   const geoQuery = useProvincesGeoJSON()
+  const hetQuery = useHetProvinces()
   const provincesQuery = useMapProvinces(activeYear)
-  const layerQuery = useMapLayer(activeLayer, activeYear, provincesQuery.data)
+  const layerQuery = useMapLayer(activeLayer, activeYear, provincesQuery.data, hetQuery.byCode)
 
   const detailProvincesQuery = useMapProvinces(
     compareMode ? (compareDetailYear ?? tahunB) : activeYear,
@@ -504,6 +510,7 @@ export function PetaPage() {
 
   const detailSource = compareMode ? detailProvincesQuery : provincesQuery
   const selectedProvince = selectedCode ? detailSource.byCode.get(selectedCode) ?? null : null
+  const selectedHetInfo = selectedProvince ? hetQuery.byCode.get(selectedProvince.kode_bps) : undefined
   const detailSummaryCounts = useMemo(
     () => (compareMode ? countByStatus(detailSource.data ?? []) : summaryCounts),
     [compareMode, detailSource.data, summaryCounts],
@@ -623,6 +630,7 @@ export function PetaPage() {
               geoData={geoQuery.data}
               geoError={geoQuery.error}
               geoLoading={geoQuery.isLoading}
+              hetByCode={hetQuery.byCode}
               label="Tahun A"
               onChangeYear={(nextA) => updateParam({ tahun_a: String(nextA) })}
               onResetView={() => setFocusTarget(null)}
@@ -646,6 +654,7 @@ export function PetaPage() {
               geoData={geoQuery.data}
               geoError={geoQuery.error}
               geoLoading={geoQuery.isLoading}
+              hetByCode={hetQuery.byCode}
               label="Tahun B"
               onChangeYear={(nextB) => updateParam({ tahun_b: String(nextB) })}
               onResetView={() => setFocusTarget(null)}
@@ -665,6 +674,7 @@ export function PetaPage() {
           {selectedProvince ? (
             <div className="hidden lg:block">
               <ProvinceDetailPanel
+                hetInfo={selectedHetInfo}
                 onClose={() => handleSelectProvince(null)}
                 province={selectedProvince}
                 summaryCounts={detailSummaryCounts}
@@ -827,6 +837,7 @@ export function PetaPage() {
                   >
                     <ProvinceDetailPanel
                       floating
+                      hetInfo={selectedHetInfo}
                       onClose={selectedProvince ? () => handleSelectProvince(null) : undefined}
                       province={selectedProvince}
                       summaryCounts={summaryCounts}
@@ -839,6 +850,7 @@ export function PetaPage() {
             >
               <ProvinceLayer
                 geoData={geoQuery.data}
+                hetByCode={hetQuery.byCode}
                 layerData={layerQuery.data}
                 matchingCodes={matchingCodes}
                 onSelectProvince={(kode) => handleSelectProvince(kode, true)}
@@ -883,6 +895,7 @@ export function PetaPage() {
             <SheetDescription>Ringkasan neraca beras provinsi terpilih</SheetDescription>
           </SheetHeader>
           <ProvinceDetailPanel
+            hetInfo={selectedHetInfo}
             inDrawer
             onClose={() => handleSelectProvince(null)}
             province={selectedProvince}

@@ -2,7 +2,7 @@
 scope: api/overview
 canonical-for: ["konvensi REST API", "autentikasi JWT backend", "format error seragam", "cache respons", "CORS & pembulatan"]
 sources: ["apps/api/app/main.py", "apps/api/app/core/security.py", "apps/api/app/core/errors.py", "apps/api/app/core/cache.py", "apps/api/app/core/rounding.py", "apps/api/app/services/versions.py"]
-last-verified: 2026-11-27
+last-verified: 2026-11-29
 ---
 
 # Konvensi REST API RiceGuard

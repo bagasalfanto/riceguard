@@ -48,6 +48,14 @@
   --seq-4: oklch(0.615 0.115 150);
   --seq-5: oklch(0.455 0.122 152);
 
+  /* Kategori Zona HET Kepbadan No. 299/2025 (terpisah dari warna Status Neraca) */
+  --zona-1: oklch(0.515 0.108 188);
+  --zona-1-fg: oklch(0.355 0.088 188);
+  --zona-2: oklch(0.675 0.145 72);
+  --zona-2-fg: oklch(0.415 0.108 68);
+  --zona-3: oklch(0.505 0.148 265);
+  --zona-3-fg: oklch(0.375 0.132 265);
+
   /* Overlay frosted-light untuk HUD peta /peta & /distribusi */
   --hud-bg: oklch(0.992 0.004 95 / 0.88);
   --hud-border: oklch(0.845 0.014 95 / 0.85);
@@ -94,6 +102,13 @@
   --seq-4: oklch(0.625 0.115 150);
   --seq-5: oklch(0.755 0.132 152);
 
+  --zona-1: oklch(0.685 0.118 188);
+  --zona-1-fg: oklch(0.805 0.105 188);
+  --zona-2: oklch(0.775 0.145 72);
+  --zona-2-fg: oklch(0.855 0.125 72);
+  --zona-3: oklch(0.665 0.145 265);
+  --zona-3-fg: oklch(0.795 0.125 265);
+
   --hud-bg: oklch(0.202 0.016 150 / 0.88);
   --hud-border: oklch(1 0 0 / 14%);
   --hud-shadow: 0 12px 32px -6px oklch(0.05 0.01 150 / 0.55);
@@ -139,6 +154,12 @@
   --color-seq-3: var(--seq-3);
   --color-seq-4: var(--seq-4);
   --color-seq-5: var(--seq-5);
+  --color-zona-1: var(--zona-1);
+  --color-zona-1-fg: var(--zona-1-fg);
+  --color-zona-2: var(--zona-2);
+  --color-zona-2-fg: var(--zona-2-fg);
+  --color-zona-3: var(--zona-3);
+  --color-zona-3-fg: var(--zona-3-fg);
 
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
