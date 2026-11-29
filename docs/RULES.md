@@ -64,7 +64,7 @@ pip install -e packages/riceguard_calc -e apps/api
 
 ### TypeScript / React (`apps/web`)
 
-- Strict TypeScript (`~5.9.0`), path alias `@/*` → `./src/*`, halaman `React.lazy`, linting via `oxlint`. Visualisasi peta 3D hero memakai `three` (named imports saja, chunk terpisah `three` via `vite.config.ts`) + `d3-geo` (`geoMercator`).
+- Strict TypeScript (`~5.9.0`), path alias `@/*` → `./src/*`, halaman `React.lazy`, linting via `oxlint`. Visualisasi peta 3D hero memakai `three` (named imports saja, chunk terpisah `three` via `vite.config.ts`) + `d3-geo` (`geoMercator`), sedangkan animasi angka `CountUp` (`components/ui/CountUp.tsx`) memakai `motion`.
 - Tidak ada perhitungan rumus atau duplikasi logika matching di FE.
 - Format angka via `src/lib/format.ts`; warna status via `src/lib/status.ts` + token CSS OKLCH di `src/styles/index.css`.
 

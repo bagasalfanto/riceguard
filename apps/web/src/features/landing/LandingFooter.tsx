@@ -2,9 +2,8 @@ import { ArrowRight, ArrowUp } from "lucide-react"
 import { Link } from "react-router-dom"
 
 import { Button } from "@/components/ui/button"
+import { CountUp } from "@/components/ui/CountUp"
 import { useForecastStatus } from "@/features/forecast/forecastData"
-import { AssetPlaceholder } from "@/features/landing/AssetPlaceholder"
-import { formatAngka } from "@/lib/format"
 
 export interface LandingFooterProps {
   deficitCount: number
@@ -16,7 +15,7 @@ const HALAMAN_ANCHORS = [
   { label: "Tentang", href: "#tentang" },
   { label: "Masalah", href: "#masalah" },
   { label: "Peta", href: "#peta" },
-  { label: "Cara kerja", href: "#cara-kerja" },
+  { label: "Cara Kerja", href: "#cara-kerja" },
   { label: "Data", href: "#data" },
 ]
 
@@ -30,36 +29,40 @@ const APLIKASI_LINKS = [
 
 const FOOTER_PHOTOS = [
   {
-    label: "FOTO 1",
-    alt: "Hamparan sawah terasering hijau di Indonesia",
+    src: "/images/hero-terasering.webp",
+    alt: "Hamparan sawah terasering hijau di Indonesia pada pagi hari",
     heightClass: "h-36 sm:h-48",
     offsetClass: "sm:translate-y-3",
-    width: 480,
-    height: 360,
+    parallax: -14,
+    width: 640,
+    height: 480,
   },
   {
-    label: "FOTO 2",
-    alt: "Petani memanen padi pada musim panen",
+    src: "/images/landing-panen.webp",
+    alt: "Petani Indonesia memanen padi menguning di sawah terasering",
     heightClass: "h-44 sm:h-60",
     offsetClass: "sm:-translate-y-3",
-    width: 480,
-    height: 440,
+    parallax: 24,
+    width: 900,
+    height: 672,
   },
   {
-    label: "FOTO 3",
-    alt: "Bulir gabah dan beras hasil panen lokal",
+    src: "/images/landing-gabah.webp",
+    alt: "Bulir padi keemasan dan beras putih hasil panen di atas tampah anyaman",
     heightClass: "h-32 sm:h-44",
     offsetClass: "sm:translate-y-5",
-    width: 480,
-    height: 340,
+    parallax: -18,
+    width: 900,
+    height: 672,
   },
   {
-    label: "FOTO 4",
-    alt: "Lumbung pangan dan distribusi beras Indonesia",
+    src: "/images/landing-sawah-udara.webp",
+    alt: "Tampak udara hamparan petak sawah hijau dan kuning panen di Indonesia",
     heightClass: "h-40 sm:h-56",
     offsetClass: "sm:-translate-y-1",
-    width: 480,
-    height: 390,
+    parallax: 18,
+    width: 900,
+    height: 672,
   },
 ] as const
 
@@ -74,13 +77,26 @@ export function LandingFooter({ deficitCount, activeYear, tahunSuffix }: Landing
   }
 
   return (
-    <footer className="bg-(--bg) px-4 pt-8 pb-8 sm:px-6 sm:pt-12 sm:pb-12">
+    <footer
+      className="relative z-[16] rounded-t-[32px] bg-(--bg) px-4 pt-8 pb-8 shadow-[0_-24px_56px_-24px_rgba(16,38,26,0.2)] sm:px-6 sm:pt-12 sm:pb-12 lg:rounded-t-[40px]"
+      data-stack-section=""
+    >
       <div className="mx-auto max-w-[1200px] overflow-hidden rounded-[36px] border border-(--line) bg-(--bg-tint)">
         {/* Baris Atas: CTA editorial kiri + 2 kolom tautan kanan */}
-        <div className="grid gap-10 px-6 pt-12 pb-10 sm:px-10 sm:pt-16 lg:grid-cols-12 lg:px-14">
+        <div
+          className="grid gap-10 px-6 pt-12 pb-10 sm:px-10 sm:pt-16 lg:grid-cols-12 lg:px-14"
+          data-reveal=""
+        >
           <div className="lg:col-span-7">
             <h2 className="text-[clamp(30px,4vw,52px)] leading-[1.06] font-medium tracking-[-0.025em] text-(--ink) tabular-nums">
-              {formatAngka(deficitCount)} provinsi defisit.
+              <CountUp
+                duration={0.9}
+                easing="spring"
+                mode="roll"
+                replayOnHover
+                to={deficitCount}
+              />{" "}
+              provinsi defisit.
               <span className="mt-1 block font-serif font-medium italic text-(--primary)">
                 Lihat dari mana kekurangannya bisa ditutup.
               </span>
@@ -158,27 +174,37 @@ export function LandingFooter({ deficitCount, activeYear, tahunSuffix }: Landing
           </div>
         </div>
 
-        {/* Tengah: 4 placeholder foto bertingkat (staggered) yang menumpuk tipis ke wordmark */}
+        {/* Tengah: 4 foto editorial bertingkat (staggered) dengan parallax berbeda tiap foto */}
         <div className="relative z-10 -mb-5 grid grid-cols-2 items-end gap-3 px-6 pt-2 sm:-mb-11 sm:grid-cols-4 sm:gap-5 sm:px-10 lg:px-14">
-          {/* GANTI ASET: 4 foto lanskap pertanian & ketahanan beras Indonesia untuk kolase footer (rasio potret/kotak, min 640px) */}
           {FOOTER_PHOTOS.map((photo) => (
-            <AssetPlaceholder
-              alt={photo.alt}
-              className={`w-full rounded-[22px] shadow-[0_14px_30px_-14px_rgba(16,38,26,0.2)] ${photo.heightClass} ${photo.offsetClass}`}
-              height={photo.height}
-              key={photo.label}
-              label={photo.label}
-              width={photo.width}
-            />
+            <div className={photo.offsetClass} key={photo.src}>
+              <div
+                className={`overflow-hidden rounded-[22px] border border-(--bg)/80 bg-(--bg-muted) shadow-[0_18px_36px_-16px_rgba(16,38,26,0.34)] ${photo.heightClass}`}
+                data-parallax={photo.parallax}
+              >
+                <img
+                  alt={photo.alt}
+                  className="h-full w-full object-cover"
+                  decoding="async"
+                  height={photo.height}
+                  loading="lazy"
+                  src={photo.src}
+                  width={photo.width}
+                />
+              </div>
+            </div>
           ))}
         </div>
 
-        {/* Wordmark "RICEGUARD" raksasa rata tengah, muat utuh di dalam kartu */}
+        {/* Wordmark "RICEGUARD" raksasa rata tengah dengan gerak kedalaman halus */}
         <div
           aria-hidden="true"
           className="relative overflow-hidden px-4 pt-2 text-center select-none"
         >
-          <p className="bg-gradient-to-b from-[#10261A] via-[#3F5A49] to-[#8FB09B] bg-clip-text font-sans text-[clamp(46px,13.4vw,188px)] leading-[0.86] font-extrabold tracking-[-0.045em] text-transparent whitespace-nowrap dark:from-[#E4F4EB] dark:via-[#7FB899] dark:to-[#284D3A]">
+          <p
+            className="bg-gradient-to-b from-[#10261A] via-[#3F5A49] to-[#8FB09B] bg-clip-text font-sans text-[clamp(46px,13.4vw,188px)] leading-[0.86] font-extrabold tracking-[-0.045em] text-transparent whitespace-nowrap dark:from-[#E4F4EB] dark:via-[#7FB899] dark:to-[#284D3A]"
+            data-parallax="-20"
+          >
             RICEGUARD
           </p>
         </div>

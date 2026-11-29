@@ -1,26 +1,40 @@
-import { useMemo, useState } from "react"
+import { useEffect, useMemo, useRef, useState } from "react"
 import { useQuery } from "@tanstack/react-query"
+import type { GeoProjection } from "d3-geo"
+import type { Geometry, Position } from "geojson"
 import {
   AlertCircle,
   ArrowDownRight,
   ArrowRight,
+  ArrowRightLeft,
   ArrowUpRight,
+  Calculator,
+  Database,
   ExternalLink,
   Minus,
+  Scale,
 } from "lucide-react"
 import { Link, useNavigate } from "react-router-dom"
 
+import {
+  createIndonesiaProjection,
+  MAP_SVG_HEIGHT,
+  MAP_SVG_WIDTH,
+} from "@/components/hero/indonesiaProjection"
 import { RiceFlowHero } from "@/components/hero/RiceFlowHero"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
+import { CountUp } from "@/components/ui/CountUp"
 import { Skeleton } from "@/components/ui/skeleton"
-import { AssetPlaceholder } from "@/features/landing/AssetPlaceholder"
 import { LandingFooter } from "@/features/landing/LandingFooter"
+import { useLandingParallax } from "@/features/landing/useLandingParallax"
 import {
   useDistributionFlows,
   useMapProvinces,
   useProvincesGeoJSON,
+  type ProvinceGeoJSON,
+  type ProvinceRecord,
 } from "@/features/map/mapData"
 import { useTahun } from "@/hooks/useTahun"
 import { apiGet } from "@/lib/api"
@@ -31,30 +45,75 @@ import { cn } from "@/lib/utils"
 
 type PreviewLayerKey = "status" | "produksi" | "kebutuhan"
 
-const PREVIEW_LAYERS: Array<{ key: PreviewLayerKey; label: string; hint: string }> = [
-  {
-    key: "status",
-    label: "Status Neraca",
-    hint: "Pratinjau Peta Beras (tangkapan layar atau foto). Ganti dengan aset pilihanmu.",
-  },
-  {
-    key: "produksi",
-    label: "Produksi Beras",
-    hint: "Lapisan produksi beras tahunan 38 provinsi (skala sekuensial 5 kelas).",
-  },
-  {
-    key: "kebutuhan",
-    label: "Kebutuhan Beras",
-    hint: "Lapisan estimasi kebutuhan konsumsi beras rumah tangga per provinsi.",
-  },
+const PREVIEW_LAYERS: Array<{ key: PreviewLayerKey; label: string }> = [
+  { key: "status", label: "Status Neraca" },
+  { key: "produksi", label: "Produksi Beras" },
+  { key: "kebutuhan", label: "Kebutuhan Beras" },
 ]
 
-const WORK_STEP_META = [
-  { title: "Gabungkan data", formula: "BPS + Bapanas → per provinsi" },
-  { title: "Hitung kebutuhan", formula: "penduduk × konsumsi/kapita" },
-  { title: "Tentukan status", formula: "neraca = produksi − kebutuhan" },
-  { title: "Cocokkan pemasok", formula: "defisit ← surplus terdekat" },
+const SEQ_VARS = ["var(--seq-1)", "var(--seq-2)", "var(--seq-3)", "var(--seq-4)", "var(--seq-5)"]
+
+const STATUS_VARS: Record<StatusProvinsi, string> = {
+  surplus: "var(--surplus)",
+  balanced: "var(--seimbang)",
+  defisit: "var(--defisit)",
+}
+
+const WORK_STEPS = [
+  {
+    icon: Database,
+    title: "Gabungkan data",
+    formula: "BPS + Bapanas",
+    caption: "Produksi, penduduk, dan konsumsi per provinsi.",
+  },
+  {
+    icon: Calculator,
+    title: "Hitung kebutuhan",
+    formula: "penduduk × konsumsi",
+    caption: "Estimasi konsumsi beras tahunan wilayah.",
+  },
+  {
+    icon: Scale,
+    title: "Tentukan status",
+    formula: "produksi − kebutuhan",
+    caption: "Surplus, seimbang, atau defisit otomatis.",
+  },
+  {
+    icon: ArrowRightLeft,
+    title: "Cocokkan pemasok",
+    formula: "defisit ← surplus",
+    caption: "Pasangkan ke sentra surplus terdekat.",
+  },
 ] as const
+
+interface RevealWord {
+  text: string
+  highlight?: boolean
+  afterInlinePhoto?: boolean
+}
+
+const ABOUT_REVEAL_WORDS: RevealWord[] = [
+  { text: "RiceGuard" },
+  { text: "memetakan" },
+  { text: "neraca" },
+  { text: "beras" },
+  { text: "38" },
+  { text: "provinsi" },
+  { text: "dari", afterInlinePhoto: true },
+  { text: "data" },
+  { text: "resmi" },
+  { text: "BPS" },
+  { text: "dan" },
+  { text: "Bapanas," },
+  { text: "lalu" },
+  { text: "menunjukkan" },
+  { text: "pemasok", highlight: true },
+  { text: "surplus", highlight: true },
+  { text: "terdekat", highlight: true },
+  { text: "bagi" },
+  { text: "wilayah" },
+  { text: "defisit." },
+]
 
 function SectionPill({ label, id }: { label: string; id?: string }) {
   return (
@@ -74,42 +133,11 @@ function StatusIcon({ status, className }: { status: StatusProvinsi; className?:
   return <ArrowDownRight aria-hidden="true" className={className} />
 }
 
-/** Format ton ke jutaan singkat yang akurat untuk ubin & kartu sorotan (misal 34,69 jt). */
-function formatJutaTon(nilai: number): string {
-  if (!Number.isFinite(nilai)) return "—"
-  const juta = nilai / 1_000_000
-  return formatAngka(juta, 2)
+function toJutaTonNumber(nilai: number): number {
+  if (!Number.isFinite(nilai)) return 0
+  return Math.round((nilai / 1_000_000) * 100) / 100
 }
 
-/** Pisahkan teks `about` menjadi pembuka (--ink) dan kalimat lanjutan (--muted-soft). */
-function splitEditorialLead(body: string): { beforePill: string; afterPill: string; rest: string } {
-  const cleaned = body.replace(/\s+/g, " ").trim()
-  const idx = cleaned.indexOf(". ")
-  const firstSentence = idx > 20 ? cleaned.slice(0, idx + 1) : cleaned
-  const rest = idx > 20 ? cleaned.slice(idx + 2) : ""
-
-  const words = firstSentence.split(" ")
-  if (words.length >= 8) {
-    const splitAt = Math.min(6, Math.floor(words.length / 2))
-    return {
-      beforePill: words.slice(0, splitAt).join(" "),
-      afterPill: words.slice(splitAt).join(" "),
-      rest,
-    }
-  }
-  return { beforePill: firstSentence, afterPill: "", rest }
-}
-
-/** Pecah daftar bernomor `how_it_works` dari `body_md`. */
-function parseWorkSteps(body: string): string[] {
-  return body
-    .split("\n")
-    .map((line) => line.trim())
-    .filter(Boolean)
-    .map((line) => line.replace(/^\d+\.\s*/, ""))
-}
-
-/** Pecah paragraf `limitations` menjadi poin-poin bernomor. */
 function parseLimitationPoints(body: string): string[] {
   const byLines = body
     .split("\n")
@@ -124,11 +152,261 @@ function parseLimitationPoints(body: string): string[] {
     .slice(0, 5)
 }
 
+function ringsToSvgPath(rings: Position[][], projection: GeoProjection): string {
+  let out = ""
+  for (const ring of rings) {
+    let first = true
+    for (const coord of ring) {
+      const pt = projection([coord[0], coord[1]])
+      if (!pt || !Number.isFinite(pt[0]) || !Number.isFinite(pt[1])) continue
+      out += `${first ? "M" : "L"}${pt[0].toFixed(1)},${pt[1].toFixed(1)}`
+      first = false
+    }
+    if (!first) out += "Z"
+  }
+  return out
+}
+
+function geometryToSvgPath(geometry: Geometry, projection: GeoProjection): string {
+  if (geometry.type === "Polygon") return ringsToSvgPath(geometry.coordinates, projection)
+  if (geometry.type === "MultiPolygon") {
+    return geometry.coordinates.map((poly) => ringsToSvgPath(poly, projection)).join("")
+  }
+  return ""
+}
+
+/**
+ * Paragraf editorial ringkas dengan animasi warna bertahap mengikuti posisi scroll.
+ * Saat `prefers-reduced-motion` aktif, seluruh kata tampil penuh tanpa animasi.
+ */
+function ScrollRevealAboutSection({ label }: { label: string }) {
+  const sectionRef = useRef<HTMLElement>(null)
+  const [progress, setProgress] = useState(0.18)
+
+  useEffect(() => {
+    const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    if (prefersReduced) {
+      setProgress(1)
+      return
+    }
+
+    let rafId = 0
+    const computeProgress = () => {
+      rafId = 0
+      const el = sectionRef.current
+      if (!el) return
+      const rect = el.getBoundingClientRect()
+      const vh = window.innerHeight || 800
+      // Mulai menyala saat section masuk 86% bawah viewport, selesai penuh saat puncak di 30% atas
+      const startY = vh * 0.86
+      const endY = vh * 0.24
+      const raw = (startY - rect.top) / Math.max(startY - endY, 1)
+      setProgress(Math.min(1, Math.max(0.08, raw)))
+    }
+
+    const onScroll = () => {
+      if (!rafId) rafId = window.requestAnimationFrame(computeProgress)
+    }
+
+    computeProgress()
+    window.addEventListener("scroll", onScroll, { passive: true })
+    window.addEventListener("resize", onScroll, { passive: true })
+    return () => {
+      if (rafId) window.cancelAnimationFrame(rafId)
+      window.removeEventListener("scroll", onScroll)
+      window.removeEventListener("resize", onScroll)
+    }
+  }, [])
+
+  const totalWords = ABOUT_REVEAL_WORDS.length
+
+  return (
+    <section
+      aria-labelledby="judul-tentang"
+      className="relative z-[11] rounded-t-[32px] bg-(--bg-soft) py-20 shadow-[0_-22px_50px_-24px_rgba(16,38,26,0.16)] sm:py-26 lg:rounded-t-[40px]"
+      data-stack-section=""
+      ref={sectionRef}
+    >
+      <div className="mx-auto max-w-[1200px] px-6 sm:px-8" data-parallax="16">
+        <SectionPill id="judul-tentang" label={label} />
+
+        <p className="mt-7 max-w-[30ch] text-[clamp(26px,3.3vw,42px)] leading-[1.24] font-medium tracking-[-0.02em]">
+          {ABOUT_REVEAL_WORDS.map((word, idx) => {
+            const wordStart = idx / totalWords
+            const wordSpan = 1.6 / totalWords
+            const localT = Math.min(1, Math.max(0, (progress - wordStart) / wordSpan))
+            const active = localT > 0.45
+
+            return (
+              <span key={`${idx}-${word.text}`}>
+                {word.afterInlinePhoto ? (
+                  <span className="mx-1.5 inline-block h-[0.98em] w-[2.35em] overflow-hidden rounded-full border border-(--line-strong) align-middle shadow-xs">
+                    <img
+                      alt="Hamparan sawah terasering hijau Indonesia"
+                      className="h-full w-full object-cover"
+                      decoding="async"
+                      height={96}
+                      loading="lazy"
+                      src="/images/hero-terasering.webp"
+                      width={220}
+                    />
+                  </span>
+                ) : null}
+                <span
+                  className={cn(
+                    "transition-colors duration-200",
+                    active
+                      ? word.highlight
+                        ? "text-(--primary)"
+                        : "text-(--ink)"
+                      : "text-(--muted-soft)",
+                  )}
+                  style={{ opacity: 0.32 + localT * 0.68 }}
+                >
+                  {word.text}
+                </span>{" "}
+              </span>
+            )
+          })}
+        </p>
+      </div>
+    </section>
+  )
+}
+
+/**
+ * Pratinjau Peta Beras interaktif ringan (memakai GeoJSON yang sudah di-cache hero)
+ * agar pil lapisan (Status Neraca / Produksi / Kebutuhan) benar-benar mengganti warna peta.
+ */
+function BentoChoroplethPreview({
+  geoData,
+  provincesByCode,
+  layer,
+  selectedCode,
+  onSelectProvince,
+}: {
+  geoData: ProvinceGeoJSON | undefined
+  provincesByCode: Map<string, ProvinceRecord>
+  layer: PreviewLayerKey
+  selectedCode: string | null
+  onSelectProvince: (kodeBps: string) => void
+}) {
+  const computed = useMemo(() => {
+    if (!geoData) return null
+    const projection = createIndonesiaProjection(geoData)
+
+    const values: number[] = []
+    if (layer !== "status") {
+      for (const rec of provincesByCode.values()) {
+        const val = layer === "produksi" ? rec.produksi_beras_ton : rec.kebutuhan_beras_ton
+        if (Number.isFinite(val)) values.push(val)
+      }
+      values.sort((a, b) => a - b)
+    }
+
+    const pickSeqColor = (val: number | undefined): string => {
+      if (val === undefined || !Number.isFinite(val) || values.length === 0) {
+        return "var(--seq-2)"
+      }
+      const idx = values.findIndex((v) => v >= val)
+      const ratio = idx < 0 ? 1 : idx / Math.max(values.length - 1, 1)
+      const bucket = Math.min(4, Math.floor(ratio * 5))
+      return SEQ_VARS[bucket]
+    }
+
+    return geoData.features.map((feature) => {
+      const code = feature.properties.kode_bps
+      const rec = provincesByCode.get(code)
+      const fill =
+        layer === "status"
+          ? rec
+            ? STATUS_VARS[rec.status]
+            : "var(--seq-2)"
+          : pickSeqColor(layer === "produksi" ? rec?.produksi_beras_ton : rec?.kebutuhan_beras_ton)
+      return {
+        code,
+        name: rec?.provinsi ?? feature.properties.provinsi,
+        d: geometryToSvgPath(feature.geometry, projection),
+        fill,
+      }
+    })
+  }, [geoData, provincesByCode, layer])
+
+  if (!computed) {
+    return <Skeleton className="h-full min-h-[520px] w-full rounded-[28px]" />
+  }
+
+  return (
+    <div className="relative flex min-h-[520px] w-full flex-1 items-center justify-center overflow-hidden rounded-[28px] border border-(--line) bg-(--bg) px-4 pt-20 pb-28 sm:px-6 lg:min-h-[600px] lg:pt-16 lg:pb-16">
+      {/* Latar foto sawah udara amat lembut dengan parallax halus + tirai putih kartografi */}
+      <img
+        alt=""
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-[0.08] dark:opacity-[0.1]"
+        data-parallax="-26"
+        data-parallax-media="true"
+        decoding="async"
+        height={672}
+        loading="lazy"
+        src="/images/landing-sawah-udara.webp"
+        width={900}
+      />
+      <div
+        aria-hidden="true"
+        className="riceguard-hero-grid pointer-events-none absolute inset-0 opacity-60"
+      />
+
+      <svg
+        aria-label={`Pratinjau Peta Beras lapisan ${layer}`}
+        className="relative z-10 h-auto max-h-[420px] w-full select-none"
+        preserveAspectRatio="xMidYMid meet"
+        role="img"
+        viewBox={`0 0 ${MAP_SVG_WIDTH} ${MAP_SVG_HEIGHT}`}
+      >
+        {computed.map((item) => {
+          const isSelected = selectedCode === item.code
+          return (
+            <path
+              className="cursor-pointer transition-opacity duration-150 hover:opacity-80"
+              d={item.d}
+              fill={item.fill}
+              fillOpacity={isSelected ? 1 : 0.9}
+              key={item.code}
+              onClick={() => onSelectProvince(item.code)}
+              stroke={isSelected ? "var(--ink)" : "var(--bg)"}
+              strokeLinejoin="round"
+              strokeWidth={isSelected ? 1.8 : 0.85}
+            >
+              <title>{item.name}</title>
+            </path>
+          )
+        })}
+      </svg>
+    </div>
+  )
+}
+
 export function LandingPage() {
   const navigate = useNavigate()
   const { tahun } = useTahun()
   const tahunSuffix = tahun ? `?tahun=${tahun}` : ""
+  const landingRootRef = useRef<HTMLDivElement>(null)
   const [activePreviewLayer, setActivePreviewLayer] = useState<PreviewLayerKey>("status")
+  const [selectedPreviewCode, setSelectedPreviewCode] = useState<string | null>(null)
+  const [activeStepIdx, setActiveStepIdx] = useState(0)
+  const [stepHoverPaused, setStepHoverPaused] = useState(false)
+
+  // Siklus otomatis langkah Cara Kerja (jeda saat hover & nonaktif pada reduced-motion)
+  useEffect(() => {
+    if (stepHoverPaused) return
+    const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    if (prefersReduced) return
+
+    const id = window.setInterval(() => {
+      setActiveStepIdx((prev) => (prev + 1) % WORK_STEPS.length)
+    }, 2400)
+    return () => window.clearInterval(id)
+  }, [stepHoverPaused])
 
   const summary = useQuery({
     queryKey: ["summary", tahun],
@@ -165,21 +443,35 @@ export function LandingPage() {
     return [...incoming].sort((a, b) => b.ton - a.ton)[0]
   }, [primaryDeficit, flowsQuery.data])
 
-  /** Provinsi contoh untuk kartu melayang di bagian Peta (Kalimantan Tengah atau defisit kedua). */
-  const mapPreviewDeficit = useMemo(() => {
+  /** Provinsi aktif pada kartu melayang di bagian Peta (default Kalimantan Tengah / bisa klik peta). */
+  const mapPreviewProvince = useMemo(() => {
+    if (selectedPreviewCode) {
+      const picked = mapProvincesQuery.byCode.get(selectedPreviewCode)
+      if (picked) return picked
+    }
     const kalteng = mapProvincesQuery.byCode.get("62")
     if (kalteng && kalteng.status === "defisit") return kalteng
     return topDeficitProvinces[1] ?? primaryDeficit
-  }, [mapProvincesQuery.byCode, topDeficitProvinces, primaryDeficit])
+  }, [selectedPreviewCode, mapProvincesQuery.byCode, topDeficitProvinces, primaryDeficit])
 
-  const mapPreviewSupplier = useMemo(() => {
-    if (!mapPreviewDeficit) return null
-    const incoming = (flowsQuery.data ?? []).filter((f) => f.ke_kode === mapPreviewDeficit.kode_bps)
-    if (incoming.length === 0) return null
-    return [...incoming].sort((a, b) => b.ton - a.ton)[0]
-  }, [mapPreviewDeficit, flowsQuery.data])
+  const mapPreviewRelation = useMemo(() => {
+    if (!mapPreviewProvince) return null
+    const incoming = (flowsQuery.data ?? []).filter(
+      (f) => f.ke_kode === mapPreviewProvince.kode_bps,
+    )
+    if (incoming.length > 0) {
+      const top = [...incoming].sort((a, b) => b.ton - a.ton)[0]
+      return `dipasok ${top.dari} · ${formatKm(top.jarak_km)}`
+    }
+    const outgoing = (flowsQuery.data ?? []).filter(
+      (f) => f.dari_kode === mapPreviewProvince.kode_bps,
+    )
+    if (outgoing.length > 0) {
+      return `memasok ${outgoing.length} provinsi defisit`
+    }
+    return `rasio swasembada ${formatAngka(mapPreviewProvince.rasio_swasembada, 2)}`
+  }, [mapPreviewProvince, flowsQuery.data])
 
-  /** Contoh nyata untuk bagian Cara Kerja: pasangan alokasi volume terbesar (Jawa Barat -> DKI Jakarta). */
   const topExampleFlow = useMemo(() => {
     const flows = flowsQuery.data ?? []
     if (flows.length === 0) return null
@@ -196,6 +488,8 @@ export function LandingPage() {
   const teks = new Map((content.data ?? []).map((c) => [c.key, c]))
   const error = summary.error ?? content.error ?? sources.error
   const loading = summary.isLoading || content.isLoading
+
+  useLandingParallax(landingRootRef, Boolean(!loading && summary.data))
 
   if (error) {
     return (
@@ -262,8 +556,8 @@ export function LandingPage() {
           title={heroTitle}
         />
         <div className="mx-auto w-full max-w-[1200px] space-y-12 px-6 py-20 sm:px-8">
-          <Skeleton className="h-36 w-full rounded-[28px]" />
-          <Skeleton className="h-[380px] w-full rounded-[32px]" />
+          <Skeleton className="h-32 w-full rounded-[28px]" />
+          <Skeleton className="h-[380px] w-full rounded-[28px]" />
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <Skeleton className="h-28 w-full rounded-[16px]" />
             <Skeleton className="h-28 w-full rounded-[16px]" />
@@ -281,16 +575,9 @@ export function LandingPage() {
   const batasan = teks.get("limitations")
   const balanceSign = Number.isFinite(data.rice_balance_ton) && data.rice_balance_ton > 0 ? "+" : ""
 
-  const aboutLead = splitEditorialLead(
-    about?.body_md ||
-      "RiceGuard menggabungkan data produksi BPS, penduduk BPS, dan konsumsi Bapanas menjadi satu angka kebutuhan beras per provinsi. Hasilnya tampil di peta: provinsi mana yang surplus, mana yang defisit, dan calon pemasok terdekat untuk menutup kekurangannya.",
-  )
-  const workSteps = parseWorkSteps(caraKerja?.body_md || "")
   const limitationPoints = parseLimitationPoints(batasan?.body_md || "")
-  const selectedPreviewMeta =
-    PREVIEW_LAYERS.find((l) => l.key === activePreviewLayer) ?? PREVIEW_LAYERS[0]
-  const mapPreviewStatusInfo = mapPreviewDeficit
-    ? tampilanStatus(mapPreviewDeficit.status)
+  const mapPreviewStatusInfo = mapPreviewProvince
+    ? tampilanStatus(mapPreviewProvince.status)
     : null
 
   const totalProv = Math.max(provinceCount, 1)
@@ -304,59 +591,38 @@ export function LandingPage() {
       : null
 
   return (
-    <div className="w-full bg-(--bg) text-(--ink)">
-      {/* 1. HERO (struktur & 3D dipertahankan penuh, hanya warna diselaraskan ke palet baru) */}
-      <RiceFlowHero
-        activeYear={activeYear}
-        dashboardTo={`/dashboard${tahunSuffix}`}
-        flows={flowsQuery.data ?? []}
-        geoData={geoQuery.data}
-        jumlahStatus={data.jumlah_status}
-        mapTo={`/peta${tahunSuffix}`}
-        onSelectProvince={handleSelectHeroProvince}
-        provinces={mapProvincesQuery.data ?? []}
-        provincesByCode={mapProvincesQuery.byCode}
-        sdg2Title={heroSdg2}
-        subtitle={heroSubtitle}
-        title={heroTitle}
-      />
+    <div className="w-full overflow-x-clip bg-(--bg) text-(--ink)" ref={landingRootRef}>
+      {/* 1. HERO (struktur & 3D dipertahankan penuh, tertimpa lembut oleh section Tentang saat digulir) */}
+      <div className="relative z-10" data-stack-section="">
+        <RiceFlowHero
+          activeYear={activeYear}
+          dashboardTo={`/dashboard${tahunSuffix}`}
+          flows={flowsQuery.data ?? []}
+          geoData={geoQuery.data}
+          jumlahStatus={data.jumlah_status}
+          mapTo={`/peta${tahunSuffix}`}
+          onSelectProvince={handleSelectHeroProvince}
+          provinces={mapProvincesQuery.data ?? []}
+          provincesByCode={mapProvincesQuery.byCode}
+          sdg2Title={heroSdg2}
+          subtitle={heroSubtitle}
+          title={heroTitle}
+        />
+      </div>
 
-      {/* 2. TENTANG (id="tentang") — latar --bg-soft, paragraf editorial besar + pil foto inline */}
-      <section
-        aria-labelledby="judul-tentang"
-        className="bg-(--bg-soft) py-20 sm:py-28"
-        id="tentang"
-      >
-        <div className="mx-auto max-w-[1200px] px-6 sm:px-8">
-          <SectionPill id="judul-tentang" label={about?.title || "Tentang RiceGuard"} />
+      {/* 2. TENTANG — ringkas + animasi warna mengikuti scroll + efek menimpa hero */}
+      <div aria-hidden="true" className="h-0 scroll-mt-20" id="tentang" />
+      <ScrollRevealAboutSection label={about?.title || "Tentang RiceGuard"} />
 
-          <p className="mt-7 max-w-[34ch] text-[clamp(26px,3.4vw,42px)] leading-[1.24] font-medium tracking-[-0.02em] text-(--ink)">
-            <span>{aboutLead.beforePill}</span>{" "}
-            {/* GANTI ASET: Foto horizontal sawah/padi kecil inline (rasio ~2.3:1, misal 220x96px) */}
-            <AssetPlaceholder
-              alt="Hamparan sawah hijau Indonesia"
-              className="mx-1 my-1 h-[1.06em] w-[2.65em] rounded-full align-middle"
-              compact
-              height={96}
-              label="FOTO"
-              width={220}
-            />{" "}
-            {aboutLead.afterPill ? <span>{aboutLead.afterPill} </span> : null}
-            {aboutLead.rest ? (
-              <span className="text-(--muted-soft)">{aboutLead.rest}</span>
-            ) : null}
-          </p>
-        </div>
-      </section>
-
-      {/* 3. MASALAH (id="masalah") — latar --bg, header 2 kolom + placeholder besar + 2 widget mengambang + 4 ubin */}
+      {/* 3. MASALAH — foto sawah terasering realistis + 2 widget mengambang + 4 ubin CountUp */}
+      <div aria-hidden="true" className="h-0 scroll-mt-20" id="masalah" />
       <section
         aria-labelledby="judul-masalah"
-        className="bg-(--bg) py-24 sm:py-28"
-        id="masalah"
+        className="relative z-[12] rounded-t-[32px] bg-(--bg) py-24 shadow-[0_-24px_56px_-24px_rgba(16,38,26,0.18)] sm:py-28 lg:rounded-t-[40px]"
+        data-stack-section=""
       >
         <div className="mx-auto max-w-[1200px] px-6 sm:px-8">
-          <div className="grid items-end gap-6 lg:grid-cols-12">
+          <div className="grid items-end gap-6 lg:grid-cols-12" data-reveal="">
             <div className="lg:col-span-7">
               <SectionPill label="Masalahnya" />
               <h2
@@ -379,25 +645,35 @@ export function LandingPage() {
             </p>
           </div>
 
-          {/* Placeholder ilustrasi lahan padi + 2 widget mengambang */}
+          {/* Foto editorial sawah terasering dengan parallax kedalaman + 2 widget mengambang */}
           <div className="relative mt-10 sm:mt-12">
-            {/* GANTI ASET: Foto udara lahan padi / sawah terasering Indonesia (rasio 16:9, min 1600x900px) */}
-            <AssetPlaceholder
-              alt="Hamparan lahan padi terasering Indonesia"
-              className="min-h-[340px] w-full rounded-[28px] sm:min-h-[420px]"
-              height={900}
-              hint="Foto udara lahan padi / sawah terasering Indonesia (16:9)"
-              label="PLACEHOLDER ASET UTAMA"
-              width={1600}
-            >
-              <span className="absolute bottom-4 left-4 z-10 rounded-full border border-(--line) bg-(--bg)/90 px-3.5 py-1.5 text-[11.5px] font-semibold text-(--muted-ink) backdrop-blur-xs sm:bottom-5 sm:left-5">
-                Placeholder · ganti dengan foto sawah terasering
+            <div className="relative h-[340px] w-full overflow-hidden rounded-[28px] border border-(--line) bg-(--bg-muted) sm:h-[440px]">
+              <img
+                alt="Hamparan sawah terasering hijau Indonesia pada pagi hari berkabut"
+                className="h-full w-full object-cover"
+                data-parallax="-42"
+                data-parallax-media="true"
+                decoding="async"
+                height={768}
+                loading="lazy"
+                src="/images/landing-terasering.webp"
+                width={1376}
+              />
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#10261A]/30 via-transparent to-[#10261A]/10"
+              />
+              <span className="absolute bottom-4 left-4 z-10 rounded-full border border-white/25 bg-[#10261A]/65 px-3.5 py-1.5 text-[11.5px] font-medium text-white backdrop-blur-sm sm:bottom-5 sm:left-5">
+                Lanskap sawah terasering Indonesia · Data {data.tahun}
               </span>
-            </AssetPlaceholder>
+            </div>
 
             {/* Widget Kiri-Atas: Provinsi defisit terbesar aktual */}
             {primaryDeficit ? (
-              <div className="mt-4 rounded-[18px] border border-(--line-strong) bg-(--bg) p-5 shadow-[0_18px_44px_-14px_rgba(16,38,26,0.22)] sm:absolute sm:top-6 sm:left-6 sm:mt-0 sm:w-72">
+              <div
+                className="mt-4 rounded-[18px] border border-(--line-strong) bg-(--bg)/96 p-5 shadow-[0_18px_44px_-14px_rgba(16,38,26,0.32)] backdrop-blur-sm sm:absolute sm:top-6 sm:left-6 sm:mt-0 sm:w-72"
+                data-parallax="24"
+              >
                 <div className="flex items-center justify-between gap-2">
                   <p className="truncate text-sm font-semibold text-(--ink)">
                     {primaryDeficit.provinsi}
@@ -411,7 +687,14 @@ export function LandingPage() {
                   </Badge>
                 </div>
                 <p className="mt-2 font-serif text-3xl leading-none font-semibold text-(--defisit-ink) tabular-nums">
-                  {formatAngka(primaryDeficit.rice_balance_ton)}{" "}
+                  <CountUp
+                    decimals={0}
+                    duration={1.1}
+                    easing="spring"
+                    mode="roll"
+                    replayOnHover
+                    to={Math.round(primaryDeficit.rice_balance_ton)}
+                  />{" "}
                   <span className="font-sans text-sm font-normal text-(--muted-ink)">ton</span>
                 </p>
                 {primaryDeficitSupplier ? (
@@ -423,7 +706,10 @@ export function LandingPage() {
             ) : null}
 
             {/* Widget Kanan-Atas: Neraca beras nasional + bar proporsional status */}
-            <div className="mt-3 rounded-[18px] border border-(--line-strong) bg-(--bg) p-5 shadow-[0_18px_44px_-14px_rgba(16,38,26,0.22)] sm:absolute sm:top-6 sm:right-6 sm:mt-0 sm:w-76">
+            <div
+              className="mt-3 rounded-[18px] border border-(--line-strong) bg-(--bg)/96 p-5 shadow-[0_18px_44px_-14px_rgba(16,38,26,0.32)] backdrop-blur-sm sm:absolute sm:top-6 sm:right-6 sm:mt-0 sm:w-76"
+              data-parallax="34"
+            >
               <p className="text-xs font-medium text-(--muted-ink)">
                 Neraca beras nasional {data.tahun}
               </p>
@@ -433,12 +719,18 @@ export function LandingPage() {
                   data.rice_balance_ton >= 0 ? "text-(--surplus-ink)" : "text-(--defisit-ink)",
                 )}
               >
-                {balanceSign}
-                {formatJutaTon(data.rice_balance_ton)}{" "}
+                <CountUp
+                  decimals={2}
+                  duration={1.05}
+                  easing="spring"
+                  mode="roll"
+                  prefix={balanceSign}
+                  replayOnHover
+                  to={toJutaTonNumber(data.rice_balance_ton)}
+                />{" "}
                 <span className="font-sans text-sm font-normal text-(--muted-ink)">juta ton</span>
               </p>
 
-              {/* Batang proporsional 3 status (hanya untuk data) */}
               <div
                 aria-hidden="true"
                 className="mt-3.5 flex h-2 w-full overflow-hidden rounded-full bg-(--bg-muted)"
@@ -462,32 +754,63 @@ export function LandingPage() {
             </div>
           </div>
 
-          {/* 4 Ubin Angka Sejajar */}
-          <div className="mt-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
+          {/* 4 Ubin Angka Sejajar dengan animasi CountUp roll cepat */}
+          <div className="mt-6 grid grid-cols-2 gap-4 lg:grid-cols-4" data-reveal="">
             <div className="rounded-[16px] border border-(--line) bg-(--bg) p-5">
               <p className="font-serif text-[clamp(26px,2.6vw,34px)] leading-tight font-semibold text-(--ink) tabular-nums">
-                {formatJutaTon(data.produksi_beras_ton)} jt
+                <CountUp
+                  decimals={2}
+                  duration={1.0}
+                  easing="spring"
+                  mode="roll"
+                  replayOnHover
+                  suffix=" jt"
+                  to={toJutaTonNumber(data.produksi_beras_ton)}
+                />
               </p>
               <p className="mt-1 text-sm text-(--muted-ink)">Produksi beras (ton)</p>
             </div>
 
             <div className="rounded-[16px] border border-(--line) bg-(--bg) p-5">
               <p className="font-serif text-[clamp(26px,2.6vw,34px)] leading-tight font-semibold text-(--ink) tabular-nums">
-                {formatJutaTon(data.kebutuhan_beras_ton)} jt
+                <CountUp
+                  decimals={2}
+                  delay={0.06}
+                  duration={1.05}
+                  easing="spring"
+                  mode="roll"
+                  replayOnHover
+                  suffix=" jt"
+                  to={toJutaTonNumber(data.kebutuhan_beras_ton)}
+                />
               </p>
               <p className="mt-1 text-sm text-(--muted-ink)">Estimasi kebutuhan (ton)</p>
             </div>
 
             <div className="rounded-[16px] border border-(--line) bg-(--bg) p-5">
               <p className="font-serif text-[clamp(26px,2.6vw,34px)] leading-tight font-semibold text-(--surplus-ink) tabular-nums">
-                {formatAngka(data.jumlah_status.surplus)}
+                <CountUp
+                  delay={0.12}
+                  duration={0.85}
+                  easing="spring"
+                  mode="roll"
+                  replayOnHover
+                  to={data.jumlah_status.surplus}
+                />
               </p>
               <p className="mt-1 text-sm text-(--muted-ink)">Provinsi surplus</p>
             </div>
 
             <div className="rounded-[16px] border border-(--line) bg-(--bg) p-5">
               <p className="font-serif text-[clamp(26px,2.6vw,34px)] leading-tight font-semibold text-(--defisit-ink) tabular-nums">
-                {formatAngka(data.jumlah_status.defisit)}
+                <CountUp
+                  delay={0.18}
+                  duration={0.85}
+                  easing="spring"
+                  mode="roll"
+                  replayOnHover
+                  to={data.jumlah_status.defisit}
+                />
               </p>
               <p className="mt-1 text-sm text-(--muted-ink)">Provinsi defisit</p>
             </div>
@@ -495,14 +818,15 @@ export function LandingPage() {
         </div>
       </section>
 
-      {/* 4. PETA (id="peta") — tata letak bento di latar --bg-soft */}
+      {/* 4. PETA — tata letak bento dengan pratinjau choropleth interaktif */}
+      <div aria-hidden="true" className="h-0 scroll-mt-20" id="peta" />
       <section
         aria-labelledby="judul-peta"
-        className="border-t border-(--line) bg-(--bg-soft) py-24 sm:py-28"
-        id="peta"
+        className="relative z-[13] rounded-t-[32px] border-t border-(--line) bg-(--bg-soft) py-24 shadow-[0_-24px_56px_-24px_rgba(16,38,26,0.18)] sm:py-28 lg:rounded-t-[40px]"
+        data-stack-section=""
       >
         <div className="mx-auto max-w-[1200px] px-6 sm:px-8">
-          <div className="grid items-end gap-6 lg:grid-cols-12">
+          <div className="grid items-end gap-6 lg:grid-cols-12" data-reveal="">
             <div className="lg:col-span-7">
               <SectionPill label="Peta" />
               <h2
@@ -517,22 +841,20 @@ export function LandingPage() {
             </div>
 
             <p className="text-base leading-relaxed text-(--text) lg:col-span-5 lg:pb-1">
-              Pratinjau peta {provinceCountText} provinsi. Buka Peta Beras untuk lapisan lengkap,
-              filter pulau, dan rincian tiap provinsi.
+              Pratinjau peta {provinceCountText} provinsi. Klik provinsi untuk memeriksa angkanya,
+              atau buka Peta Beras untuk lapisan lengkap dan Zona HET.
             </p>
           </div>
 
           <div className="mt-10 grid gap-6 lg:grid-cols-3">
-            {/* Kiri (flex 2, min-height 600px): placeholder pratinjau Peta Beras */}
+            {/* Kiri (flex 2, min-height 600px): pratinjau choropleth 38 provinsi interaktif */}
             <div className="relative flex min-h-[520px] flex-col justify-between rounded-[28px] lg:col-span-2 lg:min-h-[600px]">
-              {/* GANTI ASET: Tangkapan layar / visual editorial Peta Beras RiceGuard (rasio 4:3, min 1200x900px) */}
-              <AssetPlaceholder
-                alt="Pratinjau antarmuka Peta Beras 38 provinsi RiceGuard"
-                className="min-h-[520px] w-full flex-1 rounded-[28px] lg:min-h-[600px]"
-                height={900}
-                hint={selectedPreviewMeta.hint}
-                label="PLACEHOLDER ASET UTAMA"
-                width={1200}
+              <BentoChoroplethPreview
+                geoData={geoQuery.data}
+                layer={activePreviewLayer}
+                onSelectProvince={(kode) => setSelectedPreviewCode(kode)}
+                provincesByCode={mapProvincesQuery.byCode}
+                selectedCode={mapPreviewProvince?.kode_bps ?? null}
               />
 
               {/* 3 pil lapisan di sudut kiri atas */}
@@ -562,12 +884,15 @@ export function LandingPage() {
                 })}
               </div>
 
-              {/* Kartu putih melayang yang menjorok keluar tepi kiri pada desktop */}
-              {mapPreviewDeficit && mapPreviewStatusInfo ? (
-                <div className="z-20 mx-4 -mt-20 mb-4 rounded-[20px] border border-(--line-strong) bg-(--bg) p-5 text-left shadow-[0_18px_44px_-14px_rgba(16,38,26,0.32)] sm:mx-5 lg:absolute lg:bottom-6 lg:left-0 lg:mx-0 lg:mt-0 lg:mb-0 lg:-ml-6 lg:w-76">
+              {/* Kartu putih melayang menjorok keluar tepi kiri (berubah saat klik provinsi) */}
+              {mapPreviewProvince && mapPreviewStatusInfo ? (
+                <div
+                  className="z-20 mx-4 -mt-20 mb-4 rounded-[20px] border border-(--line-strong) bg-(--bg) p-5 text-left shadow-[0_18px_44px_-14px_rgba(16,38,26,0.32)] sm:mx-5 lg:absolute lg:bottom-6 lg:left-0 lg:mx-0 lg:mt-0 lg:mb-0 lg:-ml-6 lg:w-76"
+                  data-parallax="26"
+                >
                   <div className="flex items-start justify-between gap-2">
                     <p className="truncate text-base font-semibold text-(--ink)">
-                      {mapPreviewDeficit.provinsi}
+                      {mapPreviewProvince.provinsi}
                     </p>
                     <Badge
                       className={cn(
@@ -576,19 +901,33 @@ export function LandingPage() {
                       )}
                       variant="outline"
                     >
-                      <StatusIcon className="size-3.5" status={mapPreviewDeficit.status} />
+                      <StatusIcon className="size-3.5" status={mapPreviewProvince.status} />
                       <span>{mapPreviewStatusInfo.label}</span>
                     </Badge>
                   </div>
 
-                  <p className="mt-2 font-serif text-3xl leading-none font-semibold text-(--defisit-ink) tabular-nums">
-                    {formatAngka(mapPreviewDeficit.rice_balance_ton)}{" "}
+                  <p
+                    className={cn(
+                      "mt-2 font-serif text-3xl leading-none font-semibold tabular-nums",
+                      mapPreviewProvince.rice_balance_ton >= 0
+                        ? "text-(--surplus-ink)"
+                        : "text-(--defisit-ink)",
+                    )}
+                  >
+                    <CountUp
+                      decimals={0}
+                      duration={0.85}
+                      easing="spring"
+                      mode="roll"
+                      prefix={mapPreviewProvince.rice_balance_ton > 0 ? "+" : ""}
+                      to={Math.round(mapPreviewProvince.rice_balance_ton)}
+                    />{" "}
                     <span className="font-sans text-sm font-normal text-(--muted-ink)">ton</span>
                   </p>
 
-                  {mapPreviewSupplier ? (
+                  {mapPreviewRelation ? (
                     <p className="mt-2 text-xs text-(--muted-ink) tabular-nums">
-                      dipasok {mapPreviewSupplier.dari} · {formatKm(mapPreviewSupplier.jarak_km)}
+                      {mapPreviewRelation}
                     </p>
                   ) : null}
                 </div>
@@ -597,15 +936,15 @@ export function LandingPage() {
               {/* Chip kecil di kanan bawah */}
               <Link
                 className="absolute right-4 bottom-4 z-20 inline-flex min-h-11 items-center gap-1.5 rounded-full bg-(--primary-deep)/92 px-4 text-[12.5px] font-semibold text-white transition-colors hover:bg-(--primary) sm:right-5 sm:bottom-5 sm:min-h-9 dark:bg-(--primary) dark:text-[#09150f]"
-                to={`/peta?layer=${activePreviewLayer}${tahun ? `&tahun=${tahun}` : ""}`}
+                to={`/peta?layer=${activePreviewLayer}${mapPreviewProvince ? `&prov=${mapPreviewProvince.kode_bps}` : ""}${tahun ? `&tahun=${tahun}` : ""}`}
               >
                 <span>Klik provinsi untuk detail</span>
               </Link>
             </div>
 
-            {/* Kanan (flex 1): 3 kartu bertingkat dengan karakter berbeda */}
-            <div className="flex flex-col gap-5">
-              {/* Kartu 1: Mint — Cakupan nasional · 38 provinsi */}
+            {/* Kanan (flex 1): 3 kartu bertingkat dengan parallax kedalaman lembut */}
+            <div className="flex flex-col gap-5" data-parallax="14">
+              {/* Kartu 1: Mint */}
               <div className="rounded-[28px] border border-(--mint-border) bg-(--mint) p-6">
                 <p className="text-xs font-semibold tracking-[0.06em] text-(--primary-deep) tabular-nums">
                   Cakupan nasional · {provinceCountText} provinsi
@@ -617,7 +956,13 @@ export function LandingPage() {
                     to={`/analisis?status=surplus${tahun ? `&tahun=${tahun}` : ""}`}
                   >
                     <p className="font-serif text-[34px] leading-none font-semibold text-(--surplus-ink) tabular-nums">
-                      {formatAngka(data.jumlah_status.surplus)}
+                      <CountUp
+                        duration={0.85}
+                        easing="spring"
+                        mode="roll"
+                        replayOnHover
+                        to={data.jumlah_status.surplus}
+                      />
                     </p>
                     <p className="mt-2 text-xs font-semibold text-(--surplus-ink)">↗ Surplus</p>
                   </Link>
@@ -627,7 +972,14 @@ export function LandingPage() {
                     to={`/analisis?status=balanced${tahun ? `&tahun=${tahun}` : ""}`}
                   >
                     <p className="font-serif text-[34px] leading-none font-semibold text-(--ink) tabular-nums">
-                      {formatAngka(data.jumlah_status.balanced)}
+                      <CountUp
+                        delay={0.08}
+                        duration={0.75}
+                        easing="spring"
+                        mode="roll"
+                        replayOnHover
+                        to={data.jumlah_status.balanced}
+                      />
                     </p>
                     <p className="mt-2 text-xs font-semibold text-(--muted-ink)">– Seimbang</p>
                   </Link>
@@ -637,7 +989,14 @@ export function LandingPage() {
                     to={`/analisis?status=defisit${tahun ? `&tahun=${tahun}` : ""}`}
                   >
                     <p className="font-serif text-[34px] leading-none font-semibold text-(--defisit-ink) tabular-nums">
-                      {formatAngka(data.jumlah_status.defisit)}
+                      <CountUp
+                        delay={0.14}
+                        duration={0.85}
+                        easing="spring"
+                        mode="roll"
+                        replayOnHover
+                        to={data.jumlah_status.defisit}
+                      />
                     </p>
                     <p className="mt-2 text-xs font-semibold text-(--defisit-ink)">↘ Defisit</p>
                   </Link>
@@ -649,7 +1008,7 @@ export function LandingPage() {
                 <p className="text-sm font-semibold text-(--ink)">3 provinsi defisit terbesar</p>
 
                 <ul className="mt-4 divide-y divide-(--line)">
-                  {topDeficitProvinces.map((prov) => (
+                  {topDeficitProvinces.map((prov, idx) => (
                     <li key={prov.kode_bps}>
                       <Link
                         className="flex min-h-12 items-center justify-between gap-3 py-3 text-sm transition-colors hover:text-(--primary-deep)"
@@ -657,7 +1016,14 @@ export function LandingPage() {
                       >
                         <span className="truncate font-medium text-(--ink)">{prov.provinsi}</span>
                         <span className="shrink-0 font-semibold text-(--defisit-ink) tabular-nums">
-                          {formatAngka(prov.rice_balance_ton)}
+                          <CountUp
+                            decimals={0}
+                            delay={idx * 0.08}
+                            duration={0.95}
+                            easing="easeOut"
+                            mode="count"
+                            to={Math.round(prov.rice_balance_ton)}
+                          />
                         </span>
                       </Link>
                     </li>
@@ -665,7 +1031,7 @@ export function LandingPage() {
                 </ul>
               </div>
 
-              {/* Kartu 3: Putih berbingkai — Buka Peta Beras Lengkap + tombol bulat hijau */}
+              {/* Kartu 3: Putih berbingkai — Buka Peta Beras Lengkap */}
               <Link
                 className="group flex min-h-22 items-center justify-between gap-4 rounded-[28px] border border-(--line-strong) bg-(--bg) px-6 py-5 transition-colors hover:border-(--primary) hover:bg-(--primary-tint)/35"
                 to={`/peta?layer=${activePreviewLayer}${tahun ? `&tahun=${tahun}` : ""}`}
@@ -682,16 +1048,17 @@ export function LandingPage() {
         </div>
       </section>
 
-      {/* 5. CARA KERJA (id="cara-kerja") — 4 langkah berderet + contoh nyata 2 kartu dari data aktual */}
+      {/* 5. CARA KERJA — ringkas, berikon, dengan animasi alur bertahap */}
+      <div aria-hidden="true" className="h-0 scroll-mt-20" id="cara-kerja" />
       <section
         aria-labelledby="judul-cara-kerja"
-        className="border-t border-(--line) bg-(--bg) py-24 sm:py-28"
-        id="cara-kerja"
+        className="relative z-[14] rounded-t-[32px] border-t border-(--line) bg-(--bg) py-24 shadow-[0_-24px_56px_-24px_rgba(16,38,26,0.18)] sm:py-28 lg:rounded-t-[40px]"
+        data-stack-section=""
       >
         <div className="mx-auto max-w-[1200px] px-6 sm:px-8">
-          <div className="grid items-end gap-6 lg:grid-cols-12">
+          <div className="grid items-end gap-6 lg:grid-cols-12" data-reveal="">
             <div className="lg:col-span-7">
-              <SectionPill label={caraKerja?.title || "Cara kerja"} />
+              <SectionPill label={caraKerja?.title || "Cara Kerja"} />
               <h2
                 className="mt-4 text-[clamp(32px,4.4vw,52px)] leading-[1.08] font-medium tracking-[-0.02em] text-(--ink)"
                 id="judul-cara-kerja"
@@ -704,48 +1071,92 @@ export function LandingPage() {
             </div>
 
             <p className="text-base leading-relaxed text-(--text) lg:col-span-5 lg:pb-1">
-              Empat langkah dari data BPS dan Bapanas sampai daftar pemasok terdekat untuk setiap
-              provinsi defisit.
+              Empat tahap ringkas dari angka BPS &amp; Bapanas sampai daftar calon pemasok
+              terdekat.
             </p>
           </div>
 
-          <ol className="mt-12 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
-            {WORK_STEP_META.map((meta, idx) => (
-              <li className="flex flex-col" key={meta.title}>
-                <div className="flex items-center gap-3">
-                  <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-(--primary-tint) text-sm font-bold text-(--primary-deep) tabular-nums">
-                    {idx + 1}
-                  </span>
-                  <span
-                    aria-hidden="true"
-                    className="h-px flex-1 bg-(--primary-tint-2)"
-                  />
-                </div>
-                <h3 className="mt-5 text-lg font-semibold tracking-tight text-(--ink)">
-                  {meta.title}
-                </h3>
-                <div className="mt-2.5 rounded-[10px] bg-(--bg-muted) px-3 py-2 font-mono text-[12.5px] text-(--primary-deep)">
-                  {meta.formula}
-                </div>
-                {workSteps[idx] ? (
-                  <p className="mt-2.5 text-sm leading-relaxed text-(--muted-ink)">
-                    {workSteps[idx]}
+          {/* 4 Langkah Visual Berikon dengan Transisi Alur Aktif */}
+          <ol
+            className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4"
+            onMouseEnter={() => setStepHoverPaused(true)}
+            onMouseLeave={() => setStepHoverPaused(false)}
+          >
+            {WORK_STEPS.map((step, idx) => {
+              const Icon = step.icon
+              const isActive = activeStepIdx === idx
+              const isPassed = idx < activeStepIdx
+
+              return (
+                <li
+                  className={cn(
+                    "relative flex flex-col rounded-[24px] border p-5 transition-colors duration-300",
+                    isActive
+                      ? "border-(--primary) bg-(--primary-tint)/55"
+                      : "border-(--line) bg-(--bg) hover:border-(--line-strong)",
+                  )}
+                  key={step.title}
+                  onMouseEnter={() => setActiveStepIdx(idx)}
+                >
+                  <div className="flex items-center gap-3">
+                    <span
+                      className={cn(
+                        "flex size-11 shrink-0 items-center justify-center rounded-2xl border transition-colors duration-300",
+                        isActive
+                          ? "border-(--primary) bg-(--primary) text-white"
+                          : isPassed
+                            ? "border-(--primary-tint-2) bg-(--primary-tint) text-(--primary-deep)"
+                            : "border-(--line-strong) bg-(--bg-soft) text-(--primary)",
+                      )}
+                    >
+                      <Icon aria-hidden="true" className="size-5" />
+                    </span>
+
+                    <div className="flex flex-1 items-center gap-2">
+                      <span className="font-mono text-xs font-semibold text-(--muted-ink) tabular-nums">
+                        0{idx + 1}
+                      </span>
+                      <span
+                        aria-hidden="true"
+                        className="relative h-1 flex-1 overflow-hidden rounded-full bg-(--line)"
+                      >
+                        <span
+                          className="absolute inset-y-0 left-0 rounded-full bg-(--primary) transition-all duration-500"
+                          style={{ width: isPassed ? "100%" : isActive ? "65%" : "0%" }}
+                        />
+                      </span>
+                    </div>
+                  </div>
+
+                  <h3 className="mt-5 text-base font-semibold tracking-tight text-(--ink)">
+                    {step.title}
+                  </h3>
+
+                  <div className="mt-2 inline-flex w-fit rounded-[10px] bg-(--bg-muted) px-2.5 py-1 font-mono text-xs font-medium text-(--primary-deep)">
+                    {step.formula}
+                  </div>
+
+                  <p className="mt-2.5 text-xs leading-relaxed text-(--muted-ink)">
+                    {step.caption}
                   </p>
-                ) : null}
-              </li>
-            ))}
+                </li>
+              )
+            })}
           </ol>
 
-          {/* Contoh nyata dari data aktual: pasangan alokasi utama */}
+          {/* Contoh nyata dari data aktual dengan jalur animasi alokasi */}
           {topExampleFlow ? (
-            <div className="mt-14 rounded-[28px] border border-(--line) bg-(--bg-soft) p-6 sm:p-8">
+            <div
+              className="mt-10 rounded-[28px] border border-(--line) bg-(--bg-soft) p-6 sm:p-8"
+              data-parallax="18"
+            >
               <p className="text-xs font-semibold tracking-[0.08em] uppercase text-(--muted-ink)">
-                Contoh dari data: kekurangan {topExampleFlow.ke}
+                Contoh nyata: kekurangan {topExampleFlow.ke}
               </p>
 
-              <div className="mt-5 grid items-center gap-5 lg:grid-cols-[1fr_auto_1fr]">
+              <div className="mt-5 grid items-center gap-5 lg:grid-cols-[1fr_minmax(170px,220px)_1fr]">
                 {/* Kartu Pemasok */}
-                <div className="rounded-[16px] border border-(--line) bg-(--bg) p-5">
+                <div className="rounded-[18px] border border-(--line) bg-(--bg) p-5">
                   <div className="flex items-center justify-between gap-2">
                     <Link
                       className="text-lg font-semibold text-(--ink) hover:text-(--primary-deep) hover:underline"
@@ -763,17 +1174,11 @@ export function LandingPage() {
                   </div>
 
                   {exampleFromProv ? (
-                    <dl className="mt-4 space-y-2 border-t border-(--line) pt-3 text-sm tabular-nums">
+                    <dl className="mt-4 space-y-1.5 border-t border-(--line) pt-3 text-sm tabular-nums">
                       <div className="flex justify-between gap-2">
-                        <dt className="text-(--muted-ink)">Produksi beras</dt>
+                        <dt className="text-(--muted-ink)">Produksi</dt>
                         <dd className="font-medium text-(--ink)">
                           {formatTon(exampleFromProv.produksi_beras_ton)}
-                        </dd>
-                      </div>
-                      <div className="flex justify-between gap-2">
-                        <dt className="text-(--muted-ink)">Estimasi kebutuhan</dt>
-                        <dd className="font-medium text-(--ink)">
-                          {formatTon(exampleFromProv.kebutuhan_beras_ton)}
                         </dd>
                       </div>
                       <div className="flex justify-between gap-2">
@@ -786,20 +1191,40 @@ export function LandingPage() {
                   ) : null}
                 </div>
 
-                {/* Tengah: panah alokasi + ton + jarak garis lurus */}
-                <div className="flex flex-col items-center justify-center px-2 text-center tabular-nums">
+                {/* Tengah: jalur animasi titik beras mengalir surplus -> defisit */}
+                <div className="flex flex-col items-center justify-center text-center tabular-nums">
                   <span className="text-xs font-medium text-(--muted-ink)">dialokasikan</span>
-                  <p className="mt-1 font-serif text-2xl font-semibold text-(--primary-deep)">
-                    {formatTon(topExampleFlow.ton)}
+                  <p className="mt-0.5 font-serif text-2xl font-semibold text-(--primary-deep)">
+                    <CountUp
+                      decimals={0}
+                      duration={1.15}
+                      easing="spring"
+                      mode="roll"
+                      replayOnHover
+                      suffix=" ton"
+                      to={Math.round(topExampleFlow.ton)}
+                    />
                   </p>
-                  <div className="mt-1.5 flex items-center gap-2 text-xs font-medium text-(--muted-ink)">
-                    <span>{formatKm(topExampleFlow.jarak_km)}</span>
-                    <ArrowRight aria-hidden="true" className="size-4 text-(--primary)" />
+
+                  <div
+                    aria-hidden="true"
+                    className="relative my-2.5 flex w-full max-w-[180px] items-center"
+                  >
+                    <span className="size-2.5 shrink-0 rounded-full bg-(--surplus)" />
+                    <div className="relative mx-1.5 h-0.5 flex-1 overflow-hidden rounded-full bg-(--line-strong)">
+                      <span className="riceguard-flow-dot absolute top-1/2 left-0 size-2 -translate-y-1/2 rounded-full bg-(--primary)" />
+                    </div>
+                    <ArrowRight className="size-4 shrink-0 text-(--primary)" />
+                    <span className="ml-0.5 size-2.5 shrink-0 rounded-full bg-(--defisit)" />
                   </div>
+
+                  <span className="text-xs font-medium text-(--muted-ink)">
+                    jarak garis lurus {formatKm(topExampleFlow.jarak_km)}
+                  </span>
                 </div>
 
                 {/* Kartu Penerima */}
-                <div className="rounded-[16px] border border-(--line) bg-(--bg) p-5">
+                <div className="rounded-[18px] border border-(--line) bg-(--bg) p-5">
                   <div className="flex items-center justify-between gap-2">
                     <Link
                       className="text-lg font-semibold text-(--ink) hover:text-(--primary-deep) hover:underline"
@@ -817,15 +1242,9 @@ export function LandingPage() {
                   </div>
 
                   {exampleToProv ? (
-                    <dl className="mt-4 space-y-2 border-t border-(--line) pt-3 text-sm tabular-nums">
+                    <dl className="mt-4 space-y-1.5 border-t border-(--line) pt-3 text-sm tabular-nums">
                       <div className="flex justify-between gap-2">
-                        <dt className="text-(--muted-ink)">Produksi beras</dt>
-                        <dd className="font-medium text-(--ink)">
-                          {formatTon(exampleToProv.produksi_beras_ton)}
-                        </dd>
-                      </div>
-                      <div className="flex justify-between gap-2">
-                        <dt className="text-(--muted-ink)">Estimasi kebutuhan</dt>
+                        <dt className="text-(--muted-ink)">Kebutuhan</dt>
                         <dd className="font-medium text-(--ink)">
                           {formatTon(exampleToProv.kebutuhan_beras_ton)}
                         </dd>
@@ -842,14 +1261,13 @@ export function LandingPage() {
               </div>
 
               <div className="mt-5 flex flex-wrap items-center justify-between gap-3 text-sm text-(--muted-ink)">
-                <p className="max-w-[74ch] leading-relaxed tabular-nums">
-                  {topExampleFlow.dari} dipilih karena merupakan provinsi surplus terdekat (
-                  {formatKm(topExampleFlow.jarak_km)})
+                <p className="max-w-[70ch] leading-relaxed tabular-nums">
+                  {topExampleFlow.dari} adalah sentra surplus terdekat
                   {coveragePct !== null
                     ? ` dan menutup ${formatAngka(coveragePct, 1)}% kebutuhan ${topExampleFlow.ke}`
                     : ""}
-                  . Daftar lengkap {formatAngka(flowsQuery.data?.length ?? 0)} pasangan alokasi ada
-                  di dashboard.
+                  . Lengkapnya {formatAngka(flowsQuery.data?.length ?? 0)} pasangan alokasi ada di
+                  dashboard.
                 </p>
 
                 <Link
@@ -865,14 +1283,15 @@ export function LandingPage() {
         </div>
       </section>
 
-      {/* 6. DATA & BATASAN (id="data") — tata letak editorial di latar --bg-soft */}
+      {/* 6. DATA & BATASAN — tata letak editorial di latar --bg-soft */}
+      <div aria-hidden="true" className="h-0 scroll-mt-20" id="data" />
       <section
         aria-labelledby="judul-data"
-        className="border-t border-(--line) bg-(--bg-soft) py-24 sm:py-28"
-        id="data"
+        className="relative z-[15] rounded-t-[32px] border-t border-(--line) bg-(--bg-soft) py-24 shadow-[0_-24px_56px_-24px_rgba(16,38,26,0.18)] sm:py-28 lg:rounded-t-[40px]"
+        data-stack-section=""
       >
         <div className="mx-auto max-w-[1200px] px-6 sm:px-8">
-          <div className="grid items-end gap-6 lg:grid-cols-12">
+          <div className="grid items-end gap-6 lg:grid-cols-12" data-reveal="">
             <div className="lg:col-span-7">
               <SectionPill label="Data & batasan" />
               <h2
@@ -892,7 +1311,6 @@ export function LandingPage() {
             </p>
           </div>
 
-          {/* Tabel sumber data editorial tanpa kotak kartu */}
           {sources.data && sources.data.length > 0 ? (
             <div className="mt-10 overflow-x-auto">
               <table className="w-full min-w-[600px] border-collapse text-left text-sm">
@@ -939,9 +1357,8 @@ export function LandingPage() {
             </div>
           ) : null}
 
-          {/* Dua kolom editorial: kiri pernyataan serif + tautan, kanan daftar bernomor batasan klaim */}
           <div className="mt-14 grid gap-10 border-t border-(--line) pt-12 lg:grid-cols-12">
-            <div className="lg:col-span-5">
+            <div className="lg:col-span-5" data-parallax="16">
               <p className="text-xs font-semibold tracking-[0.08em] uppercase text-(--muted-ink)">
                 {batasan?.title || "Batasan klaim"}
               </p>
@@ -966,7 +1383,7 @@ export function LandingPage() {
               <ol className="divide-y divide-(--line) lg:col-span-7">
                 {limitationPoints.map((point, idx) => (
                   <li
-                    className="flex items-start gap-4 py-4 first:pt-0 text-sm leading-relaxed text-(--text)"
+                    className="flex items-start gap-4 py-4 text-sm leading-relaxed text-(--text) first:pt-0"
                     key={`${idx}-${point.slice(0, 18)}`}
                   >
                     <span className="mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-full border border-(--line-strong) bg-(--bg) font-mono text-xs font-semibold text-(--primary-deep) tabular-nums">
@@ -981,7 +1398,7 @@ export function LandingPage() {
         </div>
       </section>
 
-      {/* 7. FOOTER TERANG EDITORIAL */}
+      {/* 7. FOOTER TERANG EDITORIAL DENGAN 4 FOTO NYATA */}
       <LandingFooter
         activeYear={activeYear}
         deficitCount={data.jumlah_status.defisit}
