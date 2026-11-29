@@ -1,7 +1,7 @@
 ---
 scope: redesign/screen-analisis-detail
 canonical-for: ["blueprint halaman detail provinsi /analisis/:kode", "rumus terisi & pengukur rasio FAO", "rekomendasi terkait & peta mini lokasi"]
-sources: ["apps/web/src/features/analysis/AnalisisDetailView.tsx", "apps/web/src/features/analysis/analysisData.ts", "apps/web/public/data/metrics-2025.json", "docs/api/endpoints-public.md", "docs/KAMUS_KOSAKATA.md"]
+sources: ["apps/web/src/features/analysis/AnalisisDetailView.tsx", "apps/web/src/features/analysis/CitizenOverviewCard.tsx", "apps/web/src/features/analysis/HetPriceCheckerCard.tsx", "apps/web/src/features/analysis/analysisData.ts", "apps/web/public/data/metrics-2025.json", "docs/api/endpoints-public.md", "docs/KAMUS_KOSAKATA.md"]
 last-verified: 2026-11-29
 ---
 
@@ -15,8 +15,9 @@ last-verified: 2026-11-29
 - **Mode interaksi:** **Editorial-Explore + Traceability** di dalam `AppShellLayout` — menggabungkan transparansi rumus terisi langkah demi langkah dengan konteks geografis dan histori tahunan.
 - **Tujuan utama:**
   1. Menampilkan ringkasan status provinsi, nilai `Neraca Beras`, pengukur visual rasio swasembada terhadap ambang batas FAO 1999 (`0,90`–`1,00`), dan ringkasan naratif otomatis.
-  2. Membedah asal angka lewat 4 kartu analisis (Produksi, Konsumsi, Rumus Kebutuhan, Rumus Neraca Beras) lengkap dengan tooltip glosarium dari `metrics-2025.json`.
-  3. Menunjukkan lokasi spasial via peta mini interaktif, daftar rekomendasi alokasi terkait (`rekomendasi_terkait`), dan grafik perbandingan historis bila tersedia `>= 2` tahun `published`.
+  2. Menyajikan kartu **Provinsiku, Versi Sederhana** (`CitizenOverviewCard`) dan **Cek Harga Wajar** (`HetPriceCheckerCard` dengan anchor `#cek-harga`) untuk warga di bagian atas sebelum metrik teknis.
+  3. Membedah asal angka lewat 4 kartu analisis (Produksi, Konsumsi, Rumus Kebutuhan, Rumus Neraca Beras) lengkap dengan tooltip glosarium dari `metrics-2025.json`.
+  4. Menunjukkan lokasi spasial via peta mini interaktif, daftar rekomendasi alokasi terkait (`rekomendasi_terkait`), dan grafik perbandingan historis bila tersedia `>= 2` tahun `published`.
 
 ## 2. Bayangan Hasil Visual
 

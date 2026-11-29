@@ -1,7 +1,7 @@
 ---
 scope: redesign/screen-analisis-daftar
 canonical-for: ["blueprint halaman daftar wilayah /analisis", "tabel 38 provinsi TanStack Table", "tab peringkat wilayah"]
-sources: ["apps/web/src/features/analysis/AnalisisListView.tsx", "apps/web/src/features/analysis/analysisData.ts", "docs/api/endpoints-public.md", "docs/KAMUS_KOSAKATA.md"]
+sources: ["apps/web/src/features/analysis/AnalisisListView.tsx", "apps/web/src/features/analysis/CitizenOverviewCard.tsx", "apps/web/src/features/analysis/HetPriceCheckerCard.tsx", "apps/web/src/features/analysis/analysisData.ts", "docs/api/endpoints-public.md", "docs/KAMUS_KOSAKATA.md"]
 last-verified: 2026-11-29
 ---
 
@@ -14,9 +14,10 @@ last-verified: 2026-11-29
 - **Pengguna sasaran:** analis data, staf dinas ketahanan pangan provinsi, dan peneliti yang perlu memfilter, mengurutkan, serta membandingkan angka mentah 38 provinsi secara presisi.
 - **Mode interaksi:** **Operate-Tabular** di dalam `AppShellLayout` — kepadatan tabel tinggi yang tetap lapang dan mudah dipindai dengan perataan kanan `tabular-nums`, kontrol sortir server-side, dan pencarian instan.
 - **Tujuan utama:**
-  1. Menyediakan tabel lengkap 38 provinsi dengan filter nama/`kode_bps` (`?q=`), status (`?status=`), dan pulau (`?pulau=`), serta sortir 7 kolom melalui API.
-  2. Menyediakan tampilan peringkat visual (`?tab=ranking&by=...`) untuk membandingkan selisih besaran antar seluruh 38 provinsi pada indikator `produksi`, `kebutuhan`, atau `balance`.
-  3. Mengantar pengguna menuju detail rumus terisi tiap provinsi di `/analisis/:kode`.
+  1. Menyediakan bilah **Panduan Warga & Cek Harga Wajar** (`?warga=`) di atas tabel untuk memilih provinsi dan langsung melihat `CitizenOverviewCard` (bahasa awam) serta `HetPriceCheckerCard` (perbandingan harga vs HET Kepbadan No. 299/2025).
+  2. Menyediakan tabel lengkap 38 provinsi dengan filter nama/`kode_bps` (`?q=`), status (`?status=`), dan pulau (`?pulau=`), serta sortir 7 kolom melalui API.
+  3. Menyediakan tampilan peringkat visual (`?tab=ranking&by=...`) untuk membandingkan selisih besaran antar seluruh 38 provinsi pada indikator `produksi`, `kebutuhan`, atau `balance`.
+  4. Mengantar pengguna menuju detail rumus terisi tiap provinsi di `/analisis/:kode`.
 
 ## 2. Bayangan Hasil Visual
 

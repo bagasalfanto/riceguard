@@ -14,6 +14,7 @@ from app.routers.publik import (
     data_exports,
     distribution,
     forecast,
+    het,
     map_layers,
     meta,
     provinces,
@@ -80,6 +81,7 @@ app.include_router(meta.router, prefix=API)
 app.include_router(summary.router, prefix=API)
 app.include_router(content.router, prefix=API)
 app.include_router(provinces.router, prefix=API)
+app.include_router(het.router, prefix=API)
 app.include_router(map_layers.router, prefix=API)
 app.include_router(distribution.router, prefix=API)
 app.include_router(recommendations.router, prefix=API)
