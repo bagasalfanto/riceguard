@@ -403,7 +403,7 @@ export function RiceFlowHero({
       {/* Tooltip kaca interaktif saat hover provinsi di desktop */}
       {hoveredDetail && !isMobile ? (
         <div
-          className="pointer-events-none absolute z-40 hidden w-64 rounded-2xl border border-(--hud-border) bg-(--hud-bg) p-3.5 text-left shadow-(--hud-shadow) md:block"
+          className="pointer-events-none absolute z-40 hidden w-64 rounded-2xl border border-(--line-strong) bg-(--bg) p-3.5 text-left shadow-[0_18px_44px_-14px_rgba(16,38,26,0.24)] md:block dark:border-(--hud-border) dark:bg-(--hud-bg)"
           style={{
             left: hoveredDetail.left,
             top: hoveredDetail.top,
@@ -412,10 +412,10 @@ export function RiceFlowHero({
         >
           <div className="flex items-start justify-between gap-2">
             <div className="min-w-0">
-              <p className="truncate font-display text-sm font-bold text-foreground">
+              <p className="truncate font-display text-sm font-bold text-(--ink)">
                 {hoveredDetail.record.provinsi}
               </p>
-              <p className="text-[11px] text-muted-foreground">{hoveredDetail.record.pulau}</p>
+              <p className="text-[11px] text-(--muted-ink)">{hoveredDetail.record.pulau}</p>
             </div>
             <Badge
               className={cn("shrink-0 gap-1 px-2 py-0.5 text-[10px]", hoveredDetail.statusInfo.kelas)}
@@ -426,14 +426,14 @@ export function RiceFlowHero({
             </Badge>
           </div>
 
-          <div className="mt-2.5 flex items-baseline justify-between gap-2 border-t border-border/60 pt-2">
-            <span className="text-[11px] text-muted-foreground">Neraca Beras</span>
+          <div className="mt-2.5 flex items-baseline justify-between gap-2 border-t border-(--line) pt-2">
+            <span className="text-[11px] text-(--muted-ink)">Neraca Beras</span>
             <span
               className={cn(
                 "text-sm font-bold tabular-nums",
                 hoveredDetail.record.rice_balance_ton >= 0
-                  ? "text-status-surplus-fg"
-                  : "text-status-defisit-fg",
+                  ? "text-(--surplus-ink)"
+                  : "text-(--defisit-ink)",
               )}
             >
               {hoveredDetail.record.rice_balance_ton > 0 ? "+" : ""}
@@ -441,10 +441,10 @@ export function RiceFlowHero({
             </span>
           </div>
 
-          <p className="mt-1.5 text-[11px] leading-snug text-muted-foreground">
+          <p className="mt-1.5 text-[11px] leading-snug text-(--text)">
             {hoveredDetail.flowNote}
           </p>
-          <p className="mt-1 text-[10px] font-medium text-primary">Klik untuk membuka detail →</p>
+          <p className="mt-1 text-[10px] font-medium text-(--primary)">Klik untuk membuka detail →</p>
         </div>
       ) : null}
 
@@ -453,18 +453,18 @@ export function RiceFlowHero({
         {/* Atas-tengah: Badge SDG 2 + Judul RiceGuard + Deskripsi 1 kalimat polos tanpa kotak */}
         <div className="flex flex-col items-center text-center">
           <div
-            className="pointer-events-auto inline-flex max-w-full items-center gap-1.5 rounded-full border border-(--hud-border) bg-(--hud-bg) px-3 py-1 text-[11px] font-semibold text-foreground/90 shadow-xs"
+            className="pointer-events-auto inline-flex max-w-full items-center gap-1.5 rounded-full border border-(--line-strong) bg-(--bg) px-3 py-1 text-[11px] font-semibold text-(--primary-deep) shadow-xs dark:border-(--hud-border) dark:bg-(--hud-bg) dark:text-foreground"
             style={{ backdropFilter: "var(--hud-backdrop)" }}
           >
-            <Sprout aria-hidden="true" className="size-3 shrink-0 text-primary" />
+            <Sprout aria-hidden="true" className="size-3 shrink-0 text-(--primary)" />
             <span className="min-w-0 [overflow-wrap:anywhere]">{sdg2Title}</span>
           </div>
 
-          <h1 className="mt-2 font-sans text-[clamp(2.85rem,7.2vw,5.25rem)] leading-[0.95] font-extrabold tracking-[-0.04em] text-primary dark:text-foreground">
+          <h1 className="mt-2 font-sans text-[clamp(2.85rem,7.2vw,5.25rem)] leading-[0.95] font-extrabold tracking-[-0.04em] text-(--primary-deep) dark:text-foreground">
             {title}
           </h1>
 
-          <p className="mt-2.5 max-w-[56ch] text-sm leading-relaxed font-medium text-foreground/80 sm:text-[15px]">
+          <p className="mt-2.5 max-w-[56ch] text-sm leading-relaxed font-medium text-(--text) sm:text-[15px]">
             {oneLineSubtitle}
           </p>
         </div>
@@ -523,7 +523,7 @@ export function RiceFlowHero({
           <div className="pointer-events-auto flex w-full flex-col items-stretch justify-center gap-2.5 sm:w-auto sm:flex-row sm:items-center sm:gap-3">
             <Button
               asChild
-              className="h-11 rounded-full bg-accent-lime px-6 text-sm font-semibold text-accent-lime-foreground shadow-(--hud-shadow) hover:bg-accent-lime hover:brightness-95"
+              className="h-11 rounded-full bg-(--primary) px-6 text-sm font-semibold text-white shadow-(--hud-shadow) hover:bg-(--primary-deep)"
               size="lg"
             >
               <Link to={dashboardTo}>
@@ -534,60 +534,59 @@ export function RiceFlowHero({
 
             <Button
               asChild
-              className="h-11 rounded-full border-(--hud-border) bg-(--hud-bg) px-6 text-sm font-semibold text-foreground shadow-(--hud-shadow) hover:bg-card"
+              className="h-11 rounded-full border-(--line-strong) bg-(--bg) px-6 text-sm font-semibold text-(--ink) shadow-xs hover:bg-(--bg-muted)"
               size="lg"
-              style={{ backdropFilter: "var(--hud-backdrop)" }}
               variant="outline"
             >
               <Link to={mapTo}>
-                <MapIcon aria-hidden="true" className="size-4 text-primary" />
+                <MapIcon aria-hidden="true" className="size-4 text-(--primary)" />
                 <span>Lihat Peta Beras</span>
               </Link>
             </Button>
           </div>
 
           {/* Keterangan kecil surplus/seimbang/defisit + info aliran & batasan dalam 1 baris tipis elegan */}
-          <div className="flex w-full flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-border/45 pt-3 text-[11px] text-muted-foreground sm:text-xs">
-            <div className="pointer-events-auto flex flex-wrap items-center gap-x-3 gap-y-1 font-medium text-foreground/85 tabular-nums">
+          <div className="flex w-full flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-(--line) pt-3 text-[11px] text-(--muted-ink) sm:text-xs">
+            <div className="pointer-events-auto flex flex-wrap items-center gap-x-3 gap-y-1 font-medium text-(--ink) tabular-nums">
               <span className="inline-flex items-center gap-1">
                 <span
                   aria-hidden="true"
                   className="size-2 rounded-full"
-                  style={{ backgroundColor: "var(--status-surplus)" }}
+                  style={{ backgroundColor: "var(--surplus)" }}
                 />
-                <ArrowUpRight aria-hidden="true" className="size-3 text-status-surplus-fg" />
+                <ArrowUpRight aria-hidden="true" className="size-3 text-(--surplus-ink)" />
                 <span>Surplus {formatAngka(statusCounts.surplus)}</span>
               </span>
-              <span aria-hidden="true" className="text-muted-foreground/45">
+              <span aria-hidden="true" className="text-(--line-strong)">
                 ·
               </span>
               <span className="inline-flex items-center gap-1">
                 <span
                   aria-hidden="true"
                   className="size-2 rounded-full"
-                  style={{ backgroundColor: "var(--status-balanced)" }}
+                  style={{ backgroundColor: "var(--seimbang)" }}
                 />
-                <Minus aria-hidden="true" className="size-3 text-status-balanced-fg" />
+                <Minus aria-hidden="true" className="size-3 text-(--seimbang-ink)" />
                 <span>Seimbang {formatAngka(statusCounts.balanced)}</span>
               </span>
-              <span aria-hidden="true" className="text-muted-foreground/45">
+              <span aria-hidden="true" className="text-(--line-strong)">
                 ·
               </span>
               <span className="inline-flex items-center gap-1">
                 <span
                   aria-hidden="true"
                   className="size-2 rounded-full"
-                  style={{ backgroundColor: "var(--status-defisit)" }}
+                  style={{ backgroundColor: "var(--defisit)" }}
                 />
-                <ArrowDownRight aria-hidden="true" className="size-3 text-status-defisit-fg" />
+                <ArrowDownRight aria-hidden="true" className="size-3 text-(--defisit-ink)" />
                 <span>Defisit {formatAngka(statusCounts.defisit)}</span>
               </span>
-              <span className="hidden text-muted-foreground lg:inline">
+              <span className="hidden text-(--muted-ink) lg:inline">
                 — BPS &amp; Bapanas {activeYear}
               </span>
             </div>
 
-            <p className="text-[11px] text-muted-foreground tabular-nums">
+            <p className="text-[11px] text-(--muted-ink) tabular-nums">
               Top {topFlowLimit} aliran potensial · Klik provinsi untuk detail · Bukan rencana
               logistik (jarak garis lurus)
             </p>

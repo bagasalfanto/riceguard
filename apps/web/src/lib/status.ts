@@ -18,21 +18,21 @@ type TampilanStatus = {
 const TAMPILAN: Record<StatusProvinsi, TampilanStatus> = {
   surplus: {
     label: "Surplus",
-    kelas: "border-status-surplus/35 bg-status-surplus/12 text-status-surplus-fg",
+    kelas: "border-(--surplus)/30 bg-(--surplus-bg) text-(--surplus-ink)",
     warna: "var(--status-surplus)",
     pola: "solid",
     keterangan: "Produksi beras melebihi kebutuhan",
   },
   balanced: {
     label: "Seimbang",
-    kelas: "border-status-balanced/40 bg-status-balanced/15 text-status-balanced-fg",
+    kelas: "border-(--seimbang)/35 bg-(--seimbang-bg) text-(--seimbang-ink)",
     warna: "var(--status-balanced)",
     pola: "garis",
     keterangan: "Produksi memenuhi 90-100% kebutuhan (kriteria swasembada FAO 1999)",
   },
   defisit: {
     label: "Defisit",
-    kelas: "border-status-defisit/35 bg-status-defisit/12 text-status-defisit-fg",
+    kelas: "border-(--defisit)/30 bg-(--defisit-bg) text-(--defisit-ink)",
     warna: "var(--status-defisit)",
     pola: "titik",
     keterangan: "Produksi beras kurang dari 90% kebutuhan",

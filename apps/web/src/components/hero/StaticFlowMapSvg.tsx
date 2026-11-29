@@ -158,7 +158,7 @@ export function StaticFlowMapSvg({
           refX="5"
           refY="3"
         >
-          <path d="M 0 0.6 L 5.5 3 L 0 5.4 z" fill="var(--accent-lime)" />
+          <path d="M 0 0.6 L 5.5 3 L 0 5.4 z" fill="var(--primary-deep)" />
         </marker>
       </defs>
 
@@ -193,9 +193,9 @@ export function StaticFlowMapSvg({
                 d={arc.d}
                 fill="none"
                 markerEnd="url(#riceguard-flow-arrow-2d)"
-                stroke="var(--accent-lime)"
+                stroke="var(--primary-deep)"
                 strokeLinecap="round"
-                strokeOpacity={arc.opacity}
+                strokeOpacity={arc.opacity * 0.62}
                 strokeWidth={arc.strokeWidth}
               />
               <circle

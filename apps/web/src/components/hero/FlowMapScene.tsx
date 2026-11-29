@@ -382,39 +382,34 @@ async function buildFlowMapScene(
   dirLight.position.set(-8, 22, 14)
   scene.add(dirLight)
 
-  // Palet warna 2-lapis (atap cerah editorial vs dinding lebih dalam) diturunkan dari token :root / .dark
-  const rawSurplus = resolveCssTokenToColor("--status-surplus", "#2b8a57")
-  const rawBalanced = resolveCssTokenToColor("--status-balanced", "#d9a426")
-  const rawDefisit = resolveCssTokenToColor("--status-defisit", "#d6453a")
-  const accentLime = resolveCssTokenToColor("--accent-lime", "#b6e047")
-  const primaryColor = resolveCssTokenToColor("--primary", "#1f6b43")
-  const seq2 = resolveCssTokenToColor("--seq-2", "#beddc5")
+  // Palet warna 2-lapis (atap vs dinding samping) mengikuti token resmi RiceGuard
+  const surplusTop = resolveCssTokenToColor("--surplus-top", "#2bb06a")
+  const surplusBase = resolveCssTokenToColor("--surplus", "#1e9e5a")
+  const balancedTop = resolveCssTokenToColor("--seimbang-top", "#edb52a")
+  const balancedBase = resolveCssTokenToColor("--seimbang", "#e0a21a")
+  const defisitTop = resolveCssTokenToColor("--defisit-top", "#e04b4b")
+  const defisitBase = resolveCssTokenToColor("--defisit", "#d23a3a")
+  const primaryColor = resolveCssTokenToColor("--primary", "#1b6b45")
+  const primaryDeep = resolveCssTokenToColor("--primary-deep", "#0f4a2e")
 
-  const statusTopColors: Record<StatusProvinsi, Color> = isDark
-    ? {
-        surplus: rawSurplus.clone().lerp(new Color("#2f7a58"), 0.28),
-        balanced: rawBalanced.clone().lerp(new Color("#c79d46"), 0.25),
-        defisit: rawDefisit.clone().lerp(new Color("#b85d4d"), 0.35),
-      }
-    : {
-        // Mode terang: zamrud-sage subur, emas gandum lembut, koral-terakota hangat (tidak norak)
-        surplus: rawSurplus.clone().lerp(seq2, 0.22),
-        balanced: rawBalanced.clone().lerp(new Color("#f0d37c"), 0.28),
-        defisit: rawDefisit.clone().lerp(new Color("#df7b68"), 0.32),
-      }
+  const statusTopColors: Record<StatusProvinsi, Color> = {
+    surplus: surplusTop,
+    balanced: balancedTop,
+    defisit: defisitTop,
+  }
 
   const statusSideColors: Record<StatusProvinsi, Color> = {
-    surplus: statusTopColors.surplus.clone().multiplyScalar(isDark ? 0.56 : 0.68),
-    balanced: statusTopColors.balanced.clone().multiplyScalar(isDark ? 0.58 : 0.72),
-    defisit: statusTopColors.defisit.clone().multiplyScalar(isDark ? 0.58 : 0.7),
+    surplus: surplusBase.clone().multiplyScalar(isDark ? 0.62 : 0.78),
+    balanced: balancedBase.clone().multiplyScalar(isDark ? 0.62 : 0.78),
+    defisit: defisitBase.clone().multiplyScalar(isDark ? 0.62 : 0.78),
   }
 
   const defaultArcColor = isDark
-    ? accentLime.clone().lerp(new Color("#ffffff"), 0.18)
-    : primaryColor.clone().lerp(new Color("#14422a"), 0.18)
+    ? primaryDeep.clone().lerp(new Color("#ffffff"), 0.25)
+    : primaryDeep.clone()
   const highlightColor = isDark
-    ? new Color("#f6ffab")
-    : accentLime.clone().lerp(new Color("#0f3d26"), 0.25)
+    ? new Color("#9ce2bf")
+    : primaryColor.clone()
 
   const projection = createIndonesiaProjection(geoData)
   const maxAbsBalance = getMaxAbsBalance(provinces)
@@ -840,7 +835,7 @@ async function buildFlowMapScene(
     const arcGeo = new BufferGeometry().setFromPoints(points)
 
     const volumeNorm = Math.sqrt(flow.ton / maxFlowTon)
-    const baseOpacity = isDark ? 0.52 + volumeNorm * 0.44 : 0.62 + volumeNorm * 0.34
+    const baseOpacity = isDark ? 0.42 + volumeNorm * 0.35 : 0.24 + volumeNorm * 0.31
     const isTopDefault = i < topLimit
 
     const arcMat = new LineBasicMaterial({
@@ -899,7 +894,7 @@ async function buildFlowMapScene(
     const maxParticles = arcEntries.length * MAX_PARTICLES_PER_ARC
     const particleGeo = new IcosahedronGeometry(0.075, 0)
     const particleMat = new MeshBasicMaterial({
-      color: isDark ? new Color("#f2ff9e") : new Color("#e8b931"),
+      color: isDark ? new Color("#9ce2bf") : new Color("#0f4a2e"),
     })
     particleMesh = new InstancedMesh(particleGeo, particleMat, maxParticles)
     particleMesh.frustumCulled = false
