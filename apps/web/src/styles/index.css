@@ -5,33 +5,73 @@
 :root {
   --radius: 0.75rem;
 
-  /* Permukaan editorial mineral hangat */
-  --background: oklch(0.968 0.008 95);
-  --foreground: oklch(0.195 0.022 150);
-  --card: oklch(0.992 0.004 95);
-  --card-foreground: oklch(0.195 0.022 150);
-  --popover: oklch(0.995 0.003 95);
-  --popover-foreground: oklch(0.195 0.022 150);
+  /* ── Palet Kanonik RiceGuard (Tema Terang) ──────────────── */
+  /* Permukaan */
+  --bg:             #FFFFFF;
+  --bg-soft:        #F6FAF7;
+  --bg-muted:       #F2F7F3;
+  --bg-tint:        #EEF3EF;
+  --mint:           #DCEFE2;
+  --mint-border:    #C5E1CF;
 
-  /* Primer agraris & aksen limau terkontrol */
-  --primary: oklch(0.405 0.115 152);
-  --primary-foreground: oklch(0.985 0.004 95);
-  --accent-lime: oklch(0.865 0.172 124);
-  --accent-lime-foreground: oklch(0.205 0.048 148);
+  /* Garis */
+  --line:           #E1ECE4;
+  --line-strong:    #D3E3D8;
+  --line-dashed:    #9DB8A6;
 
-  /* Permukaan sekunder, sidebar & garis batas */
-  --secondary: oklch(0.938 0.011 95);
-  --secondary-foreground: oklch(0.235 0.024 150);
-  --muted: oklch(0.935 0.010 95);
-  --muted-foreground: oklch(0.465 0.018 145);
-  --accent: oklch(0.928 0.018 138);
-  --accent-foreground: oklch(0.215 0.032 150);
-  --sidebar: oklch(0.952 0.009 98);
-  --sidebar-foreground: oklch(0.215 0.024 150);
-  --destructive: oklch(0.545 0.215 26);
-  --border: oklch(0.882 0.012 95);
-  --input: oklch(0.875 0.012 95);
-  --ring: oklch(0.405 0.115 152);
+  /* Teks */
+  --ink:            #10261A;
+  --text:           #3F5A49;
+  --muted-text:     #5A7064;
+  --muted-soft:     #6E8577;
+
+  /* Merek */
+  --primary:        #1B6B45;
+  --primary-deep:   #0F4A2E;
+  --primary-tint:   #E8F5EC;
+  --primary-tint-2: #CFE8D8;
+
+  /* Status neraca */
+  --surplus:        #1E9E5A;
+  --surplus-top:    #2BB06A;
+  --surplus-bg:     #E4F4EB;
+  --surplus-ink:    #14804A;
+  --seimbang:       #E0A21A;
+  --seimbang-top:   #EDB52A;
+  --seimbang-bg:    #FBF1D9;
+  --seimbang-ink:   #8A5F00;
+  --defisit:        #D23A3A;
+  --defisit-top:    #E04B4B;
+  --defisit-bg:     #FBEAEA;
+  --defisit-ink:    #9B2020;
+
+  /* Fokus */
+  --focus-ring:     0 0 0 3px rgba(27, 107, 69, .28);
+
+  /* ── Pemetaan Token Semantik Tailwind / shadcn ──────────── */
+  --background: var(--bg);
+  --foreground: var(--ink);
+  --card: var(--bg);
+  --card-foreground: var(--ink);
+  --popover: var(--bg);
+  --popover-foreground: var(--ink);
+
+  --primary-foreground: #FFFFFF;
+  --accent-lime: var(--primary-tint);
+  --accent-lime-foreground: var(--primary-deep);
+
+  --secondary: var(--bg-tint);
+  --secondary-foreground: var(--ink);
+  --muted: var(--bg-muted);
+  --muted-foreground: var(--muted-text);
+  --accent: var(--primary-tint);
+  --accent-foreground: var(--primary-deep);
+  --sidebar: var(--bg-soft);
+  --sidebar-foreground: var(--text);
+  --destructive: var(--defisit);
+  --border: var(--line);
+  --input: var(--line-strong);
+  --ring: var(--primary);
 
   /* Status provinsi: selaras peta, badge, dan grafik divergen */
   --status-surplus: oklch(0.505 0.138 152);
@@ -73,6 +113,7 @@
 
   --primary: oklch(0.735 0.135 152);
   --primary-foreground: oklch(0.165 0.024 150);
+  --mint: oklch(0.225 0.032 152);
   --accent-lime: oklch(0.845 0.165 124);
   --accent-lime-foreground: oklch(0.185 0.045 148);
 
@@ -95,6 +136,13 @@
   --status-balanced-fg: oklch(0.865 0.125 82);
   --status-defisit: oklch(0.685 0.188 25);
   --status-defisit-fg: oklch(0.785 0.165 25);
+
+  --surplus-bg: rgba(30, 158, 90, 0.16);
+  --surplus-ink: var(--status-surplus-fg);
+  --seimbang-bg: rgba(224, 162, 26, 0.16);
+  --seimbang-ink: var(--status-balanced-fg);
+  --defisit-bg: rgba(210, 58, 58, 0.16);
+  --defisit-ink: var(--status-defisit-fg);
 
   --seq-1: oklch(0.285 0.042 150);
   --seq-2: oklch(0.385 0.065 150);
@@ -414,5 +462,17 @@
 @media (any-pointer: none) {
   .riceguard-pointer-only {
     display: none;
+  }
+}
+
+/* Matikan animasi panel dan transisi jika user memilih reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }

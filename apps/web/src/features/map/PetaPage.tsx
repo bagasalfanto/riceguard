@@ -1,12 +1,18 @@
 import { useCallback, useEffect, useMemo, useState } from "react"
 import { useQuery } from "@tanstack/react-query"
-import { AlertCircle, Columns2, Layers, RotateCcw, Tag } from "lucide-react"
+import {
+  AlertCircle,
+  Columns2,
+  MousePointerClick,
+  RotateCcw,
+  SlidersHorizontal,
+  Tag,
+} from "lucide-react"
 import { useSearchParams } from "react-router-dom"
 
 import { LimitationBanner } from "@/components/layout/LimitationBanner"
 import {
   BaseMap,
-  BasemapSelect,
   BASEMAP_DEFAULT,
   MapLegend,
   ProvinceLayer,
@@ -23,14 +29,9 @@ import {
   SheetDescription,
   SheetHeader,
   SheetTitle,
+  SheetTrigger,
 } from "@/components/ui/sheet"
 import { Skeleton } from "@/components/ui/skeleton"
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from "@/components/ui/tooltip"
 import { useHetProvinces } from "@/features/analysis/analysisData"
 import {
   useMapLayer,
@@ -101,43 +102,40 @@ function countByStatus(provinces: ProvinceRecord[]) {
   return counts
 }
 
-function useIsDesktop(): boolean {
-  const [isDesktop, setIsDesktop] = useState(() =>
-    typeof window !== "undefined" ? window.matchMedia("(min-width: 1024px)").matches : true,
+function useIsMdUp(): boolean {
+  const [isMd, setIsMd] = useState(() =>
+    typeof window !== "undefined" ? window.matchMedia("(min-width: 768px)").matches : true,
   )
 
   useEffect(() => {
-    const mq = window.matchMedia("(min-width: 1024px)")
-    const onChange = (e: MediaQueryListEvent) => setIsDesktop(e.matches)
+    const mq = window.matchMedia("(min-width: 768px)")
+    const onChange = (e: MediaQueryListEvent) => setIsMd(e.matches)
     mq.addEventListener("change", onChange)
     return () => mq.removeEventListener("change", onChange)
   }, [])
 
-  return isDesktop
+  return isMd
 }
 
-function LayerRadioPills({
+function LayerSegmenControl({
   activeLayer,
   onSelectLayer,
-  compact = false,
+  canCompare,
+  compareMode,
+  onToggleCompare,
 }: {
   activeLayer: MapLayerId
   onSelectLayer: (layer: Exclude<MapLayerId, "kepadatan">) => void
-  compact?: boolean
+  canCompare?: boolean
+  compareMode?: boolean
+  onToggleCompare?: () => void
 }) {
   return (
     <div
       aria-label="Pilih layer peta"
-      className="flex flex-wrap items-center gap-2"
+      className="flex items-center gap-1"
       role="radiogroup"
     >
-      {!compact ? (
-        <span className="inline-flex items-center gap-1.5 pl-1 text-[11px] font-medium text-muted-foreground">
-          <Layers aria-hidden="true" className="size-3.5 text-primary" />
-          Layer
-        </span>
-      ) : null}
-
       {LAYER_OPTIONS.map((opt) => {
         const active = activeLayer === opt.id
         return (
@@ -159,76 +157,22 @@ function LayerRadioPills({
         )
       })}
 
-      <TooltipProvider delayDuration={150}>
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <span className="inline-flex" tabIndex={0}>
-              <button
-                aria-checked={false}
-                aria-disabled="true"
-                className="pointer-events-none rounded-full px-3 py-1.5 text-xs font-medium whitespace-nowrap text-muted-foreground/50"
-                disabled
-                role="radio"
-                type="button"
-              >
-                Kepadatan Penduduk
-              </button>
-            </span>
-          </TooltipTrigger>
-          <TooltipContent>
-            Data luas wilayah (km&sup2;) belum tersedia di dataset
-          </TooltipContent>
-        </Tooltip>
-      </TooltipProvider>
-    </div>
-  )
-}
-
-function BasemapAndLabelControls({
-  basemap,
-  onChangeBasemap,
-  showCentroidLabels,
-  onToggleLabels,
-}: {
-  basemap: BasemapId
-  onChangeBasemap: (val: BasemapId) => void
-  showCentroidLabels: boolean
-  onToggleLabels: () => void
-}) {
-  return (
-    <div className="flex flex-wrap items-center gap-1.5">
-      <label className="flex items-center gap-1.5">
-        <span className="sr-only">Pilih gaya basemap</span>
-        <select
-          aria-label="Pilih gaya basemap"
-          className="h-9 rounded-full border border-(--hud-border) bg-card px-3 text-xs font-medium text-foreground focus-visible:outline-2 focus-visible:outline-ring"
-          onChange={(e) => onChangeBasemap(e.target.value as BasemapId)}
-          value={basemap}
+      {canCompare && onToggleCompare ? (
+        <button
+          aria-pressed={compareMode}
+          className={cn(
+            "inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-xs font-medium whitespace-nowrap transition-colors duration-150",
+            compareMode
+              ? "bg-accent-lime font-semibold text-accent-lime-foreground"
+              : "text-muted-foreground hover:bg-accent hover:text-accent-foreground",
+          )}
+          onClick={onToggleCompare}
+          type="button"
         >
-          <option value="esri-light">Esri Light Gray</option>
-          <option value="auto">Otomatis</option>
-          <option value="satellite">Esri Satelit</option>
-          <option value="esri-dark">Esri Dark Gray</option>
-          <option value="osm">OSM</option>
-          <option value="minimal">Canvas Polos</option>
-        </select>
-      </label>
-
-      <button
-        aria-checked={showCentroidLabels}
-        className={cn(
-          "inline-flex h-9 items-center gap-1.5 rounded-full border px-3 text-xs font-medium transition-colors duration-150",
-          showCentroidLabels
-            ? "border-transparent bg-accent-lime font-semibold text-accent-lime-foreground"
-            : "border-(--hud-border) bg-card text-muted-foreground hover:bg-accent hover:text-accent-foreground",
-        )}
-        onClick={onToggleLabels}
-        role="switch"
-        type="button"
-      >
-        <Tag aria-hidden="true" className="size-3.5" />
-        <span>Label Nilai</span>
-      </button>
+          <Columns2 aria-hidden="true" className="size-3.5" />
+          <span>Bandingkan</span>
+        </button>
+      ) : null}
     </div>
   )
 }
@@ -255,6 +199,7 @@ interface CompareMapPanelProps {
   onSelectProvince: (kodeBps: string, year: number, panelProvinces: ProvinceRecord[]) => void
   onResetView: () => void
   onRetryGeo: () => void
+  onBasemapChange: (val: BasemapId) => void
 }
 
 function CompareMapPanel({
@@ -279,6 +224,7 @@ function CompareMapPanel({
   onSelectProvince,
   onResetView,
   onRetryGeo,
+  onBasemapChange,
 }: CompareMapPanelProps) {
   const provincesQuery = useMapProvinces(year)
   const layerQuery = useMapLayer(activeLayer, year, provincesQuery.data, hetByCode)
@@ -364,10 +310,11 @@ function CompareMapPanel({
             basemap={basemap}
             className="h-[440px] w-full lg:h-[520px]"
             focusTarget={focusTarget}
+            onBasemapChange={onBasemapChange}
             onResetView={onResetView}
             onViewChange={onViewChange}
             overlay={<MapLegend layerData={layerQuery.data} />}
-            showBasemapSelector={false}
+            showBasemapSelector={panelId === "b"}
             syncView={syncView}
           >
             <ProvinceLayer
@@ -390,7 +337,7 @@ function CompareMapPanel({
 export function PetaPage() {
   const { tahun } = useTahun()
   const [searchParams, setSearchParams] = useSearchParams()
-  const isDesktop = useIsDesktop()
+  const isMdUp = useIsMdUp()
 
   const metaYearsQuery = useQuery({
     queryKey: ["meta-years"],
@@ -421,6 +368,8 @@ export function PetaPage() {
 
   const [basemap, setBasemap] = useState<BasemapId>(BASEMAP_DEFAULT)
   const [showCentroidLabels, setShowCentroidLabels] = useState(false)
+  const [hasInteracted, setHasInteracted] = useState(false)
+  const [filterOpen, setFilterOpen] = useState(false)
   const [focusTarget, setFocusTarget] = useState<MapFocusTarget | null>(null)
   const [viewSync, setViewSync] = useState<{
     source: "a" | "b"
@@ -474,6 +423,7 @@ export function PetaPage() {
 
   const handleSelectProvince = useCallback(
     (kodeBps: string | null, shouldFocus = false) => {
+      if (kodeBps) setHasInteracted(true)
       updateParam({ prov: kodeBps })
       if (kodeBps && shouldFocus) {
         const rec = byCode.get(kodeBps)
@@ -487,6 +437,7 @@ export function PetaPage() {
 
   const handleCompareSelectProvince = useCallback(
     (kodeBps: string, year: number, panelProvinces: ProvinceRecord[]) => {
+      setHasInteracted(true)
       setCompareDetailYear(year)
       updateParam({ prov: kodeBps })
       const rec = panelProvinces.find((p) => p.kode_bps === kodeBps) ?? byCode.get(kodeBps)
@@ -500,6 +451,7 @@ export function PetaPage() {
   const handleSearchSelect = useCallback(
     (province: ProvinceRecord) => {
       handleSelectProvince(province.kode_bps, true)
+      setFilterOpen(false)
     },
     [handleSelectProvince],
   )
@@ -528,102 +480,203 @@ export function PetaPage() {
     <div className="flex min-h-0 flex-1 flex-col">
       <LimitationBanner />
 
-      {/* Mode Banding 2 Tahun (?compare=1) */}
-      {compareMode ? (
-        <div className="mx-auto w-full max-w-7xl flex-1 space-y-6 px-4 py-6 sm:px-6">
-          <div className="flex flex-col gap-3 rounded-2xl border bg-card p-4">
-            <div className="flex flex-col gap-2 lg:flex-row lg:items-center lg:justify-between">
-              <div className="min-w-0 space-y-1">
-                <h1 className="font-display text-2xl leading-[1.2] font-bold tracking-[-0.02em] sm:text-[1.75rem]">
-                  Peta Interaktif Keseimbangan Beras
-                </h1>
-                <p className="text-xs text-muted-foreground sm:text-sm">
-                  Perbandingan peta neraca beras tahun {tahunA} dan {tahunB} dengan sinkronisasi
-                  zoom &amp; geser.
-                </p>
-              </div>
-              <div className="flex flex-wrap items-center gap-2">
-                <Button
-                  aria-pressed={compareMode}
-                  className="gap-1.5 rounded-full bg-accent-lime font-semibold text-accent-lime-foreground hover:bg-accent-lime hover:brightness-95"
-                  onClick={handleToggleCompare}
-                  size="sm"
-                  type="button"
-                >
-                  <Columns2 aria-hidden="true" className="size-3.5" />
-                  Mode Banding Tahun
-                </Button>
-                <Badge className="rounded-full text-xs tabular-nums" variant="secondary">
-                  {matchingCodes.size}/{provinces.length} provinsi
-                </Badge>
-              </div>
-            </div>
-
-            <div className="flex flex-wrap items-center justify-between gap-3 border-t pt-3">
-              <LayerRadioPills
-                activeLayer={activeLayer}
-                onSelectLayer={(id) => updateParam({ layer: id === "status" ? null : id })}
+      {/* Bar Kontrol: 1 baris di atas peta pada >= 900px, tombol Filter pada < 900px */}
+      <div className="border-b bg-card px-4 py-2.5 sm:px-6">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-2">
+          {/* Desktop (>= 900px): 1 baris kontrol penuh */}
+          <div className="hidden min-[900px]:flex w-full items-center justify-between gap-3">
+            <div className="flex min-w-0 flex-1 items-center gap-2">
+              <ProvinceSearch
+                className="w-52 shrink-0"
+                onSelect={handleSearchSelect}
+                provinces={provinces}
+                selectedCode={selectedCode}
               />
 
-              <div className="flex flex-wrap items-center gap-2">
-                <ProvinceSearch
-                  className="w-full sm:w-64"
-                  onSelect={handleSearchSelect}
-                  provinces={provinces}
-                  selectedCode={selectedCode}
-                />
+              <select
+                aria-label="Filter status provinsi"
+                className="h-9 rounded-full border bg-background px-3 text-xs font-medium text-foreground focus-visible:outline-2 focus-visible:outline-ring"
+                onChange={(e) => updateParam({ status: e.target.value || null })}
+                value={statusFilter}
+              >
+                <option value="">Semua status</option>
+                {SEMUA_STATUS.map((st) => (
+                  <option key={st} value={st}>
+                    {tampilanStatus(st).label}
+                  </option>
+                ))}
+              </select>
 
-                <select
-                  aria-label="Filter status provinsi"
-                  className="h-8 rounded-full border bg-background px-3 text-xs text-foreground"
-                  onChange={(e) => updateParam({ status: e.target.value || null })}
-                  value={statusFilter}
+              <select
+                aria-label="Filter pulau"
+                className="h-9 max-w-[160px] rounded-full border bg-background px-3 text-xs font-medium text-foreground focus-visible:outline-2 focus-visible:outline-ring"
+                onChange={(e) => updateParam({ pulau: e.target.value || null })}
+                value={pulauFilter}
+              >
+                <option value="">Semua pulau</option>
+                {pulauList.map((pulau) => (
+                  <option key={pulau} value={pulau}>
+                    {pulau}
+                  </option>
+                ))}
+              </select>
+
+              {hasFilter ? (
+                <Button
+                  aria-label="Reset filter peta"
+                  className="h-9 gap-1 rounded-full px-2.5 text-xs"
+                  onClick={() => updateParam({ status: null, pulau: null })}
+                  size="sm"
+                  type="button"
+                  variant="ghost"
                 >
-                  <option value="">Semua status</option>
-                  {SEMUA_STATUS.map((st) => (
-                    <option key={st} value={st}>
-                      {tampilanStatus(st).label}
-                    </option>
-                  ))}
-                </select>
+                  <RotateCcw aria-hidden="true" className="size-3" />
+                  Reset
+                </Button>
+              ) : null}
+            </div>
 
-                <select
-                  aria-label="Filter pulau"
-                  className="h-8 rounded-full border bg-background px-3 text-xs text-foreground"
-                  onChange={(e) => updateParam({ pulau: e.target.value || null })}
-                  value={pulauFilter}
-                >
-                  <option value="">Semua pulau</option>
-                  {pulauList.map((pulau) => (
-                    <option key={pulau} value={pulau}>
-                      {pulau}
-                    </option>
-                  ))}
-                </select>
+            <div aria-hidden="true" className="h-5 w-px shrink-0 bg-border" />
 
-                {hasFilter ? (
-                  <Button
-                    className="h-8 gap-1 rounded-full text-xs"
-                    onClick={() => updateParam({ status: null, pulau: null })}
-                    size="sm"
-                    type="button"
-                    variant="ghost"
-                  >
-                    <RotateCcw aria-hidden="true" className="size-3" />
-                    Reset filter
-                  </Button>
-                ) : null}
+            <div className="flex shrink-0 items-center gap-2">
+              <LayerSegmenControl
+                activeLayer={activeLayer}
+                canCompare={canCompare}
+                compareMode={compareMode}
+                onSelectLayer={(id) => updateParam({ layer: id === "status" ? null : id })}
+                onToggleCompare={handleToggleCompare}
+              />
 
-                <BasemapAndLabelControls
-                  basemap={basemap}
-                  onChangeBasemap={setBasemap}
-                  onToggleLabels={() => setShowCentroidLabels((v) => !v)}
-                  showCentroidLabels={showCentroidLabels}
-                />
-              </div>
+              <button
+                aria-checked={showCentroidLabels}
+                className={cn(
+                  "inline-flex h-9 items-center gap-1.5 rounded-full border px-3 text-xs font-medium whitespace-nowrap transition-colors duration-150",
+                  showCentroidLabels
+                    ? "border-transparent bg-accent-lime font-semibold text-accent-lime-foreground"
+                    : "border-border bg-background text-muted-foreground hover:bg-accent hover:text-accent-foreground",
+                )}
+                onClick={() => setShowCentroidLabels((v) => !v)}
+                role="switch"
+                type="button"
+              >
+                <Tag aria-hidden="true" className="size-3.5" />
+                <span>Label Nilai</span>
+              </button>
             </div>
           </div>
 
+          {/* Mobile / Tablet (< 900px): Pencarian + Tombol Filter */}
+          <div className="flex min-[900px]:hidden w-full items-center gap-2">
+            <ProvinceSearch
+              className="min-w-0 flex-1"
+              onSelect={handleSearchSelect}
+              provinces={provinces}
+              selectedCode={selectedCode}
+            />
+
+            <Sheet onOpenChange={setFilterOpen} open={filterOpen}>
+              <SheetTrigger asChild>
+                <Button className="h-9 shrink-0 gap-1.5 rounded-full" size="sm" variant="outline">
+                  <SlidersHorizontal aria-hidden="true" className="size-3.5" />
+                  <span>Filter</span>
+                  {hasFilter || activeLayer !== "status" ? (
+                    <Badge className="ml-0.5 size-4 justify-center rounded-full p-0 text-[10px]">
+                      •
+                    </Badge>
+                  ) : null}
+                </Button>
+              </SheetTrigger>
+              <SheetContent className="overflow-y-auto" side="bottom">
+                <SheetHeader>
+                  <SheetTitle>Filter &amp; Layer Peta</SheetTitle>
+                  <SheetDescription>Atur status, pulau, dan layer data peta.</SheetDescription>
+                </SheetHeader>
+                <div className="mt-4 space-y-4">
+                  <div className="grid gap-3 sm:grid-cols-2">
+                    <label className="space-y-1 text-xs">
+                      <span className="font-medium text-muted-foreground">Status Neraca</span>
+                      <select
+                        className="h-10 w-full rounded-lg border bg-background px-3 text-sm text-foreground"
+                        onChange={(e) => updateParam({ status: e.target.value || null })}
+                        value={statusFilter}
+                      >
+                        <option value="">Semua status</option>
+                        {SEMUA_STATUS.map((st) => (
+                          <option key={st} value={st}>
+                            {tampilanStatus(st).label}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+
+                    <label className="space-y-1 text-xs">
+                      <span className="font-medium text-muted-foreground">Pulau</span>
+                      <select
+                        className="h-10 w-full rounded-lg border bg-background px-3 text-sm text-foreground"
+                        onChange={(e) => updateParam({ pulau: e.target.value || null })}
+                        value={pulauFilter}
+                      >
+                        <option value="">Semua pulau</option>
+                        {pulauList.map((pulau) => (
+                          <option key={pulau} value={pulau}>
+                            {pulau}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <span className="text-xs font-medium text-muted-foreground">Layer Data</span>
+                    <div className="flex flex-wrap gap-2">
+                      {LAYER_OPTIONS.map((opt) => (
+                        <Button
+                          key={opt.id}
+                          onClick={() =>
+                            updateParam({ layer: opt.id === "status" ? null : opt.id })
+                          }
+                          size="sm"
+                          type="button"
+                          variant={activeLayer === opt.id ? "default" : "outline"}
+                        >
+                          {opt.label}
+                        </Button>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-2 border-t pt-3">
+                    <Button
+                      aria-pressed={showCentroidLabels}
+                      onClick={() => setShowCentroidLabels((v) => !v)}
+                      size="sm"
+                      type="button"
+                      variant={showCentroidLabels ? "default" : "outline"}
+                    >
+                      <Tag aria-hidden="true" className="mr-1.5 size-3.5" />
+                      Label Nilai
+                    </Button>
+                    {hasFilter ? (
+                      <Button
+                        onClick={() => updateParam({ status: null, pulau: null })}
+                        size="sm"
+                        type="button"
+                        variant="ghost"
+                      >
+                        Reset Filter
+                      </Button>
+                    ) : null}
+                  </div>
+                </div>
+              </SheetContent>
+            </Sheet>
+          </div>
+        </div>
+      </div>
+
+      {/* Mode Banding 2 Tahun (?compare=1) */}
+      {compareMode ? (
+        <div className="mx-auto w-full max-w-7xl flex-1 space-y-6 px-4 py-6 sm:px-6">
           <div className="grid gap-4 lg:grid-cols-2">
             <CompareMapPanel
               activeLayer={activeLayer}
@@ -635,6 +688,7 @@ export function PetaPage() {
               geoLoading={geoQuery.isLoading}
               hetByCode={hetQuery.byCode}
               label="Tahun A"
+              onBasemapChange={setBasemap}
               onChangeYear={(nextA) => updateParam({ tahun_a: String(nextA) })}
               onResetView={() => setFocusTarget(null)}
               onRetryGeo={() => void geoQuery.refetch()}
@@ -659,6 +713,7 @@ export function PetaPage() {
               geoLoading={geoQuery.isLoading}
               hetByCode={hetQuery.byCode}
               label="Tahun B"
+              onBasemapChange={setBasemap}
               onChangeYear={(nextB) => updateParam({ tahun_b: String(nextB) })}
               onResetView={() => setFocusTarget(null)}
               onRetryGeo={() => void geoQuery.refetch()}
@@ -674,17 +729,15 @@ export function PetaPage() {
             />
           </div>
 
-          {selectedProvince ? (
-            <div className="hidden lg:block">
-              <ProvinceDetailPanel
-                hetInfo={selectedHetInfo}
-                onClose={() => handleSelectProvince(null)}
-                province={selectedProvince}
-                summaryCounts={detailSummaryCounts}
-                tahun={detailYear}
-                totalProvinces={(detailSource.data ?? []).length}
-              />
-            </div>
+          {selectedProvince && isMdUp ? (
+            <ProvinceDetailPanel
+              hetInfo={selectedHetInfo}
+              onClose={() => handleSelectProvince(null)}
+              province={selectedProvince}
+              summaryCounts={detailSummaryCounts}
+              tahun={detailYear}
+              totalProvinces={(detailSource.data ?? []).length}
+            />
           ) : null}
         </div>
       ) : error ? (
@@ -716,131 +769,50 @@ export function PetaPage() {
           <Skeleton className="h-[72svh] w-full flex-1 rounded-2xl lg:h-full lg:min-h-[480px]" />
         </div>
       ) : (
-        /* Mode Kanvas Penuh dengan 4 Zona Frosted-Light HUD */
-        <div className="flex min-h-0 flex-1 flex-col">
-          <div className="relative h-[72svh] min-h-[480px] w-full flex-1 overflow-hidden lg:h-full">
+        /* Kanvas Penuh — Peta memakai seluruh lebar, panel detail hanya muncul saat diklik */
+        <div className="relative flex min-h-0 flex-1 flex-col">
+          <div className="relative h-[74svh] min-h-[480px] w-full flex-1 overflow-hidden lg:h-full">
             <BaseMap
               ariaLabel={`Peta sebaran surplus, seimbang, dan defisit beras ${provinces.length} provinsi tahun ${activeYear}`}
               basemap={basemap}
               className="h-full w-full"
               focusTarget={focusTarget}
               hideDefaultBorder
-              showBasemapSelector={false}
+              onBasemapChange={setBasemap}
               onResetView={() => setFocusTarget(null)}
+              showBasemapSelector
               overlay={
                 <>
-                  {/* Zona 1: Top-Left HUD — Judul, Pencarian, Filter Status/Pulau & Mode Banding */}
-                  <div className="pointer-events-auto absolute top-3 left-3 z-[460] w-[calc(100%-4.25rem)] max-w-[356px] space-y-2 rounded-2xl border border-(--hud-border) bg-(--hud-bg) p-3 shadow-(--hud-shadow) backdrop-blur-md lg:w-[min(356px,calc(58%-1.5rem))]">
-                    <ProvinceSearch
-                      className="w-full"
-                      onSelect={handleSearchSelect}
-                      provinces={provinces}
-                      selectedCode={selectedCode}
-                    />
-
-                    <div className="flex flex-wrap items-center gap-2">
-                      <select
-                        aria-label="Filter status provinsi"
-                        className="h-9 min-w-0 flex-1 rounded-lg border border-(--hud-border) bg-card px-2.5 text-xs font-medium text-foreground focus-visible:outline-2 focus-visible:outline-ring lg:h-8"
-                        onChange={(e) => updateParam({ status: e.target.value || null })}
-                        value={statusFilter}
-                      >
-                        <option value="">Semua status</option>
-                        {SEMUA_STATUS.map((st) => (
-                          <option key={st} value={st}>
-                            {tampilanStatus(st).label}
-                          </option>
-                        ))}
-                      </select>
-
-                      <select
-                        aria-label="Filter pulau"
-                        className="h-9 min-w-0 flex-1 rounded-lg border border-(--hud-border) bg-card px-2.5 text-xs font-medium text-foreground focus-visible:outline-2 focus-visible:outline-ring lg:h-8"
-                        onChange={(e) => updateParam({ pulau: e.target.value || null })}
-                        value={pulauFilter}
-                      >
-                        <option value="">Semua pulau</option>
-                        {pulauList.map((pulau) => (
-                          <option key={pulau} value={pulau}>
-                            {pulau}
-                          </option>
-                        ))}
-                      </select>
-
-                      {hasFilter ? (
-                        <Button
-                          aria-label="Reset filter peta"
-                          className="gap-1 rounded-lg px-2 text-xs"
-                          onClick={() => updateParam({ status: null, pulau: null })}
-                          size="sm"
-                          type="button"
-                          variant="ghost"
-                        >
-                          <RotateCcw aria-hidden="true" className="size-3" />
-                          <span className="hidden sm:inline">Reset</span>
-                        </Button>
-                      ) : null}
+                  {/* Chip instruksi kecil: hilang setelah klik pertama */}
+                  {!hasInteracted && !selectedProvince ? (
+                    <div className="pointer-events-none absolute top-3 left-1/2 z-[450] -translate-x-1/2">
+                      <div className="inline-flex items-center gap-1.5 rounded-full border border-(--hud-border) bg-(--hud-bg) px-3 py-1.5 text-xs font-medium text-foreground shadow-(--hud-shadow) backdrop-blur-md">
+                        <MousePointerClick aria-hidden="true" className="size-3.5 text-primary" />
+                        <span>Klik provinsi di peta untuk melihat detail</span>
+                      </div>
                     </div>
+                  ) : null}
 
-                    {canCompare ? (
-                      <Button
-                        aria-pressed={compareMode}
-                        className="w-full justify-center gap-1.5 rounded-xl text-xs"
-                        onClick={handleToggleCompare}
-                        size="sm"
-                        type="button"
-                        variant="outline"
-                      >
-                        <Columns2 aria-hidden="true" className="size-3.5 text-primary" />
-                        Mode Banding Tahun
-                      </Button>
-                    ) : null}
-                  </div>
-
-                  {/* Zona 2: Top-Right HUD - Tema Peta & Layer dalam satu baris */}
-                  <div className="pointer-events-auto absolute top-3 right-3 z-[460] hidden items-center gap-1.5 rounded-full border border-(--hud-border) bg-(--hud-bg) p-1.5 shadow-(--hud-shadow) backdrop-blur-md xl:flex">
-                    <BasemapSelect onChange={setBasemap} value={basemap} />
-                    <LayerRadioPills
-                      activeLayer={activeLayer}
-                      onSelectLayer={(id) => updateParam({ layer: id === "status" ? null : id })}
-                    />
-                    <button
-                      aria-checked={showCentroidLabels}
-                      className={cn(
-                        "inline-flex h-9 items-center gap-1.5 rounded-full border px-3 text-xs font-medium transition-colors duration-150",
-                        showCentroidLabels
-                          ? "border-transparent bg-accent-lime font-semibold text-accent-lime-foreground"
-                          : "border-(--hud-border) bg-card text-muted-foreground hover:bg-accent hover:text-accent-foreground",
-                      )}
-                      onClick={() => setShowCentroidLabels((v) => !v)}
-                      role="switch"
-                      type="button"
-                    >
-                      <Tag aria-hidden="true" className="size-3.5" />
-                      <span>Label Nilai</span>
-                    </button>
-                  </div>
-
-                  {/* Zona 3: Legenda peta di kiri bawah */}
+                  {/* Legenda kecil kiri bawah */}
                   <MapLegend layerData={layerQuery.data} />
 
-                  {/* Zona 4: Panel detail provinsi dengan jarak dari baris tema & layer */}
-                  <aside
-                    aria-label="Detail provinsi terpilih"
-                    className="pointer-events-auto absolute top-20 right-3 bottom-24 z-[460] hidden w-[clamp(280px,36%,360px)] overflow-y-auto rounded-2xl lg:block"
-                  >
-                    <div className="pb-2">
+                  {/* Panel detail kanan: HANYA muncul saat provinsi diklik (desktop >= 768px) */}
+                  {selectedProvince && isMdUp ? (
+                    <aside
+                      aria-label="Detail provinsi terpilih"
+                      className="pointer-events-auto absolute top-14 right-3 bottom-16 z-[460] w-[360px] max-w-[calc(100%-1.5rem)] overflow-y-auto rounded-2xl"
+                    >
                       <ProvinceDetailPanel
                         floating
                         hetInfo={selectedHetInfo}
-                        onClose={selectedProvince ? () => handleSelectProvince(null) : undefined}
+                        onClose={() => handleSelectProvince(null)}
                         province={selectedProvince}
                         summaryCounts={summaryCounts}
                         tahun={tahun}
                         totalProvinces={provinces.length}
                       />
-                    </div>
-                  </aside>
+                    </aside>
+                  ) : null}
                 </>
               }
             >
@@ -856,34 +828,15 @@ export function PetaPage() {
               />
             </BaseMap>
           </div>
-
-          {/* Kontrol Layer & Basemap untuk layar < lg agar kanvas peta mobile tetap lega */}
-          <div className="space-y-2.5 border-t bg-card px-4 py-3 xl:hidden">
-            <div className="overflow-x-auto pb-0.5">
-              <LayerRadioPills
-                activeLayer={activeLayer}
-                compact
-                onSelectLayer={(id) => updateParam({ layer: id === "status" ? null : id })}
-              />
-            </div>
-            <div className="flex flex-wrap items-center justify-between gap-2 border-t pt-2.5">
-              <BasemapAndLabelControls
-                basemap={basemap}
-                onChangeBasemap={setBasemap}
-                onToggleLabels={() => setShowCentroidLabels((v) => !v)}
-                showCentroidLabels={showCentroidLabels}
-              />
-            </div>
-          </div>
         </div>
       )}
 
-      {/* Drawer Bawah (Mobile & Tablet < 1024px) */}
+      {/* Bottom sheet detail provinsi untuk layar < 768 px */}
       <Sheet
         onOpenChange={(open) => {
           if (!open) handleSelectProvince(null)
         }}
-        open={!isDesktop && Boolean(selectedProvince)}
+        open={!isMdUp && Boolean(selectedProvince)}
       >
         <SheetContent className="max-h-[82svh] overflow-y-auto rounded-t-2xl p-0" side="bottom">
           <SheetHeader className="sr-only">

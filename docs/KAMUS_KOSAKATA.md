@@ -103,7 +103,7 @@ Label kontrol baku (dipakai di semua halaman):
 |---|---|---|
 | Pemilih tema peta | `Pilih tema peta` (`aria-label`) | `Esri Dark Gray` (default), `Esri Light Gray`, `Esri Satelit`, `OpenStreetMap`, `Canvas Polos`, `Otomatis (ikut tema)` |
 | Tombol reset tampilan | `Seluruh Indonesia` | Kembali ke pusat & zoom awal Indonesia |
-| Pil layer peta | `Layer` + `Status Neraca`, `Produksi Beras`, `Kebutuhan Beras` | `Kepadatan Penduduk` nonaktif selama `luas_km2` kosong |
+| Pil layer peta | `Layer` + `Status Neraca`, `Produksi Beras`, `Kebutuhan Beras`, `Zona HET` | `Kepadatan Penduduk` disembunyikan selama `luas_km2` kosong |
 | Toggle label nilai | `Label Nilai` | Menampilkan angka di centroid provinsi |
 | Pemilih urutan grafik | `Urutkan:` | `Produksi tertinggi`, `Produksi terendah`, `Kebutuhan terbesar`, `Kebutuhan terkecil`, `Nama provinsi A-Z`, `Nama provinsi Z-A` |
 | Paginasi tabel | `Menampilkan a-b dari N`, `Sebelumnya`, `Berikutnya` | Ukuran halaman rekomendasi resmi 10 baris |

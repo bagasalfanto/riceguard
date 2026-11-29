@@ -21,6 +21,7 @@ import {
 } from "lucide-react"
 import { Link, NavLink, Outlet, useLocation } from "react-router-dom"
 
+import { DisclaimerPopover } from "@/components/layout/DisclaimerPopover"
 import { Footer } from "@/components/layout/Footer"
 import { YearSelect } from "@/components/layout/YearSelect"
 import { Button } from "@/components/ui/button"
@@ -215,6 +216,17 @@ export interface AppShellLayoutProps {
 export function AppShellLayout({ mode = "standard" }: AppShellLayoutProps) {
   const [collapsed, setCollapsed] = useState<boolean>(() => readInitialCollapsed())
   const [mobileOpen, setMobileOpen] = useState(false)
+
+  // Auto-collapse sidebar di bawah 1100 px
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 1099px)")
+    if (mq.matches) setCollapsed(true)
+    const onChange = (e: MediaQueryListEvent) => {
+      if (e.matches) setCollapsed(true)
+    }
+    mq.addEventListener("change", onChange)
+    return () => mq.removeEventListener("change", onChange)
+  }, [])
   const { pathname } = useLocation()
   const { tahun } = useTahun()
   const suffix = tahun ? `?tahun=${tahun}` : ""
@@ -258,9 +270,10 @@ export function AppShellLayout({ mode = "standard" }: AppShellLayoutProps) {
         collapsed ? "justify-center px-0" : "justify-center",
         isLaporanActive
           ? "bg-accent-lime font-semibold text-accent-lime-foreground hover:bg-accent-lime hover:brightness-95"
-          : "bg-primary text-primary-foreground hover:bg-primary/90",
+          : "border-primary text-primary hover:bg-primary/10",
       )}
       size={collapsed ? "icon" : "sm"}
+      variant={isLaporanActive ? "default" : "outline"}
     >
       <Link aria-label="Unduh Laporan" to={`/laporan${suffix}`}>
         <FileDown aria-hidden="true" className="size-4 shrink-0" />
@@ -409,8 +422,9 @@ export function AppShellLayout({ mode = "standard" }: AppShellLayoutProps) {
                   <div className="space-y-2 p-3">
                     <Button
                       asChild
-                      className="w-full bg-primary text-primary-foreground hover:bg-primary/90"
+                      className="w-full border-primary text-primary hover:bg-primary/10"
                       size="sm"
+                      variant="outline"
                     >
                       <Link
                         onClick={() => setMobileOpen(false)}
@@ -464,6 +478,7 @@ export function AppShellLayout({ mode = "standard" }: AppShellLayoutProps) {
             </div>
 
             <div className="flex shrink-0 items-center gap-2">
+              <DisclaimerPopover />
               <YearSelect />
               <ToggleTemaButton />
             </div>

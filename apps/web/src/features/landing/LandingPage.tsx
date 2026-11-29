@@ -4,13 +4,21 @@ import {
   AlertCircle,
   AlertTriangle,
   ArrowDownRight,
+  ArrowLeftRight,
   ArrowRight,
   ArrowUpRight,
+  Building2,
+  Calculator,
   Database,
   ExternalLink,
   Leaf,
   ListOrdered,
+  MapPin,
   Minus,
+  Scale,
+  Users,
+  Wheat,
+  type LucideIcon,
 } from "lucide-react"
 import { Link, useNavigate } from "react-router-dom"
 
@@ -53,6 +61,8 @@ function Teks({ children, className }: { children: string; className?: string })
   )
 }
 
+const IKON_LANGKAH: LucideIcon[] = [Database, Calculator, MapPin, ArrowLeftRight]
+
 /** Langkah bernomor dari `body_md` (`1. ...` per baris). */
 function Langkah({ body }: { body: string }) {
   const langkah = body
@@ -63,17 +73,25 @@ function Langkah({ body }: { body: string }) {
 
   return (
     <ol className="grid gap-3 sm:grid-cols-2">
-      {langkah.map((isi, idx) => (
-        <li
-          className="flex min-w-0 items-start gap-3 rounded-xl border bg-card p-4 text-sm text-muted-foreground"
-          key={`${idx}-${isi}`}
-        >
-          <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-primary/12 text-xs font-bold text-primary tabular-nums">
-            {idx + 1}
-          </span>
-          <span className="min-w-0 leading-relaxed [overflow-wrap:anywhere]">{isi}</span>
-        </li>
-      ))}
+      {langkah.map((isi, idx) => {
+        const Ikon = IKON_LANGKAH[idx % IKON_LANGKAH.length]
+        return (
+          <li
+            className="flex min-w-0 items-start gap-3 rounded-xl border bg-card p-4 text-sm text-muted-foreground"
+            key={`${idx}-${isi}`}
+          >
+            <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+              <Ikon aria-hidden="true" className="size-4" />
+            </span>
+            <div className="min-w-0 space-y-0.5">
+              <span className="text-[11px] font-semibold tracking-wide text-primary uppercase tabular-nums">
+                Langkah {idx + 1}
+              </span>
+              <p className="leading-relaxed [overflow-wrap:anywhere]">{isi}</p>
+            </div>
+          </li>
+        )
+      })}
     </ol>
   )
 }
@@ -82,18 +100,23 @@ function AngkaHero({
   label,
   nilai,
   keterangan,
+  icon: Icon,
   valueClassName,
 }: {
   label: string
   nilai: string
   keterangan: string
+  icon: LucideIcon
   valueClassName?: string
 }) {
   return (
     <div className="min-w-0 rounded-xl border bg-card p-5">
-      <p className="min-w-0 text-xs font-medium text-muted-foreground [overflow-wrap:anywhere]">
-        {label}
-      </p>
+      <div className="flex items-center justify-between gap-2">
+        <p className="min-w-0 text-xs font-medium text-muted-foreground [overflow-wrap:anywhere]">
+          {label}
+        </p>
+        <Icon aria-hidden="true" className="size-4 shrink-0 text-primary" />
+      </div>
       <p
         className={cn(
           "mt-1.5 min-w-0 text-2xl font-bold tracking-tight tabular-nums [overflow-wrap:anywhere] sm:text-[1.75rem]",
@@ -257,16 +280,19 @@ export function LandingPage() {
       <section aria-label={`Angka nasional ${data.tahun}`} className="space-y-4">
         <div className="grid gap-4 sm:grid-cols-3">
           <AngkaHero
+            icon={Wheat}
             keterangan={`Total ${provinceCountText} provinsi, data ${data.tahun}`}
             label="Produksi Beras"
             nilai={formatTon(data.produksi_beras_ton)}
           />
           <AngkaHero
+            icon={Users}
             keterangan="Penduduk × konsumsi per kapita"
             label="Estimasi Kebutuhan Beras"
             nilai={formatTon(data.kebutuhan_beras_ton)}
           />
           <AngkaHero
+            icon={Scale}
             keterangan={data.rice_balance_ton >= 0 ? "Surplus nasional" : "Defisit nasional"}
             label="Neraca Beras"
             nilai={`${balanceSign}${formatTon(data.rice_balance_ton)}`}
@@ -311,12 +337,24 @@ export function LandingPage() {
       >
         <div className="min-w-0 space-y-8 lg:col-span-7">
           {about ? (
-            <div className="min-w-0 rounded-xl border bg-card p-6">
-              <h2 className="flex min-w-0 items-center gap-2 font-display text-lg font-bold tracking-tight text-foreground">
-                <Leaf aria-hidden="true" className="size-4 shrink-0 text-primary" />
-                <span className="min-w-0 [overflow-wrap:anywhere]">{about.title}</span>
-              </h2>
-              <Teks className="mt-3">{about.body_md}</Teks>
+            <div className="min-w-0 overflow-hidden rounded-xl border bg-card">
+              <div className="grid sm:grid-cols-12">
+                <div className="relative min-h-[180px] sm:col-span-5">
+                  <img
+                    alt="Hamparan sawah terasering hijau di Indonesia sebagai gambaran ketahanan pangan nasional"
+                    className="h-full w-full object-cover"
+                    loading="lazy"
+                    src="/images/hero-terasering.webp"
+                  />
+                </div>
+                <div className="min-w-0 p-6 sm:col-span-7">
+                  <h2 className="flex min-w-0 items-center gap-2 font-display text-lg font-bold tracking-tight text-foreground">
+                    <Leaf aria-hidden="true" className="size-4 shrink-0 text-primary" />
+                    <span className="min-w-0 [overflow-wrap:anywhere]">{about.title}</span>
+                  </h2>
+                  <Teks className="mt-3">{about.body_md}</Teks>
+                </div>
+              </div>
             </div>
           ) : null}
 
@@ -427,8 +465,9 @@ export function LandingPage() {
             {sources.data.map((s) => (
               <Card className="min-w-0 gap-3 py-5 shadow-none" key={s.id}>
                 <CardHeader className="min-w-0 px-5">
-                  <CardDescription className="min-w-0 text-xs font-medium text-primary [overflow-wrap:anywhere]">
-                    {s.instansi}
+                  <CardDescription className="flex min-w-0 items-center gap-1.5 text-xs font-medium text-primary [overflow-wrap:anywhere]">
+                    <Building2 aria-hidden="true" className="size-3.5 shrink-0" />
+                    <span className="min-w-0 [overflow-wrap:anywhere]">{s.instansi}</span>
                   </CardDescription>
                   <CardTitle className="min-w-0 font-display text-base leading-snug font-bold [overflow-wrap:anywhere]">
                     {s.nama}
