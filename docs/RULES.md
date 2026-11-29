@@ -2,7 +2,7 @@
 scope: rules
 canonical-for: ["perintah verifikasi & CI", "gaya kode Python & TypeScript", "pengujian", "git/PR", "larangan sentuh", "otomasi dokumentasi"]
 sources: ["package.json", "ruff.toml", "apps/api/pyproject.toml", "apps/web/package.json", ".github/workflows/ci.yml", "docs-map.json", "AGENTS.md"]
-last-verified: 2026-11-28
+last-verified: 2026-11-30
 ---
 
 # Aturan Kerja & Perintah RiceGuard
@@ -64,7 +64,7 @@ pip install -e packages/riceguard_calc -e apps/api
 
 ### TypeScript / React (`apps/web`)
 
-- Strict TypeScript (`~5.9.0`), path alias `@/*` → `./src/*`, halaman `React.lazy`, linting via `oxlint`.
+- Strict TypeScript (`~5.9.0`), path alias `@/*` → `./src/*`, halaman `React.lazy`, linting via `oxlint`. Visualisasi peta 3D hero memakai `three` (named imports saja, chunk terpisah `three` via `vite.config.ts`) + `d3-geo` (`geoMercator`).
 - Tidak ada perhitungan rumus atau duplikasi logika matching di FE.
 - Format angka via `src/lib/format.ts`; warna status via `src/lib/status.ts` + token CSS OKLCH di `src/styles/index.css`.
 

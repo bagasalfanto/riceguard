@@ -116,7 +116,6 @@
 }
 
 @theme inline {
-  --font-hero: "Bricolage Grotesque", "Manrope", "Public Sans", ui-sans-serif, system-ui, sans-serif;
   --font-display: "Manrope", "Public Sans", ui-sans-serif, system-ui, sans-serif;
   --font-sans: "Public Sans", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
@@ -349,23 +348,66 @@
   pointer-events: none;
 }
 
-/* Latar langit hero 3D terasering: memakai token :root dan mode gelap .dark */
-.riceguard-hero-sky {
-  background: linear-gradient(
-    180deg,
-    var(--background) 0%,
-    var(--seq-1) 52%,
-    color-mix(in oklch, var(--seq-2) 65%, var(--seq-1)) 100%
-  );
+/* Latar hero Peta Indonesia 3D kartografi editorial: gradien laut-kabut berlapis + kisi halus */
+.riceguard-hero-surface {
+  background:
+    radial-gradient(
+      ellipse 64% 46% at 50% 52%,
+      color-mix(in oklch, var(--seq-2) 64%, oklch(0.95 0.032 182)) 0%,
+      transparent 70%
+    ),
+    radial-gradient(
+      ellipse 46% 36% at 24% 24%,
+      color-mix(in oklch, var(--accent-lime) 14%, transparent) 0%,
+      transparent 72%
+    ),
+    radial-gradient(
+      ellipse 42% 34% at 80% 78%,
+      color-mix(in oklch, var(--seq-3) 26%, transparent) 0%,
+      transparent 75%
+    ),
+    linear-gradient(
+      180deg,
+      var(--background) 0%,
+      color-mix(in oklch, var(--seq-1) 82%, oklch(0.96 0.014 175)) 52%,
+      color-mix(in oklch, var(--seq-2) 48%, var(--background)) 100%
+    );
 }
 
-.dark .riceguard-hero-sky {
-  background: linear-gradient(
-    180deg,
-    oklch(0.145 0.028 162) 0%,
-    oklch(0.165 0.036 205) 54%,
-    oklch(0.185 0.042 232) 100%
-  );
+.dark .riceguard-hero-surface {
+  background:
+    radial-gradient(
+      ellipse 62% 46% at 50% 52%,
+      color-mix(in oklch, var(--primary) 30%, oklch(0.24 0.055 186)) 0%,
+      transparent 70%
+    ),
+    radial-gradient(
+      ellipse 42% 34% at 22% 24%,
+      color-mix(in oklch, var(--accent-lime) 10%, transparent) 0%,
+      transparent 72%
+    ),
+    linear-gradient(
+      180deg,
+      oklch(0.125 0.02 162) 0%,
+      oklch(0.155 0.03 182) 52%,
+      oklch(0.115 0.018 158) 100%
+    );
+}
+
+.riceguard-hero-grid {
+  background-image:
+    radial-gradient(circle, color-mix(in oklch, var(--primary) 20%, transparent) 1px, transparent 1px),
+    linear-gradient(to right, color-mix(in oklch, var(--primary) 7%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in oklch, var(--primary) 7%, transparent) 1px, transparent 1px);
+  background-size: 48px 48px, 48px 48px, 48px 48px;
+  mask-image: radial-gradient(ellipse 84% 72% at 50% 50%, black 34%, transparent 100%);
+}
+
+.dark .riceguard-hero-grid {
+  background-image:
+    radial-gradient(circle, color-mix(in oklch, var(--primary) 28%, transparent) 1px, transparent 1px),
+    linear-gradient(to right, color-mix(in oklch, var(--primary) 12%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in oklch, var(--primary) 12%, transparent) 1px, transparent 1px);
 }
 
 /* Chip petunjuk drag disembunyikan pada perangkat tanpa pointer */

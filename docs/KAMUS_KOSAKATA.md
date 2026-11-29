@@ -2,7 +2,7 @@
 scope: kamus-kosakata
 canonical-for: ["teks antarmuka", "navigasi & rute UI", "label status", "parameter URL", "header CSV", "larangan kata"]
 sources: ["GLOSSARY.md", "apps/web/src/components/layout/LandingLayout.tsx", "apps/web/src/components/layout/AppShellLayout.tsx", "apps/web/src/components/layout/AdminLayout.tsx", "apps/web/src/components/ui/table-pager.tsx", "apps/web/src/router.tsx", "apps/web/src/lib/api.ts", "apps/web/src/lib/status.ts", "apps/web/src/lib/format.ts", "apps/api/app/services/exports.py", "apps/api/app/core/errors.py", "apps/web/src/features/analysis/", "apps/web/src/features/map/"]
-last-verified: 2026-11-29
+last-verified: 2026-11-30
 ---
 
 # Kamus Kosakata Baku RiceGuard
@@ -107,7 +107,8 @@ Label kontrol baku (dipakai di semua halaman):
 | Toggle label nilai | `Label Nilai` | Menampilkan angka di centroid provinsi |
 | Pemilih urutan grafik | `Urutkan:` | `Produksi tertinggi`, `Produksi terendah`, `Kebutuhan terbesar`, `Kebutuhan terkecil`, `Nama provinsi A-Z`, `Nama provinsi Z-A` |
 | Paginasi tabel | `Menampilkan a-b dari N`, `Sebelumnya`, `Berikutnya` | Ukuran halaman rekomendasi resmi 10 baris |
-| Filter rekomendasi resmi | `Pemasok`, `Penerima` (label di atas select, tanpa titik dua) | Badge header `Bukan rencana logistik` dihapus; catatan tetap di alert |
+| `Filter rekomendasi resmi` | `Pemasok`, `Penerima` (label di atas select, tanpa titik dua) | Badge header `Bukan rencana logistik` dihapus; catatan tetap di alert |
+| HUD Hero Peta 3D (`/`) | `Surplus {n} · Seimbang {n} · Defisit {n}`, `Top 10 aliran potensial · Klik provinsi untuk detail · Bukan rencana logistik (jarak garis lurus)` | Memakai data aktual 38 provinsi & aliran resmi; deskripsi 1 kalimat minimalis di atas peta |
 
 Label yang **tidak** dipakai lagi: `Bukan rencana logistik`, `Catatan rekonsiliasi`, awalan `Peta dasar:`, badge `n/38` pada HUD peta, dan judul `Peta Interaktif Keseimbangan Beras` di HUD.
 

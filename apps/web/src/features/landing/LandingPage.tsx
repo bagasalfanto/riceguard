@@ -14,7 +14,7 @@ import {
 } from "lucide-react"
 import { Link, useNavigate } from "react-router-dom"
 
-import { RiceTerraceHero } from "@/components/hero/RiceTerraceHero"
+import { RiceFlowHero } from "@/components/hero/RiceFlowHero"
 import { BaseMap, ProvinceLayer } from "@/components/map"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
@@ -23,6 +23,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Skeleton } from "@/components/ui/skeleton"
 import {
   buildLayerFromProvinces,
+  useDistributionFlows,
   useMapProvinces,
   useProvincesGeoJSON,
 } from "@/features/map/mapData"
@@ -129,6 +130,7 @@ export function LandingPage() {
   const activeYear = summary.data?.tahun ?? tahun ?? 2025
   const geoQuery = useProvincesGeoJSON()
   const mapProvincesQuery = useMapProvinces(activeYear)
+  const flowsQuery = useDistributionFlows(activeYear)
 
   const miniLayerData = useMemo(() => {
     if (!mapProvincesQuery.data) return undefined
@@ -190,14 +192,22 @@ export function LandingPage() {
   const provinceCount = mapProvincesQuery.data?.length ?? summaryCount
   const provinceCountText = formatAngka(provinceCount)
 
+  const handleSelectHeroProvince = (kode: string) => {
+    navigate(`/peta?prov=${kode}${tahun ? `&tahun=${tahun}` : ""}`)
+  }
+
   if (loading || !summary.data) {
     return (
       <div className="w-full">
-        <RiceTerraceHero
+        <RiceFlowHero
           activeYear={activeYear}
           dashboardTo={`/dashboard${tahunSuffix}`}
+          flows={flowsQuery.data ?? []}
+          geoData={geoQuery.data}
           mapTo={`/peta${tahunSuffix}`}
-          provinceCount={provinceCount}
+          onSelectProvince={handleSelectHeroProvince}
+          provinces={mapProvincesQuery.data ?? []}
+          provincesByCode={mapProvincesQuery.byCode}
           sdg2Title={heroSdg2}
           subtitle={heroSubtitle}
           title={heroTitle}
@@ -225,12 +235,17 @@ export function LandingPage() {
 
   return (
     <div className="w-full">
-      {/* Hero 3D Diorama Sawah Terasering Full-Viewport */}
-      <RiceTerraceHero
+      {/* Hero Peta Indonesia 3D + Aliran Beras */}
+      <RiceFlowHero
         activeYear={activeYear}
         dashboardTo={`/dashboard${tahunSuffix}`}
+        flows={flowsQuery.data ?? []}
+        geoData={geoQuery.data}
+        jumlahStatus={data.jumlah_status}
         mapTo={`/peta${tahunSuffix}`}
-        provinceCount={provinceCount}
+        onSelectProvince={handleSelectHeroProvince}
+        provinces={mapProvincesQuery.data ?? []}
+        provincesByCode={mapProvincesQuery.byCode}
         sdg2Title={heroSdg2}
         subtitle={heroSubtitle}
         title={heroTitle}
