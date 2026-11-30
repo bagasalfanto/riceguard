@@ -2,7 +2,7 @@
 scope: kamus-kosakata
 canonical-for: ["teks antarmuka", "navigasi & rute UI", "label status", "parameter URL", "header CSV", "larangan kata"]
 sources: ["GLOSSARY.md", "apps/web/src/components/layout/LandingLayout.tsx", "apps/web/src/components/layout/AppShellLayout.tsx", "apps/web/src/components/layout/AdminLayout.tsx", "apps/web/src/components/ui/table-pager.tsx", "apps/web/src/router.tsx", "apps/web/src/lib/api.ts", "apps/web/src/lib/status.ts", "apps/web/src/lib/format.ts", "apps/api/app/services/exports.py", "apps/api/app/core/errors.py", "apps/web/src/features/analysis/", "apps/web/src/features/map/"]
-last-verified: 2026-11-29
+last-verified: 2026-11-30
 ---
 
 # Kamus Kosakata Baku RiceGuard
@@ -71,7 +71,7 @@ Dilarang memakai sinonim bergantian untuk entitas, aksi, atau status yang sama. 
 | Path | Label Navigasi / Pemicu | Komponen Halaman | Catatan |
 |---|---|---|---|
 | `/` | `Beranda` / Logo `RiceGuard` | `LandingPage` | `LandingLayout` (navbar pil mengambang); seluruh teks dari `/content` dan `/sources` |
-| `/dashboard` | `Dashboard` | `DashboardPage` | `AppShellLayout` standar; `LimitationBanner` aktif |
+| `/dashboard` | `Dashboard` | `DashboardPage` | `AppShellLayout` standar; KPI ringkas (`juta ton`), grafik `Neraca per Provinsi`, kontribusi pulau, peringkat bertab |
 | `/peta` | `Peta Beras` | `PetaPage` | `AppShellLayout` kanvas penuh + HUD frosted-light; `LimitationBanner` aktif |
 | `/analisis` | `Analisis Wilayah` | `AnalisisPage` (`AnalisisListView`) | Daftar & peringkat 38 provinsi; tab aktif `Tabel`/`Peringkat Wilayah` berlatar hijau (`bg-primary`) di tema terang dan gelap; kolom `Peringkat` rata tengah |
 | `/analisis/:kode` | Klik baris/panel provinsi | `AnalisisPage` (`AnalisisDetailView`) | Detail rumus terisi & 404 jika invalid |
@@ -103,11 +103,12 @@ Label kontrol baku (dipakai di semua halaman):
 |---|---|---|
 | Pemilih tema peta | `Pilih tema peta` (`aria-label`) | `Esri Dark Gray` (default), `Esri Light Gray`, `Esri Satelit`, `OpenStreetMap`, `Canvas Polos`, `Otomatis (ikut tema)` |
 | Tombol reset tampilan | `Seluruh Indonesia` | Kembali ke pusat & zoom awal Indonesia |
-| Pil layer peta | `Layer` + `Status Neraca`, `Produksi Beras`, `Kebutuhan Beras` | `Kepadatan Penduduk` nonaktif selama `luas_km2` kosong |
+| Pil layer peta | `Layer` + `Status Neraca`, `Produksi Beras`, `Kebutuhan Beras`, `Zona HET` | `Kepadatan Penduduk` disembunyikan selama `luas_km2` kosong |
 | Toggle label nilai | `Label Nilai` | Menampilkan angka di centroid provinsi |
 | Pemilih urutan grafik | `Urutkan:` | `Produksi tertinggi`, `Produksi terendah`, `Kebutuhan terbesar`, `Kebutuhan terkecil`, `Nama provinsi A-Z`, `Nama provinsi Z-A` |
 | Paginasi tabel | `Menampilkan a-b dari N`, `Sebelumnya`, `Berikutnya` | Ukuran halaman rekomendasi resmi 10 baris |
-| Filter rekomendasi resmi | `Pemasok`, `Penerima` (label di atas select, tanpa titik dua) | Badge header `Bukan rencana logistik` dihapus; catatan tetap di alert |
+| `Filter rekomendasi resmi` | `Pemasok`, `Penerima` (label di atas select, tanpa titik dua) | Badge header `Bukan rencana logistik` dihapus; catatan tetap di alert |
+| HUD Hero Peta 3D (`/`) | `Surplus {n} · Seimbang {n} · Defisit {n}`, `Top 10 aliran potensial · Klik provinsi untuk detail · Bukan rencana logistik (jarak garis lurus)` | Navbar beranda minimalis memuat 5 anchor section (`Tentang`, `Masalah`, `Peta`, `Cara Kerja`, `Data`) + `Unduh Laporan`; beranda memakai foto editorial sawah Indonesia, pratinjau choropleth interaktif, sticky section-stacking (`useLandingParallax`), animasi angka `CountUp` (`id-ID`), animasi scroll `#tentang`, dan langkah berikon `#cara-kerja` |
 
 Label yang **tidak** dipakai lagi: `Bukan rencana logistik`, `Catatan rekonsiliasi`, awalan `Peta dasar:`, badge `n/38` pada HUD peta, dan judul `Peta Interaktif Keseimbangan Beras` di HUD.
 

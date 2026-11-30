@@ -2,7 +2,7 @@
 scope: redesign/screen-landing
 canonical-for: ["blueprint halaman beranda /", "LandingLayout & navbar mengambang", "hero terasering & strip KPI nasional"]
 sources: ["apps/web/src/features/landing/LandingPage.tsx", "apps/web/src/components/layout/Header.tsx", "docs/api/endpoints-public.md", "docs/KAMUS_KOSAKATA.md"]
-last-verified: 2026-11-29
+last-verified: 2026-11-30
 ---
 
 # Blueprint Layar: Beranda (`/`)
@@ -20,13 +20,17 @@ last-verified: 2026-11-29
 
 ## 2. Bayangan Hasil Visual
 
-Saat membuka `/`, pengguna disambut oleh kanvas terang mineral hangat (`#F9F8F4` / `--background`) tanpa bilah samping agar ruang bernapas lega. Mengambang di atas hero (`top-3`) terdapat navbar berbentuk pil kaca buram (`LandingLayout`, terinspirasi VERDA) berlogo `RiceGuard`, tautan ringkas (`Beranda`, `Dasbor`, `Peta Beras`, `Analisis Wilayah`, `Distribusi`, `Data & Metodologi`), dropdown `Fitur Lain` (`Rekomendasi`, `Tren Historis`, `Prediksi AI` sesuai gating), tombol ikon tema, dan satu tombol CTA aksen limau (`Unduh Laporan`).
+Saat membuka `/`, pengguna disambut oleh palet tunggal putih bersih (`#FFFFFF` / `--bg`) berselang-seling hijau muda (`#F6FAF7` / `--bg-soft`) tanpa blok hijau tua pekat maupun callout kuning/amber. Mengambang di atas hero (`top-3`) terdapat navbar pil minimalis putih transparan (`LandingLayout`, `max-w-4xl`, bingkai `--line`) dengan 5 tautan anchor section beranda (`Tentang`, `Masalah`, `Peta`, `Cara Kerja`, `Data` ber-scroll-spy aktif), tombol tema, CTA utama `--primary` teks putih `Unduh Laporan`, serta tautan aksesibilitas `Lewati ke konten utama`.
 
-Di bawah navbar, blok Hero membingkai foto udara terasering sawah Indonesia beresolusi tinggi (`apps/web/public/images/hero-terasering.webp`) dalam kontainer membulat lebar (`rounded-3xl`, tinggi `460px` desktop / `360px` mobile). Lapisan scrim gradien hijau-gelap lembut dari kiri bawah menjaga kontras teks di atas `7:1`: lencana `SDG 2` dari `content.sdg2`, judul besar berhuruf `Manrope` (`font-bold tracking-tight`) dari `content.hero.title`, paragraf pengantar dari `content.hero.body_md`, serta dua tombol (`Buka Dasbor` dengan latar aksen limau `--accent-lime` bertinta gelap dan `Lihat Peta Beras` bertipe kaca terang). Kredit fotografer dan atribusi lisensi tersemat halus di pojok kanan bawah foto.
+Halaman beranda tersusun dalam **6 bagian + footer terang editorial (`LandingFooter.tsx`)**:
 
-Tepat menyentuh tepi bawah hero, tiga kartu KPI nasional (`Produksi Beras`, `Estimasi Kebutuhan Beras`, `Neraca Beras`) berdiri di atas permukaan kartu putih hangat (`--card`) dengan angka besar `Public Sans` `tabular-nums`, diikuti pita lencana sebaran status (`Surplus`, `Seimbang`, `Defisit` berikon arah) dan rasio swasembada nasional.
-
-Menggulir ke bawah, tata letak editorial asimetris membagi layar: sisi kiri menampilkan kartu `Tentang RiceGuard` (`content.about`) dan daftar 4 langkah bernomor `Cara Kerja` (`content.how_it_works`); sisi kanan menampilkan pratinjau mini interaktif peta 38 provinsi (klik provinsi langsung membuka `/peta?prov={kode_bps}`). Bagian bawah ditutup oleh grid 2 kolom kartu `Sumber Data Resmi` (`GET /api/v1/sources`), blok peringatan `Batasan Klaim` (`content.limitations`) dengan tautan ke `/data#batasan`, dan footer ringkas `LandingLayout`.
+1. **Hero Peta Indonesia 3D (`RiceFlowHero.tsx` & `FlowMapScene.tsx`):** struktur full-viewport (`100svh`) dipertahankan penuh, warna diselaraskan ke palet tunggal (latar `#E3F3E8 → #F8FCF9`, judul `--primary-deep`, tombol utama `--primary`, warna provinsi `--surplus-top`/`--seimbang-top`/`--defisit-top`, busur aliran `--primary-deep`, rumpun padi berhelai low-poly, awan tepi, fallback 2D SVG).
+2. **Tentang (`#tentang`, `--bg-soft`):** paragraf editorial ringkas dengan foto sawah inline (`/images/hero-terasering.webp`) dan animasi warna bertahap mengikuti scroll (`ScrollRevealAboutSection`, otomatis statis pada `prefers-reduced-motion`).
+3. **Masalah (`#masalah`, `--bg`):** judul dua baris (`Public Sans` + `Source Serif 4` italic `--primary`), foto editorial sawah terasering Indonesia (`/images/landing-terasering.webp`) dengan dua kartu putih mengambang (provinsi defisit utama & neraca nasional + bar proporsional status), diikuti 4 ubin angka serif (`Produksi beras`, `Estimasi kebutuhan`, `Provinsi surplus`, `Provinsi defisit`).
+4. **Peta Bento (`#peta`, `--bg-soft`):** kiri (`2/3`) pratinjau choropleth 38 provinsi interaktif (`BentoChoroplethPreview`) dengan 3 pil lapisan (`Status Neraca`, `Produksi Beras`, `Kebutuhan Beras`) yang mengganti warna peta secara langsung, kartu provinsi putih melayang menjorok ke kiri (diperbarui saat provinsi diklik), dan chip `Klik provinsi untuk detail`; kanan (`1/3`) 3 kartu bertingkat: kartu `--mint` cakupan 38 provinsi, kartu putih 3 provinsi defisit terbesar, dan kartu putih berbingkai `Buka Peta Beras Lengkap` berpanah bulat hijau.
+5. **Cara Kerja (`#cara-kerja`, `--bg`):** 4 langkah ringkas berikon (`Database`, `Calculator`, `Scale`, `ArrowRightLeft`) dengan sorotan siklus aktif & chip rumus monospace, diikuti panel contoh nyata pasangan alokasi terbesar aktual dari API lengkap dengan jalur titik mengalir dari pemasok surplus ke penerima defisit.
+6. **Data & Batasan (`#data`, `--bg-soft`):** tata letak editorial tanpa kartu — tabel sumber data resmi (`GET /api/v1/sources`), diikuti 2 kolom: pernyataan besar serif `Neraca = produksi − estimasi konsumsi. Bukan stok beras aktual.` + tautan `Baca metodologi lengkap →` di kiri, serta daftar bernomor `01..0N` batasan klaim dari CMS di kanan.
+7. **Footer Terang (`LandingFooter.tsx`):** kartu besar `rounded-[36px]` berlatar `--bg-tint` berisi headline `{N} provinsi defisit.` + CTA + 2 kolom tautan (`Halaman` & `Aplikasi`), 4 foto editorial pertanian Indonesia bertingkat (*staggered*: `hero-terasering.webp`, `landing-panen.webp`, `landing-gabah.webp`, `landing-sawah-udara.webp`) menumpuk tipis ke wordmark raksasa `RICEGUARD`, 3 tautan serif italic (`Repositori GitHub`, `Metodologi`, `Batasan klaim`), catatan hak cipta/data, dan tombol `Kembali ke atas ↑`.
 
 ## 3. Wireframe Tata Letak (Desktop & Mobile)
 
@@ -104,7 +108,7 @@ Menggulir ke bawah, tata letak editorial asimetris membagi layar: sisi kiri mena
 | Komponen / Area | Deskripsi Implementasi | Token & Tipografi |
 |---|---|---|
 | `LandingLayout` + Floating Pill Navbar | Sticky mengambang (`top-4`, `max-w-7xl`), sudut `rounded-full`, tinggi `56px` | `--hud-bg`, `--hud-border`, `backdrop-blur-md`, link aktif `--accent-lime` / `--accent-lime-foreground` |
-| Hero Foto Terasering | `apps/web/public/images/hero-terasering.webp` (`object-cover`, `aspect-[21/9]` desktop) + `alt` & caption atribusi | Scrim `linear-gradient(105deg, oklch(0.18 0.04 150 / 0.88), oklch(0.18 0.04 150 / 0.25))`; H1 `Manrope` `text-3xl sm:text-5xl` |
+| Hero Peta Indonesia 3D | `src/components/hero/RiceFlowHero.tsx`, `FlowMapScene.tsx`, `StaticFlowMapSvg.tsx`, `indonesiaProjection.ts` (full-viewport `100svh`, 38 provinsi terekstrusi rendah 2-lapis + rumpun padi surplus, aliran berpartikel top 10, mikro-parallax kursor ringan, hover tooltip & klik, fallback 2D SVG) | `Public Sans 800`, `--primary`, `--accent-lime`, `--status-*`, `--seq-*`, `--hud-*`; latar laut-kabut kartografi + kontur khatulistiwa halus |
 | CTA Utama Hero | `<Link to="/dashboard">Buka Dasbor</Link>` + `<Link to="/peta">Lihat Peta Beras</Link>` | Utama: `bg-[var(--accent-lime)] text-[var(--accent-lime-foreground)]`; sekunder: kaca putih transparan |
 | Strip 3 KPI Nasional | 3 kartu (`Produksi Beras`, `Estimasi Kebutuhan Beras`, `Neraca Beras`) + lencana status | `--card`, `--border`; angka `Public Sans` `tabular-nums`; status `--status-surplus` / `--status-balanced` / `--status-defisit` |
 | Pratinjau Mini Peta | `BaseMap` (`basemap="esri-light"`, `minimal` interaksi, `height: 280px`) + `ProvinceLayer` | Kanvas peta terang; poligon mengikuti `status`; klik memicu navigasi ke `/peta?prov={kode_bps}` |

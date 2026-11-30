@@ -5,119 +5,197 @@
 :root {
   --radius: 0.75rem;
 
-  /* Permukaan editorial mineral hangat */
-  --background: oklch(0.968 0.008 95);
-  --foreground: oklch(0.195 0.022 150);
-  --card: oklch(0.992 0.004 95);
-  --card-foreground: oklch(0.195 0.022 150);
-  --popover: oklch(0.995 0.003 95);
-  --popover-foreground: oklch(0.195 0.022 150);
+  /* ── Palet Kanonik RiceGuard (Tema Terang) ──────────────── */
+  /* Permukaan */
+  --bg: #ffffff;
+  --bg-soft: #f6faf7;
+  --bg-muted: #f2f7f3;
+  --bg-tint: #eef3ef;
+  --mint: #dcefe2;
+  --mint-border: #c5e1cf;
 
-  /* Primer agraris & aksen limau terkontrol */
-  --primary: oklch(0.405 0.115 152);
-  --primary-foreground: oklch(0.985 0.004 95);
-  --accent-lime: oklch(0.865 0.172 124);
-  --accent-lime-foreground: oklch(0.205 0.048 148);
+  /* Garis */
+  --line: #e1ece4;
+  --line-strong: #d3e3d8;
+  --line-dashed: #9db8a6;
 
-  /* Permukaan sekunder, sidebar & garis batas */
-  --secondary: oklch(0.938 0.011 95);
-  --secondary-foreground: oklch(0.235 0.024 150);
-  --muted: oklch(0.935 0.010 95);
-  --muted-foreground: oklch(0.465 0.018 145);
-  --accent: oklch(0.928 0.018 138);
-  --accent-foreground: oklch(0.215 0.032 150);
-  --sidebar: oklch(0.952 0.009 98);
-  --sidebar-foreground: oklch(0.215 0.024 150);
-  --destructive: oklch(0.545 0.215 26);
-  --border: oklch(0.882 0.012 95);
-  --input: oklch(0.875 0.012 95);
-  --ring: oklch(0.405 0.115 152);
+  /* Teks */
+  --ink: #10261a;
+  --text: #3f5a49;
+  --muted-ink: #5a7064;
+  --muted-text: #5a7064;
+  --muted-soft: #6e8577;
+
+  /* Merek */
+  --primary: #1b6b45;
+  --primary-foreground: #ffffff;
+  --primary-deep: #0f4a2e;
+  --primary-tint: #e8f5ec;
+  --primary-tint-2: #cfe8d8;
+
+  /* Status neraca */
+  --surplus: #1e9e5a;
+  --surplus-top: #2bb06a;
+  --surplus-bg: #e4f4eb;
+  --surplus-ink: #14804a;
+  --seimbang: #e0a21a;
+  --seimbang-top: #edb52a;
+  --seimbang-bg: #fbf1d9;
+  --seimbang-ink: #8a5f00;
+  --defisit: #d23a3a;
+  --defisit-top: #e04b4b;
+  --defisit-bg: #fbeaea;
+  --defisit-ink: #9b2020;
+
+  /* Fokus */
+  --focus-ring: 0 0 0 3px rgba(27, 107, 69, 0.28);
+
+  /* ── Pemetaan Token Semantik Tailwind / shadcn ──────────── */
+  --background: var(--bg);
+  --foreground: var(--ink);
+  --card: var(--bg);
+  --card-foreground: var(--ink);
+  --popover: var(--bg);
+  --popover-foreground: var(--ink);
+
+  --primary-foreground: #ffffff;
+  --accent-lime: var(--primary-tint);
+  --accent-lime-foreground: var(--primary-deep);
+
+  --secondary: var(--bg-soft);
+  --secondary-foreground: var(--ink);
+  --muted: var(--bg-muted);
+  --muted-foreground: var(--muted-ink);
+  --accent: var(--primary-tint);
+  --accent-foreground: var(--primary-deep);
+  --sidebar: var(--bg-soft);
+  --sidebar-foreground: var(--text);
+  --destructive: var(--defisit);
+  --border: var(--line);
+  --input: var(--line-strong);
+  --ring: var(--primary);
 
   /* Status provinsi: selaras peta, badge, dan grafik divergen */
-  --status-surplus: oklch(0.505 0.138 152);
-  --status-surplus-fg: oklch(0.345 0.105 152);
-  --status-balanced: oklch(0.695 0.145 82);
-  --status-balanced-fg: oklch(0.405 0.105 74);
-  --status-defisit: oklch(0.565 0.198 25);
-  --status-defisit-fg: oklch(0.445 0.168 25);
+  --status-surplus: var(--surplus);
+  --status-surplus-fg: var(--surplus-ink);
+  --status-balanced: var(--seimbang);
+  --status-balanced-fg: var(--seimbang-ink);
+  --status-defisit: var(--defisit);
+  --status-defisit-fg: var(--defisit-ink);
 
-  /* Skala sekuensial 5 kelas (produksi, kebutuhan, grafik pulau) */
-  --seq-1: oklch(0.945 0.028 150);
-  --seq-2: oklch(0.865 0.058 150);
-  --seq-3: oklch(0.755 0.092 150);
-  --seq-4: oklch(0.615 0.115 150);
-  --seq-5: oklch(0.455 0.122 152);
+  /* Skala sekuensial 5 kelas (choropleth Produksi & Kebutuhan, terang -> gelap) */
+  --seq-1: #eaf5ee;
+  --seq-2: #c9e6d3;
+  --seq-3: #9ed1b1;
+  --seq-4: #3f9a6b;
+  --seq-5: #1b6b45;
 
   /* Kategori Zona HET Kepbadan No. 299/2025 (terpisah dari warna Status Neraca) */
-  --zona-1: oklch(0.515 0.108 188);
-  --zona-1-fg: oklch(0.355 0.088 188);
-  --zona-2: oklch(0.675 0.145 72);
-  --zona-2-fg: oklch(0.415 0.108 68);
-  --zona-3: oklch(0.505 0.148 265);
-  --zona-3-fg: oklch(0.375 0.132 265);
+  --zona-1: #3f9a6b;
+  --zona-1-fg: #0f4a2e;
+  --zona-2: #6db88c;
+  --zona-2-fg: #1b6b45;
+  --zona-3: #5a7064;
+  --zona-3-fg: #10261a;
 
-  /* Overlay frosted-light untuk HUD peta /peta & /distribusi */
-  --hud-bg: oklch(0.992 0.004 95 / 0.88);
-  --hud-border: oklch(0.845 0.014 95 / 0.85);
-  --hud-shadow: 0 10px 28px -6px oklch(0.20 0.02 150 / 0.12);
+  /* Overlay frosted-light untuk HUD peta & navbar */
+  --hud-bg: rgba(255, 255, 255, 0.92);
+  --hud-border: var(--line-strong);
+  --hud-shadow: 0 18px 44px -14px rgba(16, 38, 26, 0.16);
   --hud-backdrop: blur(12px);
 }
 
 .dark {
-  --background: oklch(0.155 0.014 150);
-  --foreground: oklch(0.955 0.008 95);
-  --card: oklch(0.202 0.016 150);
-  --card-foreground: oklch(0.955 0.008 95);
-  --popover: oklch(0.215 0.016 150);
-  --popover-foreground: oklch(0.955 0.008 95);
+  --bg: #0c1711;
+  --bg-soft: #112018;
+  --bg-muted: #16281f;
+  --bg-tint: #13231b;
+  --mint: #163324;
+  --mint-border: #254d38;
 
-  --primary: oklch(0.735 0.135 152);
-  --primary-foreground: oklch(0.165 0.024 150);
-  --accent-lime: oklch(0.845 0.165 124);
-  --accent-lime-foreground: oklch(0.185 0.045 148);
+  --line: rgba(207, 232, 216, 0.14);
+  --line-strong: rgba(207, 232, 216, 0.22);
+  --line-dashed: #4c6f5c;
 
-  --secondary: oklch(0.255 0.016 150);
-  --secondary-foreground: oklch(0.945 0.008 95);
-  --muted: oklch(0.245 0.015 150);
-  --muted-foreground: oklch(0.725 0.014 125);
-  --accent: oklch(0.275 0.024 148);
-  --accent-foreground: oklch(0.955 0.008 95);
-  --sidebar: oklch(0.178 0.015 150);
-  --sidebar-foreground: oklch(0.945 0.008 95);
-  --destructive: oklch(0.695 0.192 24);
-  --border: oklch(1 0 0 / 12%);
-  --input: oklch(1 0 0 / 16%);
-  --ring: oklch(0.735 0.135 152);
+  --ink: #f1f7f3;
+  --text: #c2d4c9;
+  --muted-ink: #8fa89a;
+  --muted-soft: #7b9687;
 
-  --status-surplus: oklch(0.715 0.148 152);
-  --status-surplus-fg: oklch(0.815 0.135 152);
-  --status-balanced: oklch(0.805 0.138 82);
-  --status-balanced-fg: oklch(0.865 0.125 82);
-  --status-defisit: oklch(0.685 0.188 25);
-  --status-defisit-fg: oklch(0.785 0.165 25);
+  --primary: #39a96f;
+  --primary-foreground: #09150f;
+  --primary-deep: #62ca94;
+  --primary-tint: rgba(57, 169, 111, 0.16);
+  --primary-tint-2: rgba(57, 169, 111, 0.34);
 
-  --seq-1: oklch(0.285 0.042 150);
-  --seq-2: oklch(0.385 0.065 150);
-  --seq-3: oklch(0.505 0.092 150);
-  --seq-4: oklch(0.625 0.115 150);
-  --seq-5: oklch(0.755 0.132 152);
+  --surplus: #2bb06a;
+  --surplus-top: #3cc67d;
+  --surplus-bg: rgba(43, 176, 106, 0.18);
+  --surplus-ink: #72e0a5;
+  --seimbang: #edb52a;
+  --seimbang-top: #f4c64f;
+  --seimbang-bg: rgba(237, 181, 42, 0.18);
+  --seimbang-ink: #f7d579;
+  --defisit: #e04b4b;
+  --defisit-top: #ec6464;
+  --defisit-bg: rgba(224, 75, 75, 0.18);
+  --defisit-ink: #f69c9c;
 
-  --zona-1: oklch(0.685 0.118 188);
-  --zona-1-fg: oklch(0.805 0.105 188);
-  --zona-2: oklch(0.775 0.145 72);
-  --zona-2-fg: oklch(0.855 0.125 72);
-  --zona-3: oklch(0.665 0.145 265);
-  --zona-3-fg: oklch(0.795 0.125 265);
+  --focus-ring: 0 0 0 3px rgba(57, 169, 111, 0.36);
 
-  --hud-bg: oklch(0.202 0.016 150 / 0.88);
-  --hud-border: oklch(1 0 0 / 14%);
-  --hud-shadow: 0 12px 32px -6px oklch(0.05 0.01 150 / 0.55);
+  --background: var(--bg);
+  --foreground: var(--ink);
+  --card: var(--bg-soft);
+  --card-foreground: var(--ink);
+  --popover: var(--bg-muted);
+  --popover-foreground: var(--ink);
+
+  --accent-lime: var(--primary);
+  --accent-lime-foreground: #09150f;
+
+  --secondary: var(--bg-muted);
+  --secondary-foreground: var(--ink);
+  --muted: var(--bg-muted);
+  --muted-foreground: var(--muted-ink);
+  --accent: var(--primary-tint);
+  --accent-foreground: var(--ink);
+  --sidebar: #0e1b14;
+  --sidebar-foreground: var(--ink);
+  --destructive: var(--defisit);
+  --border: var(--line);
+  --input: var(--line-strong);
+  --ring: var(--primary);
+
+  --status-surplus: var(--surplus);
+  --status-surplus-fg: var(--surplus-ink);
+  --status-balanced: var(--seimbang);
+  --status-balanced-fg: var(--seimbang-ink);
+  --status-defisit: var(--defisit);
+  --status-defisit-fg: var(--defisit-ink);
+
+  --seq-1: #163023;
+  --seq-2: #1f4733;
+  --seq-3: #2a6347;
+  --seq-4: #38825d;
+  --seq-5: #4fa97c;
+
+  --zona-1: #4db383;
+  --zona-1-fg: #9ce2bf;
+  --zona-2: #76c89e;
+  --zona-2-fg: #b8ebd0;
+  --zona-3: #8fa89a;
+  --zona-3-fg: #d6e4dc;
+
+  --hud-bg: rgba(17, 32, 24, 0.90);
+  --hud-border: var(--line-strong);
+  --hud-shadow: 0 18px 44px -14px rgba(0, 0, 0, 0.55);
   --hud-backdrop: blur(12px);
 }
 
 @theme inline {
-  --font-display: "Manrope", "Public Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Public Sans", "Manrope", ui-sans-serif, system-ui, sans-serif;
   --font-sans: "Public Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Source Serif 4", Georgia, Cambria, "Times New Roman", serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 
   --color-background: var(--background);
@@ -191,8 +269,8 @@
   }
 
   ::selection {
-    background: color-mix(in oklch, var(--accent-lime) 42%, transparent);
-    color: var(--foreground);
+    background: var(--primary-tint-2);
+    color: var(--ink);
   }
 
   input,
@@ -202,8 +280,9 @@
   }
 
   :focus-visible {
-    outline: 2px solid var(--ring);
+    outline: 2px solid var(--primary);
     outline-offset: 2px;
+    box-shadow: var(--focus-ring);
   }
 }
 
@@ -346,4 +425,146 @@
   background: transparent;
   border: none;
   pointer-events: none;
+}
+
+/* Latar hero Peta Indonesia 3D: gradien hijau-muda lembut ke putih bersih (tanpa glow/blob) */
+.riceguard-hero-surface {
+  background: linear-gradient(180deg, #e3f3e8 0%, #eef8f1 55%, #f8fcf9 100%);
+}
+
+.dark .riceguard-hero-surface {
+  background: linear-gradient(180deg, #0b1510 0%, #102018 56%, #0d1913 100%);
+}
+
+.riceguard-hero-grid {
+  background-image:
+    radial-gradient(circle, rgba(27, 107, 69, 0.14) 1px, transparent 1px),
+    linear-gradient(to right, rgba(225, 236, 228, 0.72) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(225, 236, 228, 0.72) 1px, transparent 1px);
+  background-size: 48px 48px, 48px 48px, 48px 48px;
+  mask-image: radial-gradient(ellipse 84% 72% at 50% 50%, black 34%, transparent 100%);
+}
+
+.dark .riceguard-hero-grid {
+  background-image:
+    radial-gradient(circle, rgba(57, 169, 111, 0.24) 1px, transparent 1px),
+    linear-gradient(to right, rgba(207, 232, 216, 0.08) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(207, 232, 216, 0.08) 1px, transparent 1px);
+}
+
+/* Placeholder aset resmi: bingkai putus-putus + arsir diagonal halus */
+.riceguard-asset-placeholder {
+  border: 2px dashed var(--line-dashed);
+  background-image: repeating-linear-gradient(
+    135deg,
+    #f2f7f3,
+    #f2f7f3 14px,
+    #e8f1ea 14px,
+    #e8f1ea 28px
+  );
+}
+
+.dark .riceguard-asset-placeholder {
+  background-image: repeating-linear-gradient(
+    135deg,
+    #14241c,
+    #14241c 14px,
+    #192d23 14px,
+    #192d23 28px
+  );
+}
+
+/* Chip petunjuk drag disembunyikan pada perangkat tanpa pointer */
+@media (any-pointer: none) {
+  .riceguard-pointer-only {
+    display: none;
+  }
+}
+
+/* Animasi masuk halus untuk blok dashboard */
+@keyframes rg-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.rg-enter {
+  animation: rg-fade-up 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.rg-delay-1 { animation-delay: 60ms; }
+.rg-delay-2 { animation-delay: 120ms; }
+.rg-delay-3 { animation-delay: 180ms; }
+.rg-delay-4 { animation-delay: 240ms; }
+
+/* Animasi aliran data halus untuk diagram Cara Kerja (nonaktif pada prefers-reduced-motion) */
+@keyframes riceguard-flow-dot {
+  0% {
+    transform: translateX(0%);
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(620%);
+    opacity: 0;
+  }
+}
+
+.riceguard-flow-dot {
+  animation: riceguard-flow-dot 2.4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+/* Scroll-reveal & sticky section-stacking untuk bagian beranda */
+[data-reveal] {
+  opacity: 0;
+  transform: translate3d(0, 18px, 0);
+  transition:
+    opacity 560ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 640ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+
+[data-reveal].is-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+/* Efek section saling menimpa (sticky curtain stack) di layar desktop */
+[data-stack-section] {
+  transform-origin: center top;
+  will-change: transform, filter;
+}
+
+/* Matikan animasi jika pengguna memilih reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  [data-reveal] {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+
+  [data-stack-section] {
+    will-change: auto;
+    transform: none !important;
+    filter: none !important;
+  }
 }

@@ -1,10 +1,16 @@
 import { useEffect, useRef, useState, type ReactNode } from "react"
 import L from "leaflet"
 import "leaflet/dist/leaflet.css"
-import { Layers, RotateCcw } from "lucide-react"
+import { Check, ChevronDown, Layers, RotateCcw } from "lucide-react"
 import { MapContainer, TileLayer, ZoomControl, useMap } from "react-leaflet"
 
 import { Button } from "@/components/ui/button"
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu"
 import type { BasemapId } from "@/features/map/mapData"
 import { useTema } from "@/hooks/useTema"
 import { cn } from "@/lib/utils"
@@ -203,23 +209,43 @@ export function BasemapSelect({
   onChange: (value: BasemapId) => void
   className?: string
 }) {
+  const activeLabel = BASEMAP_OPTIONS.find((opt) => opt.id === value)?.label ?? "Pilih tema peta"
+
   return (
-    <label className={cn("flex items-center gap-1.5", className)}>
-      <span className="sr-only">Pilih tema peta</span>
-      <Layers aria-hidden="true" className="size-3.5 shrink-0 text-primary" />
-      <select
-        aria-label="Pilih tema peta"
-        className="h-9 min-w-0 rounded-full border border-(--hud-border) bg-card px-3 text-xs font-medium text-foreground focus-visible:outline-2 focus-visible:outline-ring"
-        onChange={(e) => onChange(e.target.value as BasemapId)}
-        value={value}
-      >
-        {BASEMAP_OPTIONS.map((opt) => (
-          <option key={opt.id} value={opt.id}>
-            {opt.label}
-          </option>
-        ))}
-      </select>
-    </label>
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <button
+          aria-label="Pilih tema peta"
+          className={cn(
+            "inline-flex h-9 items-center gap-2 rounded-full border border-(--hud-border) bg-(--hud-bg) px-3 text-xs font-medium text-foreground shadow-(--hud-shadow) backdrop-blur-md transition-colors hover:bg-card focus-visible:outline-2 focus-visible:outline-ring",
+            className,
+          )}
+          type="button"
+        >
+          <Layers aria-hidden="true" className="size-3.5 shrink-0 text-primary" />
+          <span className="truncate">{activeLabel}</span>
+          <ChevronDown aria-hidden="true" className="size-3.5 shrink-0 text-muted-foreground" />
+        </button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" className="z-[500] w-48">
+        {BASEMAP_OPTIONS.map((opt) => {
+          const selected = opt.id === value
+          return (
+            <DropdownMenuItem
+              className={cn(
+                "flex items-center justify-between text-xs",
+                selected && "bg-accent font-semibold text-accent-foreground",
+              )}
+              key={opt.id}
+              onClick={() => onChange(opt.id)}
+            >
+              <span>{opt.label}</span>
+              {selected ? <Check aria-hidden="true" className="size-3.5 text-primary" /> : null}
+            </DropdownMenuItem>
+          )
+        })}
+      </DropdownMenuContent>
+    </DropdownMenu>
   )
 }
 
@@ -307,7 +333,7 @@ export function BaseMap({
       </MapContainer>
 
       {showBasemapSelector ? (
-        <div className="pointer-events-auto absolute top-3 right-3 z-[450] rounded-full border border-(--hud-border) bg-(--hud-bg) p-0.5 shadow-(--hud-shadow) backdrop-blur-md">
+        <div className="pointer-events-auto absolute top-3 right-3 z-[450]">
           <BasemapSelect onChange={setBasemap} value={activeBasemap} />
         </div>
       ) : null}
