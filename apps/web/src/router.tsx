@@ -1,5 +1,12 @@
-import { lazy, Suspense } from "react"
-import { createBrowserRouter, Link, Outlet, RouterProvider } from "react-router-dom"
+import { lazy, Suspense, useEffect, useLayoutEffect, useRef } from "react"
+import {
+  createBrowserRouter,
+  Link,
+  Outlet,
+  RouterProvider,
+  useLocation,
+  useNavigationType,
+} from "react-router-dom"
 
 import { AppShellLayout } from "@/components/layout/AppShellLayout"
 import { LandingLayout } from "@/components/layout/LandingLayout"
@@ -128,51 +135,166 @@ function AdminNotFound() {
   )
 }
 
+const scrollPositions = new Map<string, number>()
+
+function scrollToHashTarget(hash: string): boolean {
+  if (!hash) return false
+  try {
+    const id = decodeURIComponent(hash.slice(1))
+    const target = id ? document.getElementById(id) : null
+    if (!target) return false
+    target.scrollIntoView({ behavior: "auto" })
+    return true
+  } catch {
+    return false
+  }
+}
+
+/**
+ * Mengelola posisi scroll antar-rute SPA:
+ * - Navigasi tautan/menu baru (`PUSH`/`REPLACE` ganti rute): reset instan ke paling atas `(0, 0)` atau target `#hash`.
+ * - Tombol Back/Forward browser (`POP`): kembalikan posisi scroll sebelumnya untuk entri history tersebut.
+ * - Perubahan query filter/tahun di pathname yang sama: pertahankan posisi scroll saat ini.
+ */
+function ScrollManager() {
+  const { pathname, search, hash, key } = useLocation()
+  const navigationType = useNavigationType()
+  const isInitialMountRef = useRef(true)
+  const prevPathRef = useRef(pathname)
+  const prevSearchRef = useRef(search)
+  const currentKeyRef = useRef(key)
+
+  useEffect(() => {
+    if ("scrollRestoration" in window.history) {
+      window.history.scrollRestoration = "manual"
+    }
+    const handleScroll = () => {
+      const activeKey = currentKeyRef.current
+      if (!scrollPositions.has(activeKey) && scrollPositions.size >= 100) {
+        const oldestKey = scrollPositions.keys().next().value
+        if (oldestKey !== undefined) scrollPositions.delete(oldestKey)
+      }
+      scrollPositions.set(activeKey, window.scrollY)
+    }
+    window.addEventListener("scroll", handleScroll, { passive: true })
+    return () => {
+      window.removeEventListener("scroll", handleScroll)
+      if ("scrollRestoration" in window.history) {
+        window.history.scrollRestoration = "auto"
+      }
+    }
+  }, [])
+
+  useLayoutEffect(() => {
+    const isInitialMount = isInitialMountRef.current
+    const prevPath = prevPathRef.current
+    const prevSearch = prevSearchRef.current
+
+    isInitialMountRef.current = false
+    prevPathRef.current = pathname
+    prevSearchRef.current = search
+    currentKeyRef.current = key
+
+    if (isInitialMount && !hash) return
+
+    // Pertahankan posisi scroll saat hanya query parameter (?tahun=, filter tabel/peta) yang berubah.
+    if (!isInitialMount && prevPath === pathname) {
+      if (prevSearch !== search || (pathname === "/" && !hash)) return
+    }
+
+    if (navigationType === "POP") {
+      const savedY = scrollPositions.get(key)
+      if (typeof savedY === "number") {
+        window.scrollTo({ top: savedY, left: 0, behavior: "instant" as ScrollBehavior })
+        return
+      }
+    }
+
+    if (hash) {
+      if (scrollToHashTarget(hash)) return
+      window.scrollTo({ top: 0, left: 0, behavior: "instant" as ScrollBehavior })
+      // Pantau sementara jika target `#hash` baru dirender setelah lazy-chunk / fetch selesai.
+      const observer = new MutationObserver(() => {
+        if (scrollToHashTarget(hash)) {
+          observer.disconnect()
+          window.clearTimeout(timerId)
+        }
+      })
+      observer.observe(document.body, { childList: true, subtree: true })
+      const timerId = window.setTimeout(() => observer.disconnect(), 1500)
+      return () => {
+        observer.disconnect()
+        window.clearTimeout(timerId)
+      }
+    }
+
+    window.scrollTo({ top: 0, left: 0, behavior: "instant" as ScrollBehavior })
+  }, [pathname, search, hash, key, navigationType])
+
+  return null
+}
+
+function RootLayout() {
+  return (
+    <>
+      <ScrollManager />
+      <Suspense fallback={<Fallback />}>
+        <Outlet />
+      </Suspense>
+    </>
+  )
+}
+
 const router = createBrowserRouter([
   {
-    element: <AdminSessionBoundary />,
+    element: <RootLayout />,
     children: [
-      { path: "/admin/login", element: <AdminLoginPage /> },
       {
-        path: "/admin",
-        element: <AdminLayout />,
+        element: <AdminSessionBoundary />,
         children: [
-          { index: true, element: <AdminDashboardPage /> },
-          { path: "versi", element: <AdminVersionsPage /> },
-          { path: "versi/baru", element: <AdminUploadWizardPage /> },
-          { path: "versi/:id", element: <AdminVersionDetailPage /> },
-          { path: "konten", element: <AdminContentPage /> },
-          { path: "log", element: <AdminAuditLogPage /> },
-          { path: "*", element: <AdminNotFound /> },
+          { path: "/admin/login", element: <AdminLoginPage /> },
+          {
+            path: "/admin",
+            element: <AdminLayout />,
+            children: [
+              { index: true, element: <AdminDashboardPage /> },
+              { path: "versi", element: <AdminVersionsPage /> },
+              { path: "versi/baru", element: <AdminUploadWizardPage /> },
+              { path: "versi/:id", element: <AdminVersionDetailPage /> },
+              { path: "konten", element: <AdminContentPage /> },
+              { path: "log", element: <AdminAuditLogPage /> },
+              { path: "*", element: <AdminNotFound /> },
+            ],
+          },
         ],
       },
-    ],
-  },
-  {
-    path: "/",
-    element: <LandingLayout />,
-    children: [{ index: true, element: <LandingPage /> }],
-  },
-  {
-    element: <AppShellLayout mode="full-canvas" />,
-    children: [
-      { path: "/peta", element: <PetaPage /> },
-      { path: "/distribusi", element: <DistribusiPage /> },
-    ],
-  },
-  {
-    element: <AppShellLayout mode="standard" />,
-    children: [
-      { path: "/dashboard", element: <DashboardPage /> },
-      { path: "/analisis", element: <AnalisisPage /> },
-      { path: "/analisis/:kode", element: <AnalisisPage /> },
-      { path: "/rekomendasi", element: <RekomendasiPage /> },
-      { path: "/rekomendasi/simulasi", element: <RekomendasiPage /> },
-      { path: "/tren", element: <TrenPage /> },
-      { path: "/data", element: <DataPage /> },
-      { path: "/laporan", element: <LaporanPage /> },
-      { path: "/prediksi", element: <PrediksiPage /> },
-      { path: "*", element: <PublicNotFound /> },
+      {
+        path: "/",
+        element: <LandingLayout />,
+        children: [{ index: true, element: <LandingPage /> }],
+      },
+      {
+        element: <AppShellLayout mode="full-canvas" />,
+        children: [
+          { path: "/peta", element: <PetaPage /> },
+          { path: "/distribusi", element: <DistribusiPage /> },
+        ],
+      },
+      {
+        element: <AppShellLayout mode="standard" />,
+        children: [
+          { path: "/dashboard", element: <DashboardPage /> },
+          { path: "/analisis", element: <AnalisisPage /> },
+          { path: "/analisis/:kode", element: <AnalisisPage /> },
+          { path: "/rekomendasi", element: <RekomendasiPage /> },
+          { path: "/rekomendasi/simulasi", element: <RekomendasiPage /> },
+          { path: "/tren", element: <TrenPage /> },
+          { path: "/data", element: <DataPage /> },
+          { path: "/laporan", element: <LaporanPage /> },
+          { path: "/prediksi", element: <PrediksiPage /> },
+          { path: "*", element: <PublicNotFound /> },
+        ],
+      },
     ],
   },
 ])
