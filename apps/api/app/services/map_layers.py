@@ -12,6 +12,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.core.errors import AppError
+from app.core.rounding import format_angka_id
 from app.db.models import DatasetVersion, Province, ProvinceStat
 
 LAYER_VALID = ("status", "produksi", "kebutuhan", "zona_het", "kepadatan")
@@ -35,11 +36,6 @@ ZONA_TOKEN = {
 }
 
 ZONA_POLA = {"I": "solid", "II": "garis", "III": "titik"}
-
-
-def _angka(nilai: float) -> str:
-    """Format id-ID tanpa desimal: 1234.5 -> '1.235'."""
-    return f"{nilai:,.0f}".replace(",", ".")
 
 
 def _kuantil(terurut: list[float], q: float) -> float:
@@ -71,7 +67,7 @@ def quantile_classes(seri: list[float], n: int = 5) -> list[dict]:
             {
                 "min": hanya,
                 "max": hanya,
-                "label": f"{_angka(hanya)} ton",
+                "label": f"{format_angka_id(hanya, 0)} ton",
                 "color_token": SEQ_TOKENS[-1],
             }
         ]
@@ -84,7 +80,11 @@ def quantile_classes(seri: list[float], n: int = 5) -> list[dict]:
             len(SEQ_TOKENS) - 1,
             round((i / max(1, jumlah - 1)) * (len(SEQ_TOKENS) - 1)),
         )
-        label = f"< {_angka(atas)} ton" if i == 0 else f"{_angka(bawah)} – {_angka(atas)} ton"
+        label = (
+            f"< {format_angka_id(atas, 0)} ton"
+            if i == 0
+            else f"{format_angka_id(bawah, 0)} – {format_angka_id(atas, 0)} ton"
+        )
         classes.append(
             {
                 "min": bawah,
@@ -183,8 +183,8 @@ def _layer_zona_het(baris) -> dict:
             "key": zona,
             "label": (
                 f"Zona {zona} "
-                f"(Med Rp{_angka(HET_ZONA_TARIF[zona]['medium'])} · "
-                f"Prem Rp{_angka(HET_ZONA_TARIF[zona]['premium'])})"
+                f"(Med Rp{format_angka_id(HET_ZONA_TARIF[zona]['medium'], 0)} · "
+                f"Prem Rp{format_angka_id(HET_ZONA_TARIF[zona]['premium'], 0)})"
             ),
             "color_token": ZONA_TOKEN[zona],
             "pola": ZONA_POLA[zona],

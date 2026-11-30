@@ -37,11 +37,6 @@ class ResponseCache:
                 del self._data[tertua]
             self._data[key] = (time.monotonic(), nilai)
 
-    def clear_version(self, version_id) -> None:
-        with self._lock:
-            for k in [k for k in self._data if k[1] == version_id]:
-                del self._data[k]
-
     def clear_all(self) -> None:
         with self._lock:
             self._data.clear()

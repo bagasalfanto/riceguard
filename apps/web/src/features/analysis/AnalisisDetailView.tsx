@@ -1,15 +1,12 @@
 import { useEffect, useMemo, useRef } from "react"
 import {
   AlertCircle,
-  ArrowDownRight,
   ArrowLeft,
   ArrowRight,
-  ArrowUpRight,
   Calculator,
   ChevronRight,
   Info,
   MapPin,
-  Minus,
   Network,
   Scale,
   Sprout,
@@ -35,6 +32,7 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Progress } from "@/components/ui/progress"
 import { Skeleton } from "@/components/ui/skeleton"
+import { StatusIcon } from "@/components/ui/StatusIcon"
 import {
   Table,
   TableBody,
@@ -89,12 +87,6 @@ function formatHistoryAxisTick(val: number, maxTon: number): string {
   if (maxTon > 0 && maxTon < 1_000) return formatAngka(ribu, 2)
   if (maxTon > 0 && maxTon < 10_000) return formatAngka(ribu, 1)
   return formatAngka(ribu, 0)
-}
-
-function StatusIcon({ status }: { status: string }) {
-  if (status === "surplus") return <ArrowUpRight aria-hidden="true" className="size-3.5" />
-  if (status === "balanced") return <Minus aria-hidden="true" className="size-3.5" />
-  return <ArrowDownRight aria-hidden="true" className="size-3.5" />
 }
 
 function MetricInfo({ item }: { item?: MetricGlossaryItem }) {

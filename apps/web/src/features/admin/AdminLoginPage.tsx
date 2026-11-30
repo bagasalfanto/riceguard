@@ -5,12 +5,11 @@ import {
   Loader2,
   Lock,
   LogOut,
-  Moon,
   ShieldAlert,
-  Sun,
 } from "lucide-react"
 import { Link, Navigate, useLocation } from "react-router-dom"
 
+import { ThemeToggle } from "@/components/layout/ThemeToggle"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -19,7 +18,6 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { RiceGuardLogo } from "@/components/ui/RiceGuardLogo"
 import { useAdminSession } from "@/hooks/useAdminSession"
-import { useTema } from "@/hooks/useTema"
 
 interface LocationState {
   from?: string
@@ -31,7 +29,6 @@ export function AdminLoginPage() {
   const state = (location.state as LocationState | null) ?? null
   const { isConfigured, status, session, authError, signIn, signOut, clearAuthError } =
     useAdminSession()
-  const { tema, toggle } = useTema()
 
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
@@ -65,31 +62,11 @@ export function AdminLoginPage() {
 
   const displayError = formError ?? authError ?? state?.reason ?? null
   const isChecking = status === "loading" || status === "checking"
-  const gelap = tema === "gelap"
 
   return (
     <div className="relative flex min-h-svh flex-col bg-background text-foreground">
       <header className="flex items-center justify-end px-4 py-4 sm:px-6">
-        <Button
-          aria-label={gelap ? "Aktifkan tema terang" : "Aktifkan tema gelap"}
-          className="rounded-full transition-colors duration-150"
-          onClick={toggle}
-          size="sm"
-          type="button"
-          variant="outline"
-        >
-          {gelap ? (
-            <>
-              <Sun aria-hidden="true" className="size-4" />
-              <span>Terang</span>
-            </>
-          ) : (
-            <>
-              <Moon aria-hidden="true" className="size-4" />
-              <span>Gelap</span>
-            </>
-          )}
-        </Button>
+        <ThemeToggle showLabel variant="outline" />
       </header>
 
       <main className="flex flex-1 flex-col items-center justify-center px-4 pb-12 pt-2">

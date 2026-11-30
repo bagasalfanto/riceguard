@@ -6,7 +6,7 @@ Panduan tambahan untuk berkas di `apps/api/` dan `packages/riceguard_calc/`. Atu
 
 - **Router HTTP** (`app/routers/publik/`, `app/routers/admin/`): validasi query/body via Pydantic + FastAPI `Depends`, lalu delegasikan ke `app/services/`. **Dilarang menulis rumus** di router.
 - **Schema** (`app/schemas/`): model Pydantic v2 request/response. PATCH input wajib memakai `ConfigDict(extra="forbid")` agar kolom turunan ditolak.
-- **Service** (`app/services/`): logika domain, query SQLAlchemy 2, cache (`app/core/cache.py`), komposisi ekspor/PDF. Service hitung/DB tidak boleh memanggil HTTP eksternal (kecuali `storage.py` dan `forecast.py`).
+- **Service** (`app/services/`): logika domain, query SQLAlchemy 2, cache (`app/core/cache.py`), komposisi ekspor/PDF. Service hitung/DB tidak boleh memanggil HTTP eksternal (kecuali `storage.py`, `forecast.py`, dan `cdn.py`).
 - **Model DB** (`app/db/models.py`): pemetaan 1:1 terhadap `supabase/migrations/0001_init.sql` (SQL murni, **tanpa Alembic**).
 - **Paket hitung** (`../../packages/riceguard_calc/src/riceguard_calc/`): satu-satunya sumber rumus `build`, `klasifikasi`, `match`, `match_detail`, `haversine_km`, dan parser `ingest`.
 

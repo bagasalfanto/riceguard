@@ -14,10 +14,11 @@ import { selectTopFlows } from "@/components/hero/indonesiaProjection"
 import { StaticFlowMapSvg } from "@/components/hero/StaticFlowMapSvg"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
+import { StatusIcon } from "@/components/ui/StatusIcon"
 import type { DistributionFlow, ProvinceGeoJSON, ProvinceRecord } from "@/features/map/mapData"
 import { useTema } from "@/hooks/useTema"
 import { formatAngka, formatTon } from "@/lib/format"
-import { tampilanStatus, type StatusProvinsi } from "@/lib/status"
+import { tampilanStatus } from "@/lib/status"
 import type { SummaryStatus } from "@/lib/tipe-api"
 import { cn } from "@/lib/utils"
 
@@ -86,12 +87,6 @@ function extractOneLineLead(text: string): string {
     return cleaned.slice(0, firstPeriod + 1)
   }
   return cleaned
-}
-
-function StatusDirectionIcon({ status, className }: { status: StatusProvinsi; className?: string }) {
-  if (status === "surplus") return <ArrowUpRight aria-hidden="true" className={className} />
-  if (status === "balanced") return <Minus aria-hidden="true" className={className} />
-  return <ArrowDownRight aria-hidden="true" className={className} />
 }
 
 /** Garis kontur kartografi & khatulistiwa sangat halus di latar belakang agar tidak terasa polos. */
@@ -421,7 +416,7 @@ export function RiceFlowHero({
               className={cn("shrink-0 gap-1 px-2 py-0.5 text-[10px]", hoveredDetail.statusInfo.kelas)}
               variant="outline"
             >
-              <StatusDirectionIcon className="size-3" status={hoveredDetail.record.status} />
+              <StatusIcon className="size-3" status={hoveredDetail.record.status} />
               <span>{hoveredDetail.statusInfo.label}</span>
             </Badge>
           </div>

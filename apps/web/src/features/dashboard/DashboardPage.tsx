@@ -9,7 +9,6 @@ import {
   Globe2,
   Layers,
   Map as MapIcon,
-  Minus,
   Scale,
   Users,
   Wheat,
@@ -36,6 +35,7 @@ import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Skeleton } from "@/components/ui/skeleton"
+import { StatusIcon } from "@/components/ui/StatusIcon"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import {
   useProvinces,
@@ -84,12 +84,6 @@ const PALET_PULAU = [
   { color: "var(--seq-1)", labelFill: "var(--foreground)" },
   { color: "var(--muted-foreground)", labelFill: "var(--background)" },
 ] as const
-
-function StatusIcon({ status }: { status: StatusProvinsi }) {
-  if (status === "surplus") return <ArrowUpRight aria-hidden="true" className="size-3" />
-  if (status === "balanced") return <Minus aria-hidden="true" className="size-3" />
-  return <ArrowDownRight aria-hidden="true" className="size-3" />
-}
 
 /** Format ringkas: 34.690.959 → "34,7 juta ton" */
 function formatRingkasTon(nilai: number, opsi: { withSign?: boolean } = {}): string {
@@ -843,7 +837,7 @@ export function DashboardPage() {
                         )}
                         variant="outline"
                       >
-                        <StatusIcon status={status} />
+                        <StatusIcon className="size-3" status={status} />
                         <span>
                           {info.label} {formatAngka(data.jumlah_status[status])}
                         </span>

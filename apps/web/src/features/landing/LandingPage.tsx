@@ -1,7 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react"
 import { useQuery } from "@tanstack/react-query"
-import type { GeoProjection } from "d3-geo"
-import type { Geometry, Position } from "geojson"
 import {
   AlertCircle,
   ArrowDownRight,
@@ -11,13 +9,13 @@ import {
   Calculator,
   Database,
   ExternalLink,
-  Minus,
   Scale,
 } from "lucide-react"
 import { Link, useNavigate } from "react-router-dom"
 
 import {
   createIndonesiaProjection,
+  geometryToSvgPath,
   MAP_SVG_HEIGHT,
   MAP_SVG_WIDTH,
 } from "@/components/hero/indonesiaProjection"
@@ -27,6 +25,7 @@ import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { CountUp } from "@/components/ui/CountUp"
 import { Skeleton } from "@/components/ui/skeleton"
+import { StatusIcon } from "@/components/ui/StatusIcon"
 import { LandingFooter } from "@/features/landing/LandingFooter"
 import { useLandingParallax } from "@/features/landing/useLandingParallax"
 import {
@@ -131,12 +130,6 @@ function SectionPill({ label, id }: { label: string; id?: string }) {
   )
 }
 
-function StatusIcon({ status, className }: { status: StatusProvinsi; className?: string }) {
-  if (status === "surplus") return <ArrowUpRight aria-hidden="true" className={className} />
-  if (status === "balanced") return <Minus aria-hidden="true" className={className} />
-  return <ArrowDownRight aria-hidden="true" className={className} />
-}
-
 function toJutaTonNumber(nilai: number): number {
   if (!Number.isFinite(nilai)) return 0
   return Math.round((nilai / 1_000_000) * 100) / 100
@@ -154,29 +147,6 @@ function parseLimitationPoints(body: string): string[] {
     .map((sentence) => sentence.trim())
     .filter(Boolean)
     .slice(0, 5)
-}
-
-function ringsToSvgPath(rings: Position[][], projection: GeoProjection): string {
-  let out = ""
-  for (const ring of rings) {
-    let first = true
-    for (const coord of ring) {
-      const pt = projection([coord[0], coord[1]])
-      if (!pt || !Number.isFinite(pt[0]) || !Number.isFinite(pt[1])) continue
-      out += `${first ? "M" : "L"}${pt[0].toFixed(1)},${pt[1].toFixed(1)}`
-      first = false
-    }
-    if (!first) out += "Z"
-  }
-  return out
-}
-
-function geometryToSvgPath(geometry: Geometry, projection: GeoProjection): string {
-  if (geometry.type === "Polygon") return ringsToSvgPath(geometry.coordinates, projection)
-  if (geometry.type === "MultiPolygon") {
-    return geometry.coordinates.map((poly) => ringsToSvgPath(poly, projection)).join("")
-  }
-  return ""
 }
 
 /**

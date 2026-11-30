@@ -16,6 +16,8 @@ from typing import TYPE_CHECKING, Any
 
 from jinja2 import Environment, FileSystemLoader, select_autoescape
 
+from app.core.rounding import format_angka_id
+
 if TYPE_CHECKING:
     from matplotlib.figure import Figure
 
@@ -113,11 +115,7 @@ def fmt_id(nilai: float | int | None, desimal: int = 2) -> str:
     """Format angka gaya Indonesia (pemisah ribuan titik, desimal koma)."""
     if nilai is None:
         return "-"
-    num = float(nilai)
-    if desimal <= 0:
-        return f"{num:,.0f}".replace(",", ".")
-    formatted = f"{num:,.{desimal}f}"
-    return formatted.replace(",", "_").replace(".", ",").replace("_", ".")
+    return format_angka_id(nilai, desimal)
 
 
 def fmt_int(nilai: float | int | None) -> str:

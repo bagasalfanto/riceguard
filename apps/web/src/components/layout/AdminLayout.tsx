@@ -8,14 +8,13 @@ import {
   LayoutDashboard,
   LogOut,
   Menu,
-  Moon,
   ShieldAlert,
-  Sun,
   Upload,
   UserCheck,
 } from "lucide-react"
 import { Link, NavLink, Navigate, Outlet, useLocation } from "react-router-dom"
 
+import { ThemeToggle } from "@/components/layout/ThemeToggle"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -24,7 +23,6 @@ import { Separator } from "@/components/ui/separator"
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet"
 import { Skeleton } from "@/components/ui/skeleton"
 import { useAdminSession } from "@/hooks/useAdminSession"
-import { useTema } from "@/hooks/useTema"
 import { cn } from "@/lib/utils"
 
 interface AdminNavItem {
@@ -75,27 +73,6 @@ function AdminNavLinks({ onNavigate }: { onNavigate?: () => void }) {
         )
       })}
     </nav>
-  )
-}
-
-function ToggleTemaButton() {
-  const { tema, toggle } = useTema()
-  const gelap = tema === "gelap"
-  return (
-    <Button
-      aria-label={gelap ? "Aktifkan tema terang" : "Aktifkan tema gelap"}
-      className="rounded-full"
-      onClick={toggle}
-      size="icon"
-      type="button"
-      variant="ghost"
-    >
-      {gelap ? (
-        <Sun aria-hidden="true" className="size-4" />
-      ) : (
-        <Moon aria-hidden="true" className="size-4" />
-      )}
-    </Button>
   )
 }
 
@@ -197,7 +174,7 @@ export function AdminLayout() {
               Admin
             </Badge>
           </Link>
-          <ToggleTemaButton />
+          <ThemeToggle />
         </div>
 
         <div className="flex-1 overflow-y-auto px-3 py-4">
@@ -313,7 +290,7 @@ export function AdminLayout() {
             >
               <span className="truncate">{namaAdmin}</span>
             </Badge>
-            <ToggleTemaButton />
+            <ThemeToggle />
           </div>
         </header>
 

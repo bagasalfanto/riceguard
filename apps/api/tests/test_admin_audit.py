@@ -1,19 +1,13 @@
 """Tes GET /api/v1/admin/audit-log: 9 aksi, filter, paginasi, dan insert-only (T10.8)."""
 from __future__ import annotations
 
-import uuid
-from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
-import jwt
-from app.core.config import Settings
-from app.db.models import Admin, DatasetVersion, DataSource
-from sqlalchemy import select, text
+from app.db.models import DatasetVersion, DataSource
+from sqlalchemy import select
 
 REPO = Path(__file__).resolve().parents[3]
 RAW = REPO / "dataset" / "raw"
-_SECRET = "rahasia-jwt-admin-audit-test-32ch"
-_ISSUER = "https://contoh.supabase.co/auth/v1"
 
 ALL_NINE_ACTIONS = {
     "upload",
@@ -28,34 +22,6 @@ ALL_NINE_ACTIONS = {
 }
 
 
-def _auth_headers(db, monkeypatch) -> tuple[dict[str, str], uuid.UUID]:
-    uid = uuid.uuid4()
-    db.execute(text("INSERT INTO auth.users (id) VALUES (:uid) ON CONFLICT DO NOTHING"), {"uid": uid})
-    db.add(Admin(user_id=uid, nama="Admin Audit"))
-    db.flush()
-
-    monkeypatch.setattr(
-        "app.core.security.get_settings",
-        lambda: Settings(
-            database_url="postgresql://x",
-            supabase_url="https://contoh.supabase.co",
-            supabase_jwt_secret=_SECRET,
-        ),
-    )
-    now = datetime.now(UTC)
-    tok = jwt.encode(
-        {
-            "sub": str(uid),
-            "aud": "authenticated",
-            "iss": _ISSUER,
-            "exp": int((now + timedelta(hours=1)).timestamp()),
-        },
-        _SECRET,
-        algorithm="HS256",
-    )
-    return {"Authorization": f"Bearer {tok}"}, uid
-
-
 def _raw_files() -> dict[str, tuple[str, bytes, str]]:
     return {
         "produksi": ("produksi_2025.txt", (RAW / "produksi_2025.txt").read_bytes(), "text/plain"),
@@ -64,8 +30,8 @@ def _raw_files() -> dict[str, tuple[str, bytes, str]]:
     }
 
 
-def test_semua_9_aksi_tercatat_filter_dan_insert_only(client, db, monkeypatch):
-    headers, uid = _auth_headers(db, monkeypatch)
+def test_semua_9_aksi_tercatat_filter_dan_insert_only(client, db, admin_auth, monkeypatch):
+    headers, uid = admin_auth(nama="Admin Audit")
     monkeypatch.setattr("app.routers.admin.versions.upload_raw_object", lambda *a, **kw: None)
 
     v1 = db.scalars(
@@ -140,7 +106,7 @@ def test_semua_9_aksi_tercatat_filter_dan_insert_only(client, db, monkeypatch):
     body = r_all.json()
     assert body["total"] >= 9
     actions_found = {item["action"] for item in body["items"]}
-    assert ALL_NINE_ACTIONS <= actions_found
+    assert actions_found >= ALL_NINE_ACTIONS
     assert all(item["actor_nama"] == "Admin Audit" for item in body["items"])
 
     for action in ALL_NINE_ACTIONS:

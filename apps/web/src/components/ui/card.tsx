@@ -1,7 +1,7 @@
 import * as React from "react"
 import { cn } from "@/lib/utils"
 
-export type CardDensity = "default" | "compact" | "flush"
+type CardDensity = "default" | "compact" | "flush"
 
 function Card({
   className,
@@ -85,23 +85,9 @@ function CardContent({ className, ...props }: React.ComponentProps<"div">) {
   )
 }
 
-function CardFooter({ className, ...props }: React.ComponentProps<"div">) {
-  return (
-    <div
-      data-slot="card-footer"
-      className={cn(
-        "flex items-center px-6 [.border-t]:pt-6 group-data-[density=compact]/card:px-4 group-data-[density=compact]/card:[.border-t]:pt-3 group-data-[density=flush]/card:px-5 group-data-[density=flush]/card:py-3 group-data-[density=flush]/card:[.border-t]:pt-3",
-        className,
-      )}
-      {...props}
-    />
-  )
-}
-
 export {
   Card,
   CardHeader,
-  CardFooter,
   CardTitle,
   CardAction,
   CardDescription,

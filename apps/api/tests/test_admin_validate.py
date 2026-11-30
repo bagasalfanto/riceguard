@@ -1,51 +1,17 @@
 """Tes POST /api/v1/admin/versions/validate (dry-run tanpa menulis DB/Storage, T10.3)."""
 from __future__ import annotations
 
-import uuid
-from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
-import jwt
 import pandas as pd
 import pytest
-from app.core.config import Settings
 from app.core.errors import AppError
-from app.db.models import Admin, DatasetVersion
+from app.db.models import DatasetVersion
 from app.services.ingest import sanitize_upload_filename
-from sqlalchemy import func, select, text
+from sqlalchemy import func, select
 
 REPO = Path(__file__).resolve().parents[3]
 RAW = REPO / "dataset" / "raw"
-_SECRET = "rahasia-jwt-admin-validate-test-32c"
-_ISSUER = "https://contoh.supabase.co/auth/v1"
-
-
-def _auth_headers(db, monkeypatch) -> dict[str, str]:
-    uid = uuid.uuid4()
-    db.execute(text("INSERT INTO auth.users (id) VALUES (:uid) ON CONFLICT DO NOTHING"), {"uid": uid})
-    db.add(Admin(user_id=uid, nama="Admin Validate"))
-    db.flush()
-
-    monkeypatch.setattr(
-        "app.core.security.get_settings",
-        lambda: Settings(
-            database_url="postgresql://x",
-            supabase_url="https://contoh.supabase.co",
-            supabase_jwt_secret=_SECRET,
-        ),
-    )
-    now = datetime.now(UTC)
-    tok = jwt.encode(
-        {
-            "sub": str(uid),
-            "aud": "authenticated",
-            "iss": _ISSUER,
-            "exp": int((now + timedelta(hours=1)).timestamp()),
-        },
-        _SECRET,
-        algorithm="HS256",
-    )
-    return {"Authorization": f"Bearer {tok}"}
 
 
 def _raw_files(*, include_ref: bool = True) -> dict[str, tuple[str, bytes, str]]:
@@ -74,8 +40,8 @@ def test_unit_sanitize_upload_filename_ekstensi():
         assert err.value.code == "INVALID_PARAMS"
 
 
-def test_admin_validate_regresi_identik_dataset_v1_dan_tanpa_tulis_db(client, db, monkeypatch):
-    headers = _auth_headers(db, monkeypatch)
+def test_admin_validate_regresi_identik_dataset_v1_dan_tanpa_tulis_db(client, db, admin_auth):
+    headers, _ = admin_auth(nama="Admin Validate")
     count_before = db.scalar(select(func.count()).select_from(DatasetVersion))
 
     r = client.post(
@@ -123,8 +89,8 @@ def test_admin_validate_regresi_identik_dataset_v1_dan_tanpa_tulis_db(client, db
     assert db.scalar(select(func.count()).select_from(DatasetVersion)) == count_before
 
 
-def test_admin_validate_ukuran_melebihi_batas_413_dan_gagal_validasi_422(client, db, monkeypatch):
-    headers = _auth_headers(db, monkeypatch)
+def test_admin_validate_ukuran_melebihi_batas_413_dan_gagal_validasi_422(client, db, admin_auth):
+    headers, _ = admin_auth(nama="Admin Validate")
     count_before = db.scalar(select(func.count()).select_from(DatasetVersion))
 
     oversized = b"x" * (2 * 1024 * 1024 + 10)

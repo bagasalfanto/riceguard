@@ -2,7 +2,6 @@ import { useState, type ChangeEvent, type DragEvent } from "react"
 import { useQueryClient } from "@tanstack/react-query"
 import {
   AlertCircle,
-  AlertTriangle,
   ArrowLeft,
   ArrowRight,
   Check,
@@ -36,18 +35,14 @@ import {
 } from "@/components/ui/table"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Textarea } from "@/components/ui/textarea"
+import { ValidationRuleList } from "@/features/admin/ValidationRuleList"
 import {
   invalidateDatasetQueries,
-  VALIDATION_STYLE,
   type AdminCreateVersionResponse,
   type AdminValidateResponse,
   type AdminVersionItem,
 } from "@/features/admin/adminData"
-import {
-  formatValidationDetail,
-  type ValidationRuleItem,
-  type ValidationRuleStatus,
-} from "@/features/data/dataTransparencyData"
+import type { ValidationRuleItem } from "@/features/data/dataTransparencyData"
 import { ApiError, apiPostForm } from "@/lib/api"
 import { formatAngka, formatJiwa, formatKm, formatPersen, formatTon } from "@/lib/format"
 import { tampilanStatus } from "@/lib/status"
@@ -127,32 +122,6 @@ function extractValidationRulesFromDetails(details: unknown): ValidationRuleItem
     return filterRuleItems(record.validasi.aturan)
   }
   return []
-}
-
-function RuleStatusBadge({ status }: { status: ValidationRuleStatus }) {
-  const style = VALIDATION_STYLE[status]
-  if (status === "lulus") {
-    return (
-      <Badge className={style.badgeClass} variant="outline">
-        <CheckCircle2 aria-hidden="true" className="size-3" />
-        {style.label}
-      </Badge>
-    )
-  }
-  if (status === "peringatan") {
-    return (
-      <Badge className={style.badgeClass} variant="outline">
-        <AlertTriangle aria-hidden="true" className="size-3" />
-        {style.label}
-      </Badge>
-    )
-  }
-  return (
-    <Badge className={style.badgeClass} variant="outline">
-      <XCircle aria-hidden="true" className="size-3" />
-      {style.label}
-    </Badge>
-  )
 }
 
 export function AdminUploadWizardPage() {
@@ -589,48 +558,7 @@ export function AdminUploadWizardPage() {
                 </Alert>
 
                 {validateError.failedRules.length > 0 ? (
-                  <div className="divide-y rounded-xl border">
-                    {validateError.failedRules.map((rule) => {
-                      const formatted = formatValidationDetail(rule)
-                      return (
-                        <div key={rule.kode} className="space-y-2 p-4">
-                          <div className="flex flex-wrap items-center justify-between gap-2">
-                            <div>
-                              <p className="font-medium">{rule.label}</p>
-                              <p className="font-mono text-xs text-muted-foreground">
-                                {rule.kode}
-                              </p>
-                            </div>
-                            <RuleStatusBadge status={rule.status} />
-                          </div>
-                          <p className="text-sm text-muted-foreground [overflow-wrap:anywhere]">
-                            {formatted.summary}
-                          </p>
-                          {formatted.rows.length > 0 ? (
-                            <dl className="grid gap-1.5 rounded-lg bg-muted/40 p-2.5 text-xs sm:grid-cols-2">
-                              {formatted.rows.map((row) => (
-                                <div key={row.label} className="flex min-w-0 justify-between gap-2">
-                                  <dt className="min-w-0 text-muted-foreground [overflow-wrap:anywhere]">
-                                    {row.label}
-                                  </dt>
-                                  <dd
-                                    className={cn(
-                                      "min-w-0 text-right [overflow-wrap:anywhere]",
-                                      row.mono
-                                        ? "font-mono tabular-nums"
-                                        : "font-medium tabular-nums",
-                                    )}
-                                  >
-                                    {row.value}
-                                  </dd>
-                                </div>
-                              ))}
-                            </dl>
-                          ) : null}
-                        </div>
-                      )
-                    })}
-                  </div>
+                  <ValidationRuleList rules={validateError.failedRules} />
                 ) : null}
               </div>
             ) : null}
@@ -655,46 +583,7 @@ export function AdminUploadWizardPage() {
                   </AlertDescription>
                 </Alert>
 
-                <div className="divide-y rounded-xl border">
-                  {validateResult.validasi.aturan.map((rule) => {
-                    const formatted = formatValidationDetail(rule)
-                    return (
-                      <div key={rule.kode} className="space-y-2 p-4">
-                        <div className="flex flex-wrap items-center justify-between gap-2">
-                          <div>
-                            <p className="font-medium">{rule.label}</p>
-                            <p className="font-mono text-xs text-muted-foreground">{rule.kode}</p>
-                          </div>
-                          <RuleStatusBadge status={rule.status} />
-                        </div>
-                        <p className="text-sm text-muted-foreground [overflow-wrap:anywhere]">
-                          {formatted.summary}
-                        </p>
-                        {formatted.rows.length > 0 ? (
-                          <dl className="grid gap-1.5 rounded-lg bg-muted/40 p-2.5 text-xs sm:grid-cols-2">
-                            {formatted.rows.map((row) => (
-                              <div key={row.label} className="flex min-w-0 justify-between gap-2">
-                                <dt className="min-w-0 text-muted-foreground [overflow-wrap:anywhere]">
-                                  {row.label}
-                                </dt>
-                                <dd
-                                  className={cn(
-                                    "min-w-0 text-right [overflow-wrap:anywhere]",
-                                    row.mono
-                                      ? "font-mono tabular-nums"
-                                      : "font-medium tabular-nums",
-                                  )}
-                                >
-                                  {row.value}
-                                </dd>
-                              </div>
-                            ))}
-                          </dl>
-                        ) : null}
-                      </div>
-                    )
-                  })}
-                </div>
+                <ValidationRuleList rules={validateResult.validasi.aturan} />
               </div>
             ) : null}
 

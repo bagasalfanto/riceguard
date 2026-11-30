@@ -13,7 +13,7 @@ def test_tidak_ada_field_ton_lebih_dari_dua_desimal(client):
     provs = client.get("/api/v1/provinces").json()["items"]
     for item in provs:
         for k, v in item.items():
-            if k.endswith("_ton") or k.endswith("_ton_gkg"):
+            if k.endswith(("_ton", "_ton_gkg")):
                 _cek_maks_dua_desimal(v, f"{item['kode_bps']}.{k}")
 
     summary = client.get("/api/v1/summary").json()

@@ -1,9 +1,8 @@
 import { useMemo } from "react"
-import type { GeoProjection } from "d3-geo"
-import type { Geometry, Position } from "geojson"
 
 import {
   createIndonesiaProjection,
+  geometryToSvgPath,
   getProvinceProjectedCenter,
   MAP_SVG_HEIGHT,
   MAP_SVG_WIDTH,
@@ -12,31 +11,6 @@ import {
 import type { DistributionFlow, ProvinceGeoJSON, ProvinceRecord } from "@/features/map/mapData"
 import type { StatusProvinsi } from "@/lib/status"
 import { cn } from "@/lib/utils"
-
-function ringsToSvgPath(rings: Position[][], projection: GeoProjection): string {
-  let out = ""
-  for (const ring of rings) {
-    let first = true
-    for (const coord of ring) {
-      const pt = projection([coord[0], coord[1]])
-      if (!pt || !Number.isFinite(pt[0]) || !Number.isFinite(pt[1])) continue
-      out += `${first ? "M" : "L"}${pt[0].toFixed(1)},${pt[1].toFixed(1)}`
-      first = false
-    }
-    if (!first) out += "Z"
-  }
-  return out
-}
-
-function geometryToSvgPath(geometry: Geometry, projection: GeoProjection): string {
-  if (geometry.type === "Polygon") {
-    return ringsToSvgPath(geometry.coordinates, projection)
-  }
-  if (geometry.type === "MultiPolygon") {
-    return geometry.coordinates.map((poly) => ringsToSvgPath(poly, projection)).join("")
-  }
-  return ""
-}
 
 export interface StaticFlowMapSvgProps {
   geoData: ProvinceGeoJSON | undefined

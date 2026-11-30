@@ -1,49 +1,14 @@
 """Tes endpoint baca admin: daftar versi, detail, provinsi, rekomendasi (T10.2)."""
 from __future__ import annotations
 
-import uuid
 from datetime import UTC, datetime, timedelta
 
-import jwt
-from app.core.config import Settings
-from app.db.models import Admin, DatasetVersion, ProvinceStatEdit
-from sqlalchemy import select, text
-
-_SECRET = "rahasia-jwt-admin-versions-test-32c"
-_ISSUER = "https://contoh.supabase.co/auth/v1"
+from app.db.models import DatasetVersion, ProvinceStatEdit
+from sqlalchemy import select
 
 
-def _auth_headers(db, monkeypatch) -> tuple[dict[str, str], uuid.UUID]:
-    uid = uuid.uuid4()
-    db.execute(text("INSERT INTO auth.users (id) VALUES (:uid) ON CONFLICT DO NOTHING"), {"uid": uid})
-    db.add(Admin(user_id=uid, nama="Admin Versi"))
-    db.flush()
-
-    monkeypatch.setattr(
-        "app.core.security.get_settings",
-        lambda: Settings(
-            database_url="postgresql://x",
-            supabase_url="https://contoh.supabase.co",
-            supabase_jwt_secret=_SECRET,
-        ),
-    )
-    now = datetime.now(UTC)
-    tok = jwt.encode(
-        {
-            "sub": str(uid),
-            "aud": "authenticated",
-            "iss": _ISSUER,
-            "exp": int((now + timedelta(hours=1)).timestamp()),
-            "email": "versi@riceguard.id",
-        },
-        _SECRET,
-        algorithm="HS256",
-    )
-    return {"Authorization": f"Bearer {tok}"}, uid
-
-
-def test_admin_versions_list_dan_filter(client, db, monkeypatch):
-    headers, uid = _auth_headers(db, monkeypatch)
+def test_admin_versions_list_dan_filter(client, db, admin_auth):
+    headers, uid = admin_auth(nama="Admin Versi", email="versi@riceguard.id")
     draft = DatasetVersion(
         tahun=2025,
         version_no=901,
@@ -70,8 +35,8 @@ def test_admin_versions_list_dan_filter(client, db, monkeypatch):
     assert r_bad_status.json()["error"]["code"] == "INVALID_PARAMS"
 
 
-def test_admin_version_detail_provinces_recommendations_dan_404(client, db, monkeypatch):
-    headers, uid = _auth_headers(db, monkeypatch)
+def test_admin_version_detail_provinces_recommendations_dan_404(client, db, admin_auth):
+    headers, uid = admin_auth(nama="Admin Versi", email="versi@riceguard.id")
     versi = db.scalars(
         select(DatasetVersion).where(DatasetVersion.tahun == 2025, DatasetVersion.status == "published")
     ).one()

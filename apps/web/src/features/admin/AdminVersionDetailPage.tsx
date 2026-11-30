@@ -56,6 +56,7 @@ import {
 import { TablePager, usePaginasi } from "@/components/ui/table-pager"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Textarea } from "@/components/ui/textarea"
+import { ValidationRuleList } from "@/features/admin/ValidationRuleList"
 import {
   invalidateDatasetQueries,
   invalidateVersionDetailQueries,
@@ -76,39 +77,11 @@ import {
   describeDownloadError,
   downloadExportFile,
   formatTanggalWaktuId,
-  formatValidationDetail,
   RAW_SOURCE_LABELS,
-  type ValidationRuleStatus,
 } from "@/features/data/dataTransparencyData"
 import { apiDelete, apiPatch, apiPost } from "@/lib/api"
 import { formatAngka, formatJiwa, formatKm, formatPersen, formatTon } from "@/lib/format"
 import { tampilanStatus, type StatusProvinsi } from "@/lib/status"
-
-function RuleBadge({ status }: { status: ValidationRuleStatus }) {
-  const style = VALIDATION_STYLE[status]
-  if (status === "lulus") {
-    return (
-      <Badge className={style.badgeClass} variant="outline">
-        <CheckCircle2 aria-hidden="true" className="size-3" />
-        {style.label}
-      </Badge>
-    )
-  }
-  if (status === "peringatan") {
-    return (
-      <Badge className={style.badgeClass} variant="outline">
-        <AlertTriangle aria-hidden="true" className="size-3" />
-        {style.label}
-      </Badge>
-    )
-  }
-  return (
-    <Badge className={style.badgeClass} variant="outline">
-      <XCircle aria-hidden="true" className="size-3" />
-      {style.label}
-    </Badge>
-  )
-}
 
 interface EditDraftValues {
   penduduk_jiwa: string
@@ -846,45 +819,13 @@ export function AdminVersionDetailPage() {
         </TabsContent>
 
         <TabsContent className="space-y-4" value="validation">
-          <div className="divide-y rounded-xl border bg-card">
-            {validasi.aturan.map((rule) => {
-              const formatted = formatValidationDetail(rule)
-              return (
-                <div key={rule.kode} className="space-y-2 p-5">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div>
-                      <p className="font-display text-sm font-semibold">{rule.label}</p>
-                      <p className="font-mono text-xs text-muted-foreground">{rule.kode}</p>
-                    </div>
-                    <RuleBadge status={rule.status} />
-                  </div>
-                  <p className="text-sm text-muted-foreground [overflow-wrap:anywhere]">
-                    {formatted.summary}
-                  </p>
-                  {formatted.rows.length > 0 ? (
-                    <dl className="grid gap-1.5 rounded-lg bg-muted/40 p-3 text-xs sm:grid-cols-2">
-                      {formatted.rows.map((item) => (
-                        <div key={item.label} className="flex min-w-0 justify-between gap-2">
-                          <dt className="min-w-0 text-muted-foreground [overflow-wrap:anywhere]">
-                            {item.label}
-                          </dt>
-                          <dd
-                            className={
-                              item.mono
-                                ? "min-w-0 text-right font-mono tabular-nums [overflow-wrap:anywhere]"
-                                : "min-w-0 text-right font-medium tabular-nums [overflow-wrap:anywhere]"
-                            }
-                          >
-                            {item.value}
-                          </dd>
-                        </div>
-                      ))}
-                    </dl>
-                  ) : null}
-                </div>
-              )
-            })}
-          </div>
+          <ValidationRuleList
+            className="bg-card"
+            detailsClassName="grid gap-1.5 rounded-lg bg-muted/40 p-3 text-xs sm:grid-cols-2"
+            itemClassName="space-y-2 p-5"
+            rules={validasi.aturan}
+            titleClassName="font-display text-sm font-semibold"
+          />
 
           <Card className="overflow-hidden shadow-none" density="flush">
             <CardHeader className="border-b">

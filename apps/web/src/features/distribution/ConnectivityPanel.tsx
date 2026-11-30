@@ -5,17 +5,13 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
-import type {
-  RecommendationItem,
-  RecommendationSummary,
+import {
+  clampPct,
+  type RecommendationItem,
+  type RecommendationSummary,
 } from "@/features/distribution/distributionData"
 import { formatAngka, formatKm, formatPersen, formatTon } from "@/lib/format"
 import { cn } from "@/lib/utils"
-
-function clampPct(nilai: number): number {
-  if (!Number.isFinite(nilai)) return 0
-  return Math.min(100, Math.max(0, nilai))
-}
 
 export interface ConnectivityPanelProps {
   items: RecommendationItem[]

@@ -1,20 +1,15 @@
 import { Fragment } from "react"
-import { ArrowDownRight, ArrowRight, ArrowUpRight, Home, Minus } from "lucide-react"
+import { ArrowRight, Home } from "lucide-react"
 import { Link } from "react-router-dom"
 
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { StatusIcon } from "@/components/ui/StatusIcon"
 import { formatJiwa, formatPersen, formatTon } from "@/lib/format"
 import { tampilanStatus } from "@/lib/status"
 import type { ProvinceDetailResponse, ProvinceRelatedRecommendation } from "@/lib/tipe-api"
 import { cn } from "@/lib/utils"
-
-function StatusIcon({ status }: { status: string }) {
-  if (status === "surplus") return <ArrowUpRight aria-hidden="true" className="size-3.5" />
-  if (status === "balanced") return <Minus aria-hidden="true" className="size-3.5" />
-  return <ArrowDownRight aria-hidden="true" className="size-3.5" />
-}
 
 function PartnerProvinceLinks({
   items,

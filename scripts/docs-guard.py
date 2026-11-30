@@ -330,7 +330,7 @@ def guard_collect_references(content: str) -> list[tuple[str, str]]:
 
     for raw_span in re.findall(r"`([^`\s]+\.md)`", normalized):
         target = raw_span.strip()
-        if not target or target.startswith("#") or target.startswith("/"):
+        if not target or target.startswith(("#", "/")):
             continue
         if re.match(r"^[a-z]+://", target, re.I):
             continue

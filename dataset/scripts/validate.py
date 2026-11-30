@@ -3,7 +3,7 @@
 Jalankan dari folder repo:  python scripts/validate.py
 Butuh: pandas. Opsional: pyproj (cek jarak dengan geodesik WGS84 sebagai pembanding).
 """
-from decimal import Decimal, ROUND_HALF_UP
+from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
 
 import pandas as pd
@@ -59,24 +59,49 @@ def spot_check(df: pd.DataFrame) -> list[dict]:
 def cek_38_provinsi(df: pd.DataFrame) -> list[str]:
     """Hitung ulang SEMUA provinsi dari folder raw/ (tanpa pandas) dan bandingkan dengan dataset."""
     import csv
+
     raw = BASE / "raw"
     alias = {"DI Yogyakarta": "Daerah Istimewa Yogyakarta"}
-    angka = lambda s: Decimal(s.strip().replace(".", "").replace(",", "."))
-    nama = lambda s: alias.get(s.strip(), s.strip())
-    prod = {nama(l.split("|")[0]): angka(l.split("|")[2]) for l in open(raw / "produksi_2025.txt", encoding="utf-8")}
-    pend = {nama(l.split("|")[0]): angka(l.split("|")[1]) for l in open(raw / "penduduk_supas2025.txt", encoding="utf-8")}
-    kons = {r["kode_kemendagri"]: Decimal(r["konsumsi_kg_kapita_tahun"])
-            for r in csv.DictReader(open(raw / "konsumsi_bapanas_2025.csv", encoding="utf-8"))}
+
+    def parse_angka(teks: str) -> Decimal:
+        return Decimal(teks.strip().replace(".", "").replace(",", "."))
+
+    def normalisasi_nama(teks: str) -> str:
+        bersih = teks.strip()
+        return alias.get(bersih, bersih)
+
+    with open(raw / "produksi_2025.txt", encoding="utf-8") as f:
+        prod = {
+            normalisasi_nama(baris.split("|")[0]): parse_angka(baris.split("|")[2])
+            for baris in f
+        }
+    with open(raw / "penduduk_supas2025.txt", encoding="utf-8") as f:
+        pend = {
+            normalisasi_nama(baris.split("|")[0]): parse_angka(baris.split("|")[1])
+            for baris in f
+        }
+    with open(raw / "konsumsi_bapanas_2025.csv", encoding="utf-8") as f:
+        kons = {
+            row["kode_kemendagri"]: Decimal(row["konsumsi_kg_kapita_tahun"])
+            for row in csv.DictReader(f)
+        }
+
     beda = []
     ds = df.set_index("kode_bps")
-    for r in csv.DictReader(open(raw / "provinces-reference-serlin.csv", encoding="utf-8")):
+    with open(raw / "provinces-reference-serlin.csv", encoding="utf-8") as f:
+        ref_rows = list(csv.DictReader(f))
+    for r in ref_rows:
         n, k = r["provinsi"], r["kode_bps"]
         keb = pend[n] * kons[r["kode_kemendagri"]] / 1000
         bal, rasio = prod[n] - keb, prod[n] / keb
         st = "surplus" if bal > 0 else ("balanced" if rasio >= BATAS_SWASEMBADA else "defisit")
         d = ds.loc[k]
-        if not (Decimal(str(d["kebutuhan_beras_ton"])) == bulat(keb) and Decimal(str(d["rice_balance_ton"])) == bulat(bal)
-                and Decimal(str(d["rasio_swasembada"])) == bulat(rasio, "0.0001") and d["status"] == st):
+        if not (
+            Decimal(str(d["kebutuhan_beras_ton"])) == bulat(keb)
+            and Decimal(str(d["rice_balance_ton"])) == bulat(bal)
+            and Decimal(str(d["rasio_swasembada"])) == bulat(rasio, "0.0001")
+            and d["status"] == st
+        ):
             beda.append(n)
     return beda
 

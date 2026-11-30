@@ -1,5 +1,5 @@
 import { geoMercator, geoPath, type GeoPermissibleObjects, type GeoProjection } from "d3-geo"
-import type { Feature, Geometry } from "geojson"
+import type { Feature, Geometry, Position } from "geojson"
 
 import type {
   DistributionFlow,
@@ -10,15 +10,15 @@ import type {
 
 export const MAP_SVG_WIDTH = 960
 export const MAP_SVG_HEIGHT = 400
-export const MAP_SVG_PADDING = 20
+const MAP_SVG_PADDING = 20
 
 /** Lebar peta 3D di ruang dunia Three.js (terpusat di 0,0,0). */
-export const MAP_WORLD_WIDTH = 18.2
-export const MAP_WORLD_SCALE = MAP_WORLD_WIDTH / MAP_SVG_WIDTH
+const MAP_WORLD_WIDTH = 18.2
+const MAP_WORLD_SCALE = MAP_WORLD_WIDTH / MAP_SVG_WIDTH
 
 /** Tinggi ekstrusi proporsional & elegan agar Jawa & pulau kecil tetap halus, tidak bergerigi. */
-export const EXTRUDE_MIN_HEIGHT = 0.08
-export const EXTRUDE_MAX_HEIGHT = 0.42
+const EXTRUDE_MIN_HEIGHT = 0.08
+const EXTRUDE_MAX_HEIGHT = 0.42
 
 export function createIndonesiaProjection(geoData: ProvinceGeoJSON): GeoProjection {
   // Hitung bounding box lon/lat langsung dari koordinat agar kebal terhadap
@@ -152,4 +152,27 @@ export function selectTopFlows(flows: DistributionFlow[], limit: number): Distri
     .filter((f) => Number.isFinite(f.ton) && f.ton > 0)
     .sort((a, b) => b.ton - a.ton)
     .slice(0, limit)
+}
+
+function ringsToSvgPath(rings: Position[][], projection: GeoProjection): string {
+  let out = ""
+  for (const ring of rings) {
+    let first = true
+    for (const coord of ring) {
+      const pt = projection([coord[0], coord[1]])
+      if (!pt || !Number.isFinite(pt[0]) || !Number.isFinite(pt[1])) continue
+      out += `${first ? "M" : "L"}${pt[0].toFixed(1)},${pt[1].toFixed(1)}`
+      first = false
+    }
+    if (!first) out += "Z"
+  }
+  return out
+}
+
+export function geometryToSvgPath(geometry: Geometry, projection: GeoProjection): string {
+  if (geometry.type === "Polygon") return ringsToSvgPath(geometry.coordinates, projection)
+  if (geometry.type === "MultiPolygon") {
+    return geometry.coordinates.map((poly) => ringsToSvgPath(poly, projection)).join("")
+  }
+  return ""
 }

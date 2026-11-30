@@ -2,46 +2,12 @@
 from __future__ import annotations
 
 import uuid
-from datetime import UTC, datetime, timedelta
 
-import jwt
 import pytest
-from app.core.config import Settings
-from app.db.models import Admin, AuditLog, DatasetVersion, DistributionRecommendation, ProvinceStat, ProvinceStatEdit
+from app.db.models import AuditLog, DatasetVersion, DistributionRecommendation, ProvinceStat, ProvinceStatEdit
 from app.schemas.admin import ProvinceStatPatchRequest
 from pydantic import ValidationError
-from sqlalchemy import select, text
-
-_SECRET = "rahasia-jwt-admin-patch-test-32char"
-_ISSUER = "https://contoh.supabase.co/auth/v1"
-
-
-def _auth_headers(db, monkeypatch) -> tuple[dict[str, str], uuid.UUID]:
-    uid = uuid.uuid4()
-    db.execute(text("INSERT INTO auth.users (id) VALUES (:uid) ON CONFLICT DO NOTHING"), {"uid": uid})
-    db.add(Admin(user_id=uid, nama="Admin Patch"))
-    db.flush()
-
-    monkeypatch.setattr(
-        "app.core.security.get_settings",
-        lambda: Settings(
-            database_url="postgresql://x",
-            supabase_url="https://contoh.supabase.co",
-            supabase_jwt_secret=_SECRET,
-        ),
-    )
-    now = datetime.now(UTC)
-    tok = jwt.encode(
-        {
-            "sub": str(uid),
-            "aud": "authenticated",
-            "iss": _ISSUER,
-            "exp": int((now + timedelta(hours=1)).timestamp()),
-        },
-        _SECRET,
-        algorithm="HS256",
-    )
-    return {"Authorization": f"Bearer {tok}"}, uid
+from sqlalchemy import select
 
 
 def _clone_published_as_draft(db, uid: uuid.UUID, version_no: int = 910) -> DatasetVersion:
@@ -99,8 +65,8 @@ def test_unit_patch_schema_tolak_kolom_turunan():
             ProvinceStatPatchRequest(**{forbidden: 123, "reason": "coba"})
 
 
-def test_patch_published_409_dan_kolom_turunan_400(client, db, monkeypatch):
-    headers, uid = _auth_headers(db, monkeypatch)
+def test_patch_published_409_dan_kolom_turunan_400(client, db, admin_auth):
+    headers, uid = admin_auth(nama="Admin Patch")
     pub = db.scalars(
         select(DatasetVersion).where(DatasetVersion.tahun == 2025, DatasetVersion.status == "published")
     ).one()
@@ -131,8 +97,8 @@ def test_patch_published_409_dan_kolom_turunan_400(client, db, monkeypatch):
     assert r_400_reason.json()["error"]["code"] == "INVALID_PARAMS"
 
 
-def test_patch_provinsi_recompute_global_dan_audit(client, db, monkeypatch):
-    headers, uid = _auth_headers(db, monkeypatch)
+def test_patch_provinsi_recompute_global_dan_audit(client, db, admin_auth):
+    headers, uid = admin_auth(nama="Admin Patch")
     draft = _clone_published_as_draft(db, uid, version_no=912)
 
     rek_before = [

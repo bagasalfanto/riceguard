@@ -9,7 +9,6 @@ from datetime import UTC, datetime
 from decimal import Decimal
 from pathlib import Path
 
-import pandas as pd
 from riceguard_calc import (
     build,
     match,
@@ -20,16 +19,14 @@ from riceguard_calc import (
     total_indonesia,
 )
 from sqlalchemy import func, select
-from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
 from app.db.models import (
     DatasetVersion,
     DistributionRecommendation,
-    Province,
     ProvinceStat,
 )
-from app.services.compute import summary_nasional
+from app.services.compute import summary_nasional, upsert_provinces_from_ref
 from app.services.validation import validasi
 
 TAHUN_SEED = 2025
@@ -41,32 +38,6 @@ def repo_root() -> Path:
         if (parent / "dataset" / "dataset_v1.csv").is_file():
             return parent
     raise RuntimeError("folder repo (berisi dataset/dataset_v1.csv) tidak ditemukan")
-
-
-def _upsert_provinsi(db: Session, referensi: pd.DataFrame) -> None:
-    baris = [
-        {
-            "kode_bps": r.kode_bps,
-            "kode_kemendagri": r.kode_kemendagri,
-            "nama": r.provinsi,
-            "pulau": r.pulau,
-            "lat": Decimal(str(r.lat)),
-            "lng": Decimal(str(r.lng)),
-        }
-        for r in referensi.itertuples()
-    ]
-    stmt = insert(Province).values(baris)
-    stmt = stmt.on_conflict_do_update(
-        index_elements=["kode_bps"],
-        set_={
-            "kode_kemendagri": stmt.excluded.kode_kemendagri,
-            "nama": stmt.excluded.nama,
-            "pulau": stmt.excluded.pulau,
-            "lat": stmt.excluded.lat,
-            "lng": stmt.excluded.lng,
-        },
-    )
-    db.execute(stmt)
 
 
 def seed(db: Session, tahun: int = TAHUN_SEED, *, paksa: bool = False) -> dict:
@@ -100,7 +71,7 @@ def seed(db: Session, tahun: int = TAHUN_SEED, *, paksa: bool = False) -> dict:
         ]
     )
 
-    _upsert_provinsi(db, referensi)
+    upsert_provinces_from_ref(db, referensi)
 
     version_no = (db.scalar(select(func.max(DatasetVersion.version_no)).where(DatasetVersion.tahun == tahun)) or 0) + 1
     versi = DatasetVersion(

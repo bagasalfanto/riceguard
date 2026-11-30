@@ -10,11 +10,9 @@ import {
   ListChecks,
   Map as MapIcon,
   Menu,
-  Moon,
   Network,
   PanelLeftClose,
   PanelLeftOpen,
-  Sun,
   TrendingUp,
   type LucideIcon,
 } from "lucide-react"
@@ -22,6 +20,7 @@ import { Link, NavLink, Outlet, useLocation, useMatch, useResolvedPath } from "r
 
 import { DisclaimerPopover } from "@/components/layout/DisclaimerPopover"
 import { Footer } from "@/components/layout/Footer"
+import { ThemeToggle } from "@/components/layout/ThemeToggle"
 import { YearSelect } from "@/components/layout/YearSelect"
 import { Button } from "@/components/ui/button"
 import { RiceGuardLogo } from "@/components/ui/RiceGuardLogo"
@@ -35,7 +34,6 @@ import {
 } from "@/components/ui/tooltip"
 import { useForecastStatus } from "@/features/forecast/forecastData"
 import { useTahun } from "@/hooks/useTahun"
-import { useTema } from "@/hooks/useTema"
 import { apiGet } from "@/lib/api"
 import type { MetaYears } from "@/lib/tipe-api"
 import { cn } from "@/lib/utils"
@@ -87,27 +85,6 @@ function resolvePageContext(pathname: string): { section: string; detail?: strin
   if (pathname === "/laporan") return { section: "Unduh Laporan" }
   if (pathname === "/prediksi") return { section: "Prediksi AI" }
   return { section: "RiceGuard" }
-}
-
-function ToggleTemaButton() {
-  const { tema, toggle } = useTema()
-  const gelap = tema === "gelap"
-  return (
-    <Button
-      aria-label={gelap ? "Aktifkan tema terang" : "Aktifkan tema gelap"}
-      className="rounded-full"
-      onClick={toggle}
-      size="icon"
-      type="button"
-      variant="ghost"
-    >
-      {gelap ? (
-        <Sun aria-hidden="true" className="size-4" />
-      ) : (
-        <Moon aria-hidden="true" className="size-4" />
-      )}
-    </Button>
-  )
 }
 
 function SidebarNavItem({
@@ -487,7 +464,7 @@ export function AppShellLayout({ mode = "standard" }: AppShellLayoutProps) {
             <div className="flex shrink-0 items-center gap-2">
               <DisclaimerPopover />
               <YearSelect />
-              <ToggleTemaButton />
+              <ThemeToggle />
             </div>
           </header>
 

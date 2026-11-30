@@ -104,11 +104,6 @@ export function getValidationVersionNo(data: ValidationResponse | undefined): nu
   return data.version?.version_no ?? data.version_no ?? null
 }
 
-export function getValidationVersionId(data: ValidationResponse | undefined): string | null {
-  if (!data) return null
-  return data.version?.id ?? data.version_id ?? null
-}
-
 export function getOverallValidationStatus(data: ValidationResponse): ValidationRuleStatus {
   if (!data.lulus || data.aturan.some((rule) => rule.status === "gagal")) {
     return "gagal"
