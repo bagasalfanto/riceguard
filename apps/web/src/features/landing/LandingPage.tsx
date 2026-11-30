@@ -201,7 +201,7 @@ function ScrollRevealAboutSection({ label }: { label: string }) {
       if (!el) return
       const rect = el.getBoundingClientRect()
       const vh = window.innerHeight || 800
-      // Mulai menyala saat section masuk 86% bawah viewport, selesai penuh saat puncak di 30% atas
+      // Mulai menyala saat section masuk 86% bawah viewport, selesai penuh sebelum tersentuh section bawah
       const startY = vh * 0.86
       const endY = vh * 0.24
       const raw = (startY - rect.top) / Math.max(startY - endY, 1)
@@ -227,11 +227,11 @@ function ScrollRevealAboutSection({ label }: { label: string }) {
   return (
     <section
       aria-labelledby="judul-tentang"
-      className="relative z-[11] rounded-t-[32px] bg-(--bg-soft) py-20 shadow-[0_-22px_50px_-24px_rgba(16,38,26,0.16)] sm:py-26 lg:rounded-t-[40px]"
+      className="relative z-[11] rounded-t-[32px] bg-(--bg-soft) py-20 shadow-[0_-22px_50px_-24px_rgba(16,38,26,0.16)] sm:py-24 lg:rounded-t-[40px] lg:py-28"
       data-stack-section=""
       ref={sectionRef}
     >
-      <div className="mx-auto max-w-[1200px] px-6 sm:px-8">
+      <div className="mx-auto w-full max-w-[1200px] px-6 sm:px-8" data-stack-inner="">
         <SectionPill id="judul-tentang" label={label} />
 
         <p className="mt-7 max-w-[30ch] text-[clamp(26px,3.3vw,42px)] leading-[1.24] font-medium tracking-[-0.02em]">
@@ -599,17 +599,17 @@ export function LandingPage() {
         <>
 
       {/* 2. TENTANG — ringkas + animasi warna mengikuti scroll + efek menimpa hero */}
-      <div aria-hidden="true" className="h-0 scroll-mt-20" id="tentang" />
+      <div aria-hidden="true" className="h-0 scroll-mt-0" id="tentang" />
       <ScrollRevealAboutSection label={about?.title || "Tentang RiceGuard"} />
 
       {/* 3. MASALAH — foto sawah terasering realistis + 2 widget mengambang + 4 ubin CountUp */}
-      <div aria-hidden="true" className="h-0 scroll-mt-20" id="masalah" />
+      <div aria-hidden="true" className="h-0 scroll-mt-0" id="masalah" />
       <section
         aria-labelledby="judul-masalah"
-        className="relative z-[12] rounded-t-[32px] bg-(--bg) py-24 shadow-[0_-24px_56px_-24px_rgba(16,38,26,0.18)] sm:py-28 lg:rounded-t-[40px]"
+        className="relative z-[12] rounded-t-[32px] bg-(--bg) pt-24 pb-28 shadow-[0_-24px_56px_-24px_rgba(16,38,26,0.18)] sm:pt-28 sm:pb-32 lg:flex lg:min-h-[100svh] lg:flex-col lg:justify-center lg:rounded-t-[40px] lg:pb-36"
         data-stack-section=""
       >
-        <div className="mx-auto max-w-[1200px] px-6 sm:px-8">
+        <div className="mx-auto w-full max-w-[1200px] px-6 sm:px-8" data-stack-inner="">
           <div className="grid items-end gap-6 lg:grid-cols-12" data-reveal="">
             <div className="lg:col-span-7">
               <SectionPill label="Masalahnya" />
@@ -799,13 +799,13 @@ export function LandingPage() {
       </section>
 
       {/* 4. PETA — tata letak bento dengan pratinjau choropleth interaktif */}
-      <div aria-hidden="true" className="h-0 scroll-mt-20" id="peta" />
+      <div aria-hidden="true" className="h-0 scroll-mt-0" id="peta" />
       <section
         aria-labelledby="judul-peta"
-        className="relative z-[13] rounded-t-[32px] border-t border-(--line) bg-(--bg-soft) py-24 shadow-[0_-24px_56px_-24px_rgba(16,38,26,0.18)] sm:py-28 lg:rounded-t-[40px]"
+        className="relative z-[13] rounded-t-[32px] border-t border-(--line) bg-(--bg-soft) pt-24 pb-28 shadow-[0_-24px_56px_-24px_rgba(16,38,26,0.18)] sm:pt-28 sm:pb-32 lg:flex lg:min-h-[100svh] lg:flex-col lg:justify-center lg:rounded-t-[40px] lg:pb-36"
         data-stack-section=""
       >
-        <div className="mx-auto max-w-[1200px] px-6 sm:px-8">
+        <div className="mx-auto w-full max-w-[1200px] px-6 sm:px-8" data-stack-inner="">
           <div className="grid items-end gap-6 lg:grid-cols-12" data-reveal="">
             <div className="lg:col-span-7">
               <SectionPill label="Peta" />
@@ -1026,13 +1026,13 @@ export function LandingPage() {
       </section>
 
       {/* 5. CARA KERJA — ringkas, berikon, dengan animasi alur bertahap */}
-      <div aria-hidden="true" className="h-0 scroll-mt-20" id="cara-kerja" />
+      <div aria-hidden="true" className="h-0 scroll-mt-0" id="cara-kerja" />
       <section
         aria-labelledby="judul-cara-kerja"
-        className="relative z-[14] rounded-t-[32px] border-t border-(--line) bg-(--bg) py-24 shadow-[0_-24px_56px_-24px_rgba(16,38,26,0.18)] sm:py-28 lg:rounded-t-[40px]"
+        className="relative z-[14] rounded-t-[32px] border-t border-(--line) bg-(--bg) pt-24 pb-28 shadow-[0_-24px_56px_-24px_rgba(16,38,26,0.18)] sm:pt-28 sm:pb-32 lg:flex lg:min-h-[100svh] lg:flex-col lg:justify-center lg:rounded-t-[40px] lg:pb-36"
         data-stack-section=""
       >
-        <div className="mx-auto max-w-[1200px] px-6 sm:px-8">
+        <div className="mx-auto w-full max-w-[1200px] px-6 sm:px-8" data-stack-inner="">
           <div className="grid items-end gap-6 lg:grid-cols-12" data-reveal="">
             <div className="lg:col-span-7">
               <SectionPill label={caraKerja?.title || "Cara Kerja"} />
@@ -1258,13 +1258,13 @@ export function LandingPage() {
       </section>
 
       {/* 6. DATA & BATASAN — tata letak editorial di latar --bg-soft */}
-      <div aria-hidden="true" className="h-0 scroll-mt-20" id="data" />
+      <div aria-hidden="true" className="h-0 scroll-mt-0" id="data" />
       <section
         aria-labelledby="judul-data"
-        className="relative z-[15] rounded-t-[32px] border-t border-(--line) bg-(--bg-soft) py-24 shadow-[0_-24px_56px_-24px_rgba(16,38,26,0.18)] sm:py-28 lg:rounded-t-[40px]"
+        className="relative z-[15] rounded-t-[32px] border-t border-(--line) bg-(--bg-soft) pt-24 pb-28 shadow-[0_-24px_56px_-24px_rgba(16,38,26,0.18)] sm:pt-28 sm:pb-32 lg:flex lg:min-h-[100svh] lg:flex-col lg:justify-center lg:rounded-t-[40px] lg:pb-36"
         data-stack-section=""
       >
-        <div className="mx-auto max-w-[1200px] px-6 sm:px-8">
+        <div className="mx-auto w-full max-w-[1200px] px-6 sm:px-8" data-stack-inner="">
           <div className="grid items-end gap-6 lg:grid-cols-12" data-reveal="">
             <div className="lg:col-span-7">
               <SectionPill label="Data & batasan" />

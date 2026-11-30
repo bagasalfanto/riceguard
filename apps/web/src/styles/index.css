@@ -539,9 +539,17 @@
   transform: translate3d(0, 0, 0);
 }
 
-/* Efek section saling menimpa (sticky curtain stack) di layar desktop */
-[data-stack-section] {
-  transform-origin: center top;
+/* Smooth anchor jump untuk pengguna tanpa reduced-motion (rAF wheel tetap memakai behavior: instant) */
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+/* Efek section saling menimpa (sticky curtain stack) di layar desktop:
+   latar luar tetap 100% penuh edge-to-edge agar tepi tak gantung, konten dalam mundur halus */
+[data-stack-inner] {
+  transform-origin: center center;
 }
 
 /* Matikan animasi jika pengguna memilih reduced motion */
@@ -561,9 +569,11 @@
     transition: none;
   }
 
-  [data-stack-section] {
+  [data-stack-section],
+  [data-stack-inner] {
     will-change: auto;
     transform: none !important;
+    opacity: 1 !important;
     filter: none !important;
   }
 }

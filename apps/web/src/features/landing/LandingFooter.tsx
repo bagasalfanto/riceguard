@@ -74,10 +74,10 @@ export function LandingFooter({ deficitCount, activeYear, tahunSuffix }: Landing
 
   return (
     <footer
-      className="relative z-[16] rounded-t-[32px] bg-(--bg) px-4 pt-8 pb-8 shadow-[0_-24px_56px_-24px_rgba(16,38,26,0.2)] sm:px-6 sm:pt-12 sm:pb-12 lg:rounded-t-[40px]"
+      className="relative z-[16] rounded-t-[32px] bg-(--bg) px-4 pt-8 pb-8 shadow-[0_-24px_56px_-24px_rgba(16,38,26,0.2)] sm:px-6 sm:pt-12 sm:pb-12 lg:flex lg:min-h-[100svh] lg:flex-col lg:justify-center lg:rounded-t-[40px]"
       data-stack-section=""
     >
-      <div className="mx-auto max-w-[1200px] overflow-hidden rounded-[36px] border border-(--line) bg-(--bg-tint)">
+      <div className="mx-auto w-full max-w-[1200px] overflow-hidden rounded-[36px] border border-(--line) bg-(--bg-tint)">
         {/* Baris Atas: CTA editorial kiri + 2 kolom tautan kanan */}
         <div
           className="grid gap-10 px-6 pt-12 pb-10 sm:px-10 sm:pt-16 lg:grid-cols-12 lg:px-14"

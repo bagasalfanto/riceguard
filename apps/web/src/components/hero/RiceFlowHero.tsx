@@ -350,7 +350,7 @@ export function RiceFlowHero({
 
       {/* DESKTOP: Kanvas Peta 3D / Fallback SVG 2D membentang lapang di tengah layar */}
       {!isMobile ? (
-        <div className="hidden md:block">
+        <div className="absolute inset-0 z-10 hidden md:block" data-stack-inner="">
           <div
             aria-hidden={!useStaticFallback}
             className={cn(
@@ -449,7 +449,10 @@ export function RiceFlowHero({
       ) : null}
 
       {/* LAYER KONTEN MINIMALIS: Fokus utama pada peta 3D di tengah layar */}
-      <div className="pointer-events-none relative z-30 mx-auto flex h-full w-full max-w-7xl flex-col justify-between gap-4 px-4 pt-20 pb-5 sm:px-6 sm:pt-22 sm:pb-7 lg:px-8">
+      <div
+        className="pointer-events-none relative z-30 mx-auto flex h-full w-full max-w-7xl flex-col justify-between gap-4 px-4 pt-20 pb-5 sm:px-6 sm:pt-22 sm:pb-7 lg:px-8"
+        data-stack-inner=""
+      >
         {/* Atas-tengah: Badge SDG 2 + Judul RiceGuard + Deskripsi 1 kalimat polos tanpa kotak */}
         <div className="flex flex-col items-center text-center">
           <div
