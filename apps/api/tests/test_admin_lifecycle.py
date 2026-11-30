@@ -2,48 +2,14 @@
 from __future__ import annotations
 
 import uuid
-from datetime import UTC, datetime, timedelta
 
-import jwt
 from app.core.cache import cache
-from app.core.config import Settings
-from app.db.models import Admin, AuditLog, DatasetVersion, DistributionRecommendation, ProvinceStat
-from sqlalchemy import select, text
-
-_SECRET = "rahasia-jwt-admin-lifecycle-32ch"
-_ISSUER = "https://contoh.supabase.co/auth/v1"
+from app.db.models import AuditLog, DatasetVersion, DistributionRecommendation, ProvinceStat
+from sqlalchemy import select
 
 
-def _auth_headers(db, monkeypatch) -> tuple[dict[str, str], uuid.UUID]:
-    uid = uuid.uuid4()
-    db.execute(text("INSERT INTO auth.users (id) VALUES (:uid) ON CONFLICT DO NOTHING"), {"uid": uid})
-    db.add(Admin(user_id=uid, nama="Admin Lifecycle"))
-    db.flush()
-
-    monkeypatch.setattr(
-        "app.core.security.get_settings",
-        lambda: Settings(
-            database_url="postgresql://x",
-            supabase_url="https://contoh.supabase.co",
-            supabase_jwt_secret=_SECRET,
-        ),
-    )
-    now = datetime.now(UTC)
-    tok = jwt.encode(
-        {
-            "sub": str(uid),
-            "aud": "authenticated",
-            "iss": _ISSUER,
-            "exp": int((now + timedelta(hours=1)).timestamp()),
-        },
-        _SECRET,
-        algorithm="HS256",
-    )
-    return {"Authorization": f"Bearer {tok}"}, uid
-
-
-def test_duplicate_publish_rollback_dan_cache_invalidation(client, db, monkeypatch):
-    headers, _ = _auth_headers(db, monkeypatch)
+def test_duplicate_publish_rollback_dan_cache_invalidation(client, db, admin_auth):
+    headers, _ = admin_auth(nama="Admin Lifecycle")
     v1 = db.scalars(
         select(DatasetVersion).where(DatasetVersion.tahun == 2025, DatasetVersion.status == "published")
     ).one()
@@ -98,8 +64,8 @@ def test_duplicate_publish_rollback_dan_cache_invalidation(client, db, monkeypat
     assert r_pub_3.json()["version"]["id"] == str(v1.id)
 
 
-def test_publish_draft_gagal_validasi_422_dan_delete_draft(client, db, monkeypatch):
-    headers, uid = _auth_headers(db, monkeypatch)
+def test_publish_draft_gagal_validasi_422_dan_delete_draft(client, db, admin_auth):
+    headers, uid = admin_auth(nama="Admin Lifecycle")
     v1 = db.scalars(
         select(DatasetVersion).where(DatasetVersion.tahun == 2025, DatasetVersion.status == "published")
     ).one()

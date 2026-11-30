@@ -27,10 +27,6 @@ export function setTokenAdmin(token: string | null) {
   tokenAdmin = token
 }
 
-export function getTokenAdmin() {
-  return tokenAdmin
-}
-
 export type Query = Record<string, string | number | boolean | undefined | null>
 
 function bangunUrl(path: string, query?: Query) {

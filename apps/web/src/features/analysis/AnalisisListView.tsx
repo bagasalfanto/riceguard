@@ -8,12 +8,9 @@ import {
 import {
   AlertCircle,
   ArrowDown,
-  ArrowDownRight,
   ArrowRight,
   ArrowUp,
   ArrowUpDown,
-  ArrowUpRight,
-  Minus,
   RotateCcw,
   Scale,
   Search,
@@ -27,6 +24,7 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Skeleton } from "@/components/ui/skeleton"
+import { StatusIcon } from "@/components/ui/StatusIcon"
 import {
   Table,
   TableBody,
@@ -90,12 +88,6 @@ function parseStatus(raw: string | null): StatusProvinsi | "" {
 function parseRankingBy(raw: string | null): AnalysisRankingBy {
   if (raw === "kebutuhan" || raw === "balance") return raw
   return "produksi"
-}
-
-function StatusIcon({ status }: { status: string }) {
-  if (status === "surplus") return <ArrowUpRight aria-hidden="true" className="size-3" />
-  if (status === "balanced") return <Minus aria-hidden="true" className="size-3" />
-  return <ArrowDownRight aria-hidden="true" className="size-3" />
 }
 
 function SortButton({
@@ -403,7 +395,7 @@ export function AnalisisListView() {
           const infoStatus = tampilanStatus(st)
           return (
             <Badge className={cn("gap-1", infoStatus.kelas)} variant="outline">
-              <StatusIcon status={st} />
+              <StatusIcon className="size-3" status={st} />
               {infoStatus.label}
             </Badge>
           )

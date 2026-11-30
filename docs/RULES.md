@@ -59,7 +59,7 @@ pip install -e packages/riceguard_calc -e apps/api
 
 - Target `py311`, `line-length = 120`, rules `["E", "F", "W", "I", "UP", "B"]` (`E501` diabaikan).
 - `from __future__ import annotations`, type hints eksplisit, Pydantic v2 (`ConfigDict(extra="forbid")` pada payload PATCH parsial).
-- **Pemisahan lapis wajib:** rumus hanya di `packages/riceguard_calc`; router bebas rumus; service DB/hitung bebas panggilan HTTP eksternal (kecuali gateway di `services/storage.py` dan `services/forecast.py`).
+- **Pemisahan lapis wajib:** rumus hanya di `packages/riceguard_calc`; router bebas rumus; service DB/hitung bebas panggilan HTTP eksternal (kecuali gateway di `services/storage.py`, `services/forecast.py`, dan `services/cdn.py`).
 - Error API wajib melalui `AppError` (`app/core/errors.py`).
 
 ### TypeScript / React (`apps/web`)

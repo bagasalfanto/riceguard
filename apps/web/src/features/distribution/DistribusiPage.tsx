@@ -12,6 +12,7 @@ import { ConnectivityPanel } from "@/features/distribution/ConnectivityPanel"
 import { DeficitTable } from "@/features/distribution/DeficitTable"
 import { DistanceMatrix } from "@/features/distribution/DistanceMatrix"
 import {
+  clampPct,
   useDistributionOverview,
   useDistributionRecommendations,
   useMapProvinces,
@@ -22,11 +23,6 @@ import { SurplusTable } from "@/features/distribution/SurplusTable"
 import { useTahun } from "@/hooks/useTahun"
 import { formatAngka, formatPersen, formatTon } from "@/lib/format"
 import { cn } from "@/lib/utils"
-
-function clampPct(nilai: number): number {
-  if (!Number.isFinite(nilai)) return 0
-  return Math.min(100, Math.max(0, nilai))
-}
 
 function KpiItem({
   label,

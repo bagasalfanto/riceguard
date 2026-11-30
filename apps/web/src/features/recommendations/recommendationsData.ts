@@ -4,7 +4,7 @@
  */
 import { useMutation, useQuery } from "@tanstack/react-query"
 
-import { apiGet, apiPost } from "@/lib/api"
+import { apiGet, apiPost, unduhBlob } from "@/lib/api"
 import type { StatusProvinsi } from "@/lib/status"
 import type {
   RecommendationItem,
@@ -235,7 +235,7 @@ function escapeCsvCell(value: string | number): string {
   return str
 }
 
-export function buildRecommendationsCsv(items: RecommendationItem[]): string {
+function buildRecommendationsCsv(items: RecommendationItem[]): string {
   const header = "urutan,dari_kode,dari,ke_kode,ke,ton,jarak_km"
   const rows = items.map((item) =>
     [
@@ -255,13 +255,5 @@ export function buildRecommendationsCsv(items: RecommendationItem[]): string {
 
 export function downloadRecommendationsCsv(items: RecommendationItem[], filename: string) {
   const csv = buildRecommendationsCsv(items)
-  const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" })
-  const url = URL.createObjectURL(blob)
-  const link = document.createElement("a")
-  link.href = url
-  link.download = filename
-  document.body.appendChild(link)
-  link.click()
-  document.body.removeChild(link)
-  URL.revokeObjectURL(url)
+  unduhBlob(new Blob([csv], { type: "text/csv;charset=utf-8;" }), filename)
 }

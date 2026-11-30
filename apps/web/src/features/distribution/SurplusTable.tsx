@@ -13,14 +13,9 @@ import {
   TableRow,
 } from "@/components/ui/table"
 import { TablePager, usePaginasi } from "@/components/ui/table-pager"
-import type { SurplusProvinceItem } from "@/features/distribution/distributionData"
+import { clampPct, type SurplusProvinceItem } from "@/features/distribution/distributionData"
 import { formatPersen, formatTon } from "@/lib/format"
 import { cn } from "@/lib/utils"
-
-function clampPct(nilai: number): number {
-  if (!Number.isFinite(nilai)) return 0
-  return Math.min(100, Math.max(0, nilai))
-}
 
 export interface SurplusTableProps {
   items: SurplusProvinceItem[]

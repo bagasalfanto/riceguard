@@ -1,49 +1,13 @@
 """Tes endpoint kelola konten & sumber data admin + invalidasi cache (T10.7)."""
 from __future__ import annotations
 
-import uuid
-from datetime import UTC, datetime, timedelta
-
-import jwt
 from app.core.cache import cache
-from app.core.config import Settings
-from app.db.models import Admin, AuditLog, DataSource
-from sqlalchemy import select, text
-
-_SECRET = "rahasia-jwt-admin-content-test-32"
-_ISSUER = "https://contoh.supabase.co/auth/v1"
+from app.db.models import AuditLog, DataSource
+from sqlalchemy import select
 
 
-def _auth_headers(db, monkeypatch) -> tuple[dict[str, str], uuid.UUID]:
-    uid = uuid.uuid4()
-    db.execute(text("INSERT INTO auth.users (id) VALUES (:uid) ON CONFLICT DO NOTHING"), {"uid": uid})
-    db.add(Admin(user_id=uid, nama="Admin Konten"))
-    db.flush()
-
-    monkeypatch.setattr(
-        "app.core.security.get_settings",
-        lambda: Settings(
-            database_url="postgresql://x",
-            supabase_url="https://contoh.supabase.co",
-            supabase_jwt_secret=_SECRET,
-        ),
-    )
-    now = datetime.now(UTC)
-    tok = jwt.encode(
-        {
-            "sub": str(uid),
-            "aud": "authenticated",
-            "iss": _ISSUER,
-            "exp": int((now + timedelta(hours=1)).timestamp()),
-        },
-        _SECRET,
-        algorithm="HS256",
-    )
-    return {"Authorization": f"Bearer {tok}"}, uid
-
-
-def test_admin_content_get_put_kosong_dan_invalidasi_cache(client, db, monkeypatch):
-    headers, uid = _auth_headers(db, monkeypatch)
+def test_admin_content_get_put_kosong_dan_invalidasi_cache(client, db, admin_auth):
+    headers, uid = admin_auth(nama="Admin Konten")
 
     r_list = client.get("/api/v1/admin/content", headers=headers)
     assert r_list.status_code == 200
@@ -84,8 +48,8 @@ def test_admin_content_get_put_kosong_dan_invalidasi_cache(client, db, monkeypat
     assert log.detail["after"]["title"] == "Tentang RiceGuard Baru"
 
 
-def test_admin_sources_put_dan_404(client, db, monkeypatch):
-    headers, uid = _auth_headers(db, monkeypatch)
+def test_admin_sources_put_dan_404(client, db, admin_auth):
+    headers, uid = admin_auth(nama="Admin Konten")
     src = db.scalars(select(DataSource).order_by(DataSource.id.asc())).first()
     assert src is not None
 

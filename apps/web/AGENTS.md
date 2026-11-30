@@ -14,10 +14,10 @@ Panduan tambahan untuk berkas di `apps/web/`. Aturan root di `../../AGENTS.md` t
 
 | Path | Isi |
 |---|---|
-| `router.tsx` | 12 rute publik (`PublicLayout`) + `/admin/login` + 6 rute admin (`AdminLayout`), semua halaman `React.lazy` |
+| `router.tsx` | 12 rute publik (`LandingLayout` / `AppShellLayout`) + `/admin/login` + 6 rute admin (`AdminLayout`), semua halaman `React.lazy` |
 | `features/*` | Halaman dan hook data per domain (`landing`, `dashboard`, `map`, `analysis`, `distribution`, `recommendations`, `trends`, `data`, `reports`, `forecast`, `admin`) |
-| `components/ui/` | Primitif shadcn/ui (Radix + Tailwind CSS v4) |
-| `components/layout/` | `PublicLayout`, `AdminLayout`, `Header`, `Footer`, `YearSelect`, `LimitationBanner` |
+| `components/ui/` | Primitif shadcn/ui (Radix + Tailwind CSS v4) & `StatusIcon` |
+| `components/layout/` | `LandingLayout`, `AppShellLayout`, `AdminLayout`, `Footer`, `YearSelect`, `LimitationBanner`, `DisclaimerPopover`, `ThemeToggle` |
 | `components/map/` | `BaseMap`, `ProvinceLayer`, `FlowLines`, `FlowDetailSheet`, `MapLegend`, `ProvinceSearch` (Leaflet + GeoJSON) |
 | `components/charts/` | `ChartContainer` (tinggi tetap), `TrendLineChart` (Recharts) |
 | `hooks/` | `useTahun`, `useTema`, `useAdminSession` |

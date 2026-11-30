@@ -209,12 +209,7 @@ def hook_is_editing_doc(data: dict[str, Any]) -> bool:
     if not isinstance(target, str) or target == "":
         return False
     normalized = target.replace("\\", "/")
-    return (
-        "docs/" in normalized
-        or normalized.endswith(".md")
-        or normalized.endswith("docs-map.json")
-        or normalized.endswith("llms.txt")
-    )
+    return "docs/" in normalized or normalized.endswith((".md", "docs-map.json", "llms.txt"))
 
 
 def hook_run(event: str, argv: list[str] | None = None) -> int:

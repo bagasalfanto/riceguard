@@ -61,7 +61,7 @@ def test_delta_null_kalau_tahun_sebelumnya_tidak_berurutan(client, db):
     assert client.get("/api/v1/summary", params={"tahun": TAHUN}).json()["delta_tahun_sebelumnya"] is None
 
 
-def test_delta_pembagian_nol_jadi_null(client, db, dua_tahun):
+def test_delta_pembagian_nol_jadi_null():
     """Tahun lama dengan produksi 0 tidak boleh menghasilkan Infinity."""
     from app.services.summary import _persen
 

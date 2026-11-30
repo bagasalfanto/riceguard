@@ -5,7 +5,7 @@ from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
 from app.core.errors import AppError, not_found_provinsi
-from app.core.rounding import bulatkan_ton
+from app.core.rounding import bulatkan_ton, format_angka_id
 from app.db.models import DatasetVersion, Province, ProvinceStat
 from app.schemas.provinces import (
     CalculationStep,
@@ -43,13 +43,6 @@ def _kolom(nama: str):
     if kolom is None:
         raise _invalid("Parameter sort tidak dikenal", {"sort": nama, "pilihan": list(SORT_KOLOM)})
     return kolom
-
-
-def _fmt_id(nilai: float | int, desimal: int = 0) -> str:
-    if desimal == 0:
-        return f"{nilai:,.0f}".replace(",", ".")
-    s = f"{nilai:,.{desimal}f}"
-    return s.replace(",", "_").replace(".", ",").replace("_", ".")
 
 
 def _item(tahun: int, stat: ProvinceStat, prov: Province) -> ProvinceItem:
@@ -205,17 +198,17 @@ def detail_provinsi(db: Session, versi: DatasetVersion, kode_bps: str) -> Provin
     perhitungan = [
         CalculationStep(
             langkah="kebutuhan",
-            rumus=f"{_fmt_id(item.penduduk_jiwa)} × {_fmt_id(konsumsi, 1)} kg / 1.000",
+            rumus=f"{format_angka_id(item.penduduk_jiwa, 0)} × {format_angka_id(konsumsi, 1)} kg / 1.000",
             hasil=kebutuhan,
         ),
         CalculationStep(
             langkah="balance",
-            rumus=f"{_fmt_id(produksi, 2)} − {_fmt_id(kebutuhan, 2)}",
+            rumus=f"{format_angka_id(produksi, 2)} − {format_angka_id(kebutuhan, 2)}",
             hasil=balance,
         ),
         CalculationStep(
             langkah="rasio",
-            rumus=f"{_fmt_id(produksi, 2)} / {_fmt_id(kebutuhan, 2)}",
+            rumus=f"{format_angka_id(produksi, 2)} / {format_angka_id(kebutuhan, 2)}",
             hasil=rasio,
         ),
         CalculationStep(

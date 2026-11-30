@@ -57,11 +57,11 @@ const makeSpring = (overshoot: number) => {
   return (t: number) => (t >= 1 ? 1 : raw(t) + residual * t * t * t)
 }
 
-export type CountUpEasing = "easeOut" | "linear" | "expo" | "spring"
-export type CountUpMode = "count" | "roll"
-export type CountUpFormat = "standard" | "compact"
-export type CountUpDirection = "up" | "down"
-export type CountUpTrigger = "view" | "load"
+type CountUpEasing = "easeOut" | "linear" | "expo" | "spring"
+type CountUpMode = "count" | "roll"
+type CountUpFormat = "standard" | "compact"
+type CountUpDirection = "up" | "down"
+type CountUpTrigger = "view" | "load"
 
 const EASINGS: Record<CountUpEasing, (t: number) => number> = {
   linear: (t) => t,
@@ -604,5 +604,3 @@ export function CountUp({
     </span>
   )
 }
-
-export default CountUp

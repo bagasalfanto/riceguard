@@ -39,6 +39,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Input } from "@/components/ui/input"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Slider } from "@/components/ui/slider"
+import { StatusIcon } from "@/components/ui/StatusIcon"
 import {
   Table,
   TableBody,
@@ -142,12 +143,6 @@ function formatSignedRatioPoints(nilai: number | null | undefined): string {
   return `${prefix}${formatAngka(Math.abs(points), 1)} pp`
 }
 
-function StatusIcon({ status }: { status: string }) {
-  if (status === "surplus") return <ArrowUpRight aria-hidden="true" className="size-3" />
-  if (status === "balanced") return <Minus aria-hidden="true" className="size-3" />
-  return <ArrowDownRight aria-hidden="true" className="size-3" />
-}
-
 function StatusBadge({ status }: { status: string | null }) {
   if (!status) {
     return (
@@ -159,7 +154,7 @@ function StatusBadge({ status }: { status: string | null }) {
   const info = tampilanStatus(status)
   return (
     <Badge className={cn("gap-1 text-[11px]", info.kelas)} variant="outline">
-      <StatusIcon status={status} />
+      <StatusIcon className="size-3" status={status} />
       {info.label}
     </Badge>
   )

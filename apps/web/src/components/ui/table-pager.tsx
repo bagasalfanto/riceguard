@@ -3,7 +3,7 @@ import { useMemo, useState } from "react"
 import { Button } from "@/components/ui/button"
 import { formatAngka } from "@/lib/format"
 
-export const UKURAN_HALAMAN = 25
+const UKURAN_HALAMAN = 25
 
 /** Paginasi klien: halaman kembali ke 1 saat `resetKey` berubah (mis. filter atau urutan). */
 export function usePaginasi<T>(items: T[], resetKey = "", ukuran = UKURAN_HALAMAN) {
@@ -27,7 +27,7 @@ export function usePaginasi<T>(items: T[], resetKey = "", ukuran = UKURAN_HALAMA
   }
 }
 
-export interface TablePagerProps {
+interface TablePagerProps {
   page: number
   totalHalaman: number
   total: number

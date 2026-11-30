@@ -1,9 +1,6 @@
 import {
-  ArrowDownRight,
   ArrowRight,
-  ArrowUpRight,
   MapPin,
-  Minus,
   MousePointerClick,
   Scale,
   Users,
@@ -13,6 +10,7 @@ import { Link } from "react-router-dom"
 
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
+import { StatusIcon } from "@/components/ui/StatusIcon"
 import type { ProvinceRecord } from "@/features/map/mapData"
 import { formatAngka, formatJiwa, formatPersen, formatTon } from "@/lib/format"
 import { tampilanStatus } from "@/lib/status"
@@ -23,12 +21,6 @@ function zonaBadgeClass(zona: string): string {
   if (zona === "I") return "border-zona-1/35 bg-zona-1/12 text-zona-1-fg"
   if (zona === "II") return "border-zona-2/40 bg-zona-2/15 text-zona-2-fg"
   return "border-zona-3/35 bg-zona-3/12 text-zona-3-fg"
-}
-
-function StatusIcon({ status }: { status: string }) {
-  if (status === "surplus") return <ArrowUpRight aria-hidden="true" className="size-3.5" />
-  if (status === "balanced") return <Minus aria-hidden="true" className="size-3.5" />
-  return <ArrowDownRight aria-hidden="true" className="size-3.5" />
 }
 
 export interface ProvinceDetailPanelProps {

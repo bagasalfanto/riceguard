@@ -14,6 +14,12 @@ import type {
 export { useMapProvinces, useProvincesGeoJSON } from "@/features/map/mapData"
 export type { RecommendationItem, RecommendationsResponse, RecommendationSummary }
 
+/** Batasi persentase ke rentang aman 0..100 untuk indikator bar UI. */
+export function clampPct(nilai: number): number {
+  if (!Number.isFinite(nilai)) return 0
+  return Math.min(100, Math.max(0, nilai))
+}
+
 export interface DistributionVersion {
   id: string
   version_no: number

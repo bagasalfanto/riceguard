@@ -24,7 +24,7 @@ const INDONESIA_BOUNDS: L.LatLngBoundsExpression = [
 
 export const BASEMAP_DEFAULT: BasemapId = "esri-dark"
 
-export const BASEMAP_OPTIONS: Array<{ id: BasemapId; label: string }> = [
+const BASEMAP_OPTIONS: Array<{ id: BasemapId; label: string }> = [
   { id: "esri-dark", label: "Esri Dark Gray" },
   { id: "esri-light", label: "Esri Light Gray" },
   { id: "satellite", label: "Esri Satelit" },
@@ -199,8 +199,8 @@ function ResetViewControl({ onReset }: { onReset?: () => void }) {
   )
 }
 
-/** Pemilih tema peta. Dipakai langsung oleh BaseMap dan oleh HUD kustom halaman Peta. */
-export function BasemapSelect({
+/** Pemilih tema peta internal untuk komponen BaseMap. */
+function BasemapSelect({
   value,
   onChange,
   className,

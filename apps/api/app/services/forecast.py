@@ -1,6 +1,7 @@
 """Proxy prediksi produksi AI ke endpoint eksternal (PRD §5.10, ADR 0001)."""
 from __future__ import annotations
 
+import contextlib
 from typing import Any
 
 import httpx
@@ -153,10 +154,8 @@ def _parse_upstream_response(
     if tahun_tersedia is None and isinstance(raw.get("metadata"), dict):
         tahun_tersedia = raw["metadata"].get("tahun_tersedia")
     if isinstance(tahun_tersedia, list):
-        try:
+        with contextlib.suppress(TypeError, ValueError):
             details["tahun_tersedia"] = [int(t) for t in tahun_tersedia]
-        except (TypeError, ValueError):
-            pass
 
     return ForecastResponse(
         tahun=resp_tahun,

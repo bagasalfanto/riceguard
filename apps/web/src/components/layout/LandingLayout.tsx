@@ -1,14 +1,14 @@
 import { useEffect, useState } from "react"
-import { FileDown, Menu, Moon, Sun } from "lucide-react"
+import { FileDown, Menu } from "lucide-react"
 import { Link, Outlet } from "react-router-dom"
 
+import { ThemeToggle } from "@/components/layout/ThemeToggle"
 import { YearSelect } from "@/components/layout/YearSelect"
 import { Button } from "@/components/ui/button"
 import { RiceGuardLogo } from "@/components/ui/RiceGuardLogo"
 import { Separator } from "@/components/ui/separator"
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet"
 import { useTahun } from "@/hooks/useTahun"
-import { useTema } from "@/hooks/useTema"
 import { cn } from "@/lib/utils"
 
 interface LandingSectionLink {
@@ -24,27 +24,6 @@ const SECTION_LINKS: LandingSectionLink[] = [
   { id: "cara-kerja", href: "#cara-kerja", label: "Cara Kerja" },
   { id: "data", href: "#data", label: "Data" },
 ]
-
-function ToggleTemaButton() {
-  const { tema, toggle } = useTema()
-  const gelap = tema === "gelap"
-  return (
-    <Button
-      aria-label={gelap ? "Aktifkan tema terang" : "Aktifkan tema gelap"}
-      className="rounded-full"
-      onClick={toggle}
-      size="icon"
-      type="button"
-      variant="ghost"
-    >
-      {gelap ? (
-        <Sun aria-hidden="true" className="size-4" />
-      ) : (
-        <Moon aria-hidden="true" className="size-4" />
-      )}
-    </Button>
-  )
-}
 
 export function LandingLayout() {
   const [mobileOpen, setMobileOpen] = useState(false)
@@ -134,7 +113,7 @@ export function LandingLayout() {
           </nav>
 
           <div className="flex shrink-0 items-center gap-2">
-            <ToggleTemaButton />
+            <ThemeToggle />
 
             <Button
               asChild

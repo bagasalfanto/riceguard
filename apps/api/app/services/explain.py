@@ -1,19 +1,14 @@
 """Kalimat penjelasan rekomendasi berbasis template deterministik (PRD bagian 12)."""
 from __future__ import annotations
 
-
-def _angka(nilai: float, desimal: int = 1) -> str:
-    """Format angka gaya id-ID (titik ribuan, koma desimal)."""
-    if desimal == 0:
-        return f"{nilai:,.0f}".replace(",", ".")
-    return f"{nilai:,.{desimal}f}".replace(",", "_").replace(".", ",").replace("_", ".")
+from app.core.rounding import format_angka_id
 
 
 def _format_persen(persen: float) -> str:
     bulat = round(persen, 1)
     if bulat.is_integer():
-        return _angka(bulat, 0)
-    return _angka(bulat, 1)
+        return format_angka_id(bulat, 0)
+    return format_angka_id(bulat, 1)
 
 
 def kalimat_rekomendasi(
@@ -37,11 +32,11 @@ def kalimat_rekomendasi(
             persen = 0.0
         return (
             f"{dari} dipilih untuk {ke} karena merupakan provinsi surplus ke-{n} terdekat "
-            f"({_angka(jarak_km, 1)} km) dengan sisa surplus {_angka(sisa_sebelum, 2)} ton saat giliran {ke}. "
-            f"Alokasi {_angka(ton, 2)} ton menutup {_format_persen(persen)}% defisit {ke}."
+            f"({format_angka_id(jarak_km, 1)} km) dengan sisa surplus {format_angka_id(sisa_sebelum, 2)} ton saat giliran {ke}. "
+            f"Alokasi {format_angka_id(ton, 2)} ton menutup {_format_persen(persen)}% defisit {ke}."
         )
 
-    bagian = f"{dari} memasok {_angka(ton, 2)} ton ke {ke}, {_angka(jarak_km, 1)} km garis lurus"
+    bagian = f"{dari} memasok {format_angka_id(ton, 2)} ton ke {ke}, {format_angka_id(jarak_km, 1)} km garis lurus"
     if persen_kebutuhan is None:
         return f"{bagian}."
     return f"{bagian} — {_format_persen(persen_kebutuhan)}% kebutuhan {ke}."

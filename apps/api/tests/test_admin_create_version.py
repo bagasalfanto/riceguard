@@ -2,46 +2,13 @@
 from __future__ import annotations
 
 import uuid
-from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
-import jwt
-from app.core.config import Settings
-from app.db.models import Admin, AuditLog, DatasetVersion, DistributionRecommendation, ProvinceStat
-from sqlalchemy import select, text
+from app.db.models import AuditLog, DatasetVersion, DistributionRecommendation, ProvinceStat
+from sqlalchemy import select
 
 REPO = Path(__file__).resolve().parents[3]
 RAW = REPO / "dataset" / "raw"
-_SECRET = "rahasia-jwt-admin-create-test-32ch"
-_ISSUER = "https://contoh.supabase.co/auth/v1"
-
-
-def _auth_headers(db, monkeypatch) -> tuple[dict[str, str], uuid.UUID]:
-    uid = uuid.uuid4()
-    db.execute(text("INSERT INTO auth.users (id) VALUES (:uid) ON CONFLICT DO NOTHING"), {"uid": uid})
-    db.add(Admin(user_id=uid, nama="Admin Upload"))
-    db.flush()
-
-    monkeypatch.setattr(
-        "app.core.security.get_settings",
-        lambda: Settings(
-            database_url="postgresql://x",
-            supabase_url="https://contoh.supabase.co",
-            supabase_jwt_secret=_SECRET,
-        ),
-    )
-    now = datetime.now(UTC)
-    tok = jwt.encode(
-        {
-            "sub": str(uid),
-            "aud": "authenticated",
-            "iss": _ISSUER,
-            "exp": int((now + timedelta(hours=1)).timestamp()),
-        },
-        _SECRET,
-        algorithm="HS256",
-    )
-    return {"Authorization": f"Bearer {tok}"}, uid
 
 
 def _raw_files() -> dict[str, tuple[str, bytes, str]]:
@@ -57,8 +24,8 @@ def _raw_files() -> dict[str, tuple[str, bytes, str]]:
     }
 
 
-def test_create_version_draft_sukses_mock_storage_publik_tetap_v1(client, db, monkeypatch):
-    headers, uid = _auth_headers(db, monkeypatch)
+def test_create_version_draft_sukses_mock_storage_publik_tetap_v1(client, db, admin_auth, monkeypatch):
+    headers, uid = admin_auth(nama="Admin Upload")
     uploaded: list[tuple[str, int, str | None]] = []
 
     def fake_upload(object_path: str, content: bytes, *, content_type: str | None = None):
@@ -103,8 +70,8 @@ def test_create_version_draft_sukses_mock_storage_publik_tetap_v1(client, db, mo
     assert pub_after["id"] == pub_before["id"]
 
 
-def test_create_version_notes_kosong_400_dan_gagal_validasi_tidak_upload_storage(client, db, monkeypatch):
-    headers, _ = _auth_headers(db, monkeypatch)
+def test_create_version_notes_kosong_400_dan_gagal_validasi_tidak_upload_storage(client, db, admin_auth, monkeypatch):
+    headers, _ = admin_auth(nama="Admin Upload")
     called = []
     monkeypatch.setattr(
         "app.routers.admin.versions.upload_raw_object",

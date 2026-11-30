@@ -2,7 +2,7 @@
 scope: architecture
 canonical-for: ["stack & versi", "struktur folder", "alur request", "logika bisnis", "gotchas", "cascade delete"]
 sources: ["apps/api/pyproject.toml", "apps/web/package.json", "packages/riceguard_calc/", "apps/api/app/services/", "apps/api/Dockerfile"]
-last-verified: 2026-11-29
+last-verified: 2026-11-30
 ---
 
 # Arsitektur & Gotchas RiceGuard

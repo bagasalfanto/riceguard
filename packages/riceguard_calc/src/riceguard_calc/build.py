@@ -29,13 +29,6 @@ KOLOM = [
     "status",
 ]
 
-_KOLOM_TON = [
-    "produksi_padi_ton_gkg",
-    "produksi_beras_ton",
-    "kebutuhan_beras_ton",
-    "rice_balance_ton",
-]
-
 
 def klasifikasi(rasio: float, balance: float, ambang: float = BATAS_SWASEMBADA) -> str:
     """surplus jika balance > 0; balanced jika rasio >= ambang; selain itu defisit."""

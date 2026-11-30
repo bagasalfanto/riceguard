@@ -10,8 +10,8 @@ import {
 } from "@/components/ui/tooltip"
 
 /**
- * Ikon ⓘ di topbar yang membuka popover berisi ringkasan batasan klaim.
- * Menggantikan banner penuh LimitationBanner agar topbar lebih ringkas.
+ * Ikon ⓘ di topbar yang membuka popover berisi ringkasan batasan klaim,
+ * melengkapi banner pengingat LimitationBanner di halaman utama.
  */
 export function DisclaimerPopover() {
   return (

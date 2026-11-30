@@ -92,7 +92,7 @@ def test_cache_hit_dan_invalidasi():
     assert cache.get(("a", "v2", "x=1")) is None
 
     cache.set(("b", "v1", ""), {"nilai": 2})
-    cache.clear_version("v1")
+    cache.clear_all()
     assert cache.get(("a", "v1", "x=1")) is None
     assert cache.get(("b", "v1", "")) is None
 
