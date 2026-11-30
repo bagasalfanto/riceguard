@@ -317,7 +317,7 @@ export function RiceFlowHero({
   return (
     <section
       aria-label="Pengantar dan peta neraca beras Indonesia 3D"
-      className="riceguard-hero-surface relative isolate -mt-[3.5rem] w-full overflow-hidden border-b border-border/70 select-none md:h-[100svh] md:min-h-[660px]"
+      className="riceguard-hero-surface relative isolate -mt-[3.75rem] w-full overflow-hidden border-b border-border/70 select-none md:h-[100svh] md:min-h-[580px]"
       data-hero-mode={useStaticFallback ? "static-2d-svg" : "webgl-3d"}
       ref={stageRef}
     >
@@ -450,7 +450,7 @@ export function RiceFlowHero({
 
       {/* LAYER KONTEN MINIMALIS: Fokus utama pada peta 3D di tengah layar */}
       <div
-        className="pointer-events-none relative z-30 mx-auto flex h-full w-full max-w-7xl flex-col justify-between gap-4 px-4 pt-20 pb-5 sm:px-6 sm:pt-22 sm:pb-7 lg:px-8"
+        className="pointer-events-none relative z-30 mx-auto flex h-full w-full max-w-7xl flex-col justify-between gap-4 px-4 pt-20 pb-8 sm:px-6 sm:pt-20 sm:pb-10 lg:px-8 lg:pb-12"
         data-stack-inner=""
       >
         {/* Atas-tengah: Badge SDG 2 + Judul RiceGuard + Deskripsi 1 kalimat polos tanpa kotak */}
@@ -522,7 +522,7 @@ export function RiceFlowHero({
         ) : null}
 
         {/* Bawah Minimalis: 2 CTA pill bersih + keterangan kecil status & batasan di 1 baris */}
-        <div className="flex flex-col items-center gap-4">
+        <div className="flex flex-col items-center gap-3.5">
           <div className="pointer-events-auto flex w-full flex-col items-stretch justify-center gap-2.5 sm:w-auto sm:flex-row sm:items-center sm:gap-3">
             <Button
               asChild
@@ -549,7 +549,7 @@ export function RiceFlowHero({
           </div>
 
           {/* Keterangan kecil surplus/seimbang/defisit + info aliran & batasan dalam 1 baris tipis elegan */}
-          <div className="flex w-full flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-(--line) pt-3 text-[11px] text-(--muted-ink) sm:text-xs">
+          <div className="flex w-full flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-(--line) pt-2.5 text-[11px] text-(--muted-ink) sm:text-xs">
             <div className="pointer-events-auto flex flex-wrap items-center gap-x-3 gap-y-1 font-medium text-(--ink) tabular-nums">
               <span className="inline-flex items-center gap-1">
                 <span

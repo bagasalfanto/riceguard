@@ -68,7 +68,7 @@ const TOOLTIP_STYLE = {
   backgroundColor: "var(--popover)",
   borderColor: "var(--border)",
   borderRadius: "var(--radius-md)",
-  boxShadow: "0 4px 16px rgba(16, 38, 26, 0.08)",
+  boxShadow: "0 4px 16px rgba(0, 0, 0, 0.14)",
   color: "var(--popover-foreground)",
   fontSize: "12px",
 }
@@ -227,7 +227,10 @@ function KartuKpi({
           <span>{judul}</span>
           <Icon
             aria-hidden="true"
-            className="size-4 shrink-0 text-primary transition-transform duration-200 group-hover:scale-110"
+            className={cn(
+              "size-4 shrink-0 transition-transform duration-200 group-hover:scale-110",
+              highlight ? "text-primary" : "text-primary dark:text-muted-foreground",
+            )}
           />
         </CardDescription>
         <CardTitle
@@ -346,7 +349,7 @@ function GrafikNeracaUtama({
             />
             <Tooltip
               contentStyle={TOOLTIP_STYLE}
-              cursor={{ fill: "var(--primary-tint)", fillOpacity: 0.45 }}
+              cursor={{ fill: "var(--muted)", fillOpacity: 0.5 }}
               formatter={(nilai) => {
                 const num = Number(nilai ?? 0)
                 const sign = num > 0 ? "+" : ""
@@ -418,7 +421,7 @@ function GrafikProduksiKebutuhanHorizontal({
             />
             <Tooltip
               contentStyle={TOOLTIP_STYLE}
-              cursor={{ fill: "var(--primary-tint)", fillOpacity: 0.45 }}
+              cursor={{ fill: "var(--muted)", fillOpacity: 0.5 }}
               formatter={(nilai, nama) => [formatTon(Number(nilai ?? 0)), String(nama ?? "")]}
               labelFormatter={(label) => String(label ?? "")}
             />
@@ -803,7 +806,7 @@ export function DashboardPage() {
                 <span>Sebaran Status</span>
                 <Layers
                   aria-hidden="true"
-                  className="size-4 shrink-0 text-primary transition-transform duration-200 group-hover:scale-110"
+                  className="size-4 shrink-0 text-primary transition-transform duration-200 group-hover:scale-110 dark:text-muted-foreground"
                 />
               </CardDescription>
               <CardTitle
@@ -879,7 +882,7 @@ export function DashboardPage() {
               <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <div className="min-w-0 space-y-1">
                   <CardTitle className="flex items-center gap-2 font-display text-base font-bold">
-                    <BarChart3 aria-hidden="true" className="size-4 shrink-0 text-primary" />
+                    <BarChart3 aria-hidden="true" className="size-4 shrink-0 text-primary dark:text-muted-foreground" />
                     <span>
                       {chartView === "neraca"
                         ? "Neraca per Provinsi"
@@ -988,7 +991,7 @@ export function DashboardPage() {
           <Card className="min-w-0 gap-3 py-5 shadow-none">
             <CardHeader className="px-5">
               <CardTitle className="flex items-center gap-2 font-display text-base font-bold">
-                <Globe2 aria-hidden="true" className="size-4 shrink-0 text-primary" />
+                <Globe2 aria-hidden="true" className="size-4 shrink-0 text-primary dark:text-muted-foreground" />
                 <span>Kontribusi Produksi per Pulau</span>
               </CardTitle>
               <CardDescription>
@@ -1003,7 +1006,7 @@ export function DashboardPage() {
           <Card className="min-w-0 gap-3 py-5 shadow-none">
             <CardHeader className="flex flex-row items-center justify-between px-5">
               <CardTitle className="flex items-center gap-2 font-display text-base font-bold">
-                <Award aria-hidden="true" className="size-4 shrink-0 text-primary" />
+                <Award aria-hidden="true" className="size-4 shrink-0 text-primary dark:text-muted-foreground" />
                 <span>Peringkat Teratas</span>
               </CardTitle>
               <Link

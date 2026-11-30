@@ -102,7 +102,7 @@ export function LandingFooter({ deficitCount, activeYear, tahunSuffix }: Landing
             <div className="mt-7 flex flex-wrap items-center gap-3">
               <Button
                 asChild
-                className="min-h-11 rounded-full bg-(--ink) px-6 text-sm font-semibold text-white hover:bg-(--primary-deep) dark:bg-(--primary) dark:text-[#09150f] dark:hover:bg-(--primary-deep)"
+                className="min-h-11 rounded-full bg-(--ink) px-6 text-sm font-semibold text-white hover:bg-(--primary-deep) dark:bg-(--primary) dark:text-(--primary-foreground) dark:hover:bg-(--primary-deep)"
                 size="lg"
               >
                 <Link to={`/dashboard${tahunSuffix}`}>
@@ -197,7 +197,7 @@ export function LandingFooter({ deficitCount, activeYear, tahunSuffix }: Landing
           aria-hidden="true"
           className="relative overflow-hidden px-4 pt-2 text-center select-none"
         >
-          <p className="bg-gradient-to-b from-[#10261A] via-[#3F5A49] to-[#8FB09B] bg-clip-text font-sans text-[clamp(46px,13.4vw,188px)] leading-[0.86] font-extrabold tracking-[-0.045em] text-transparent whitespace-nowrap dark:from-[#E4F4EB] dark:via-[#7FB899] dark:to-[#284D3A]">
+          <p className="bg-gradient-to-b from-[#10261A] via-[#3F5A49] to-[#8FB09B] bg-clip-text font-sans text-[clamp(46px,13.4vw,188px)] leading-[0.86] font-extrabold tracking-[-0.045em] text-transparent whitespace-nowrap dark:from-[#F3F4F6] dark:via-[#9CA3AF] dark:to-[#374151]">
             RICEGUARD
           </p>
         </div>

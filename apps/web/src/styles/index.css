@@ -106,42 +106,44 @@
 }
 
 .dark {
-  --bg: #0c1711;
-  --bg-soft: #112018;
-  --bg-muted: #16281f;
-  --bg-tint: #13231b;
-  --mint: #163324;
-  --mint-border: #254d38;
+  /* Permukaan netral arang/grafit agar mode gelap tidak didominasi warna hijau */
+  --bg: #0b0c0f;
+  --bg-soft: #121418;
+  --bg-muted: #1a1d23;
+  --bg-tint: #15181e;
+  --mint: #161a1f;
+  --mint-border: rgba(62, 180, 120, 0.28);
 
-  --line: rgba(207, 232, 216, 0.14);
-  --line-strong: rgba(207, 232, 216, 0.22);
-  --line-dashed: #4c6f5c;
+  --line: rgba(255, 255, 255, 0.09);
+  --line-strong: rgba(255, 255, 255, 0.16);
+  --line-dashed: #525965;
 
-  --ink: #f1f7f3;
-  --text: #c2d4c9;
-  --muted-ink: #8fa89a;
-  --muted-soft: #7b9687;
+  --ink: #f3f4f6;
+  --text: #d0d5dd;
+  --muted-ink: #949ba6;
+  --muted-soft: #7d8592;
 
-  --primary: #39a96f;
-  --primary-foreground: #09150f;
-  --primary-deep: #62ca94;
-  --primary-tint: rgba(57, 169, 111, 0.16);
-  --primary-tint-2: rgba(57, 169, 111, 0.34);
+  /* Aksen hijau merek terkendali pada tombol utama, tautan, & status surplus */
+  --primary: #34a86e;
+  --primary-foreground: #07100b;
+  --primary-deep: #6ed19d;
+  --primary-tint: rgba(52, 168, 110, 0.14);
+  --primary-tint-2: rgba(52, 168, 110, 0.28);
 
   --surplus: #2bb06a;
   --surplus-top: #3cc67d;
-  --surplus-bg: rgba(43, 176, 106, 0.18);
-  --surplus-ink: #72e0a5;
+  --surplus-bg: rgba(43, 176, 106, 0.14);
+  --surplus-ink: #6ee0a0;
   --seimbang: #edb52a;
   --seimbang-top: #f4c64f;
-  --seimbang-bg: rgba(237, 181, 42, 0.18);
+  --seimbang-bg: rgba(237, 181, 42, 0.15);
   --seimbang-ink: #f7d579;
   --defisit: #e04b4b;
   --defisit-top: #ec6464;
-  --defisit-bg: rgba(224, 75, 75, 0.18);
+  --defisit-bg: rgba(224, 75, 75, 0.15);
   --defisit-ink: #f69c9c;
 
-  --focus-ring: 0 0 0 3px rgba(57, 169, 111, 0.36);
+  --focus-ring: 0 0 0 3px rgba(52, 168, 110, 0.32);
 
   --background: var(--bg);
   --foreground: var(--ink);
@@ -150,16 +152,16 @@
   --popover: var(--bg-muted);
   --popover-foreground: var(--ink);
 
-  --accent-lime: var(--primary);
-  --accent-lime-foreground: #09150f;
+  --accent-lime: #222730;
+  --accent-lime-foreground: var(--ink);
 
   --secondary: var(--bg-muted);
   --secondary-foreground: var(--ink);
   --muted: var(--bg-muted);
   --muted-foreground: var(--muted-ink);
-  --accent: var(--primary-tint);
+  --accent: rgba(255, 255, 255, 0.06);
   --accent-foreground: var(--ink);
-  --sidebar: #0e1b14;
+  --sidebar: #0e1014;
   --sidebar-foreground: var(--ink);
   --destructive: var(--defisit);
   --border: var(--line);
@@ -173,11 +175,11 @@
   --status-defisit: var(--defisit);
   --status-defisit-fg: var(--defisit-ink);
 
-  --seq-1: #163023;
-  --seq-2: #1f4733;
-  --seq-3: #2a6347;
-  --seq-4: #38825d;
-  --seq-5: #4fa97c;
+  --seq-1: #1c2d27;
+  --seq-2: #224436;
+  --seq-3: #285f46;
+  --seq-4: #2f7e58;
+  --seq-5: #43a072;
 
   --zona-1: #4db383;
   --zona-1-fg: #9ce2bf;
@@ -186,7 +188,7 @@
   --zona-3: #8fa89a;
   --zona-3-fg: #d6e4dc;
 
-  --hud-bg: rgba(17, 32, 24, 0.90);
+  --hud-bg: rgba(18, 20, 24, 0.90);
   --hud-border: var(--line-strong);
   --hud-shadow: 0 18px 44px -14px rgba(0, 0, 0, 0.55);
   --hud-backdrop: blur(12px);
@@ -433,7 +435,7 @@
 }
 
 .dark .riceguard-hero-surface {
-  background: linear-gradient(180deg, #0b1510 0%, #102018 56%, #0d1913 100%);
+  background: linear-gradient(180deg, #090a0d 0%, #101217 56%, #0b0c0f 100%);
 }
 
 .riceguard-hero-grid {
@@ -447,9 +449,9 @@
 
 .dark .riceguard-hero-grid {
   background-image:
-    radial-gradient(circle, rgba(57, 169, 111, 0.24) 1px, transparent 1px),
-    linear-gradient(to right, rgba(207, 232, 216, 0.08) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(207, 232, 216, 0.08) 1px, transparent 1px);
+    radial-gradient(circle, rgba(255, 255, 255, 0.10) 1px, transparent 1px),
+    linear-gradient(to right, rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
 }
 
 /* Placeholder aset resmi: bingkai putus-putus + arsir diagonal halus */
@@ -467,10 +469,10 @@
 .dark .riceguard-asset-placeholder {
   background-image: repeating-linear-gradient(
     135deg,
-    #14241c,
-    #14241c 14px,
-    #192d23 14px,
-    #192d23 28px
+    #14171c,
+    #14171c 14px,
+    #191d24 14px,
+    #191d24 28px
   );
 }
 

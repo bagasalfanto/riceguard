@@ -140,9 +140,9 @@ export function FlowLines({
           idx,
         )
 
-        const arrowFill = isSelected ? "var(--accent-lime)" : "var(--primary)"
+        const arrowFill = isSelected ? "var(--surplus-top)" : "var(--primary)"
         const arrowStroke = isSelected
-          ? "var(--accent-lime-foreground)"
+          ? "var(--primary-foreground)"
           : "var(--card)"
 
         const arrowIcon = L.divIcon({
@@ -162,7 +162,7 @@ export function FlowLines({
               <Polyline
                 interactive={false}
                 pathOptions={{
-                  color: "var(--accent-lime-foreground)",
+                  color: "var(--primary-foreground)",
                   weight: weight + 4,
                   opacity: 0.78,
                   lineCap: "round",
@@ -180,7 +180,7 @@ export function FlowLines({
                   : undefined
               }
               pathOptions={{
-                color: isSelected ? "var(--accent-lime)" : "var(--primary)",
+                color: isSelected ? "var(--surplus-top)" : "var(--primary)",
                 weight: isSelected ? weight + 1.5 : weight,
                 opacity: isSelected ? 0.98 : hasSelection ? 0.36 : 0.74,
                 lineCap: "round",

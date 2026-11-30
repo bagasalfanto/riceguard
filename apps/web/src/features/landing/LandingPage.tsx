@@ -912,7 +912,7 @@ export function LandingPage() {
 
               {/* Chip kecil di kanan bawah */}
               <Link
-                className="absolute right-4 bottom-4 z-20 inline-flex min-h-11 items-center gap-1.5 rounded-full bg-(--primary-deep)/92 px-4 text-[12.5px] font-semibold text-white transition-colors hover:bg-(--primary) sm:right-5 sm:bottom-5 sm:min-h-9 dark:bg-(--primary) dark:text-[#09150f]"
+                className="absolute right-4 bottom-4 z-20 inline-flex min-h-11 items-center gap-1.5 rounded-full bg-(--primary-deep)/92 px-4 text-[12.5px] font-semibold text-white transition-colors hover:bg-(--primary) sm:right-5 sm:bottom-5 sm:min-h-9 dark:bg-(--primary) dark:text-(--primary-foreground)"
                 to={`/peta?layer=${activePreviewLayer}${mapPreviewProvince ? `&prov=${mapPreviewProvince.kode_bps}` : ""}${tahun ? `&tahun=${tahun}` : ""}`}
               >
                 <span>Klik provinsi untuk detail</span>

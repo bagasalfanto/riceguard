@@ -133,7 +133,7 @@ function SidebarNavItem({
         "flex items-center rounded-lg text-sm font-medium transition-colors duration-150",
         collapsed ? "mx-auto size-10 justify-center" : "gap-2.5 px-3 py-2",
         isActive
-          ? "bg-accent-lime font-semibold text-accent-lime-foreground"
+          ? "bg-accent-lime font-semibold text-accent-lime-foreground dark:[&_svg]:text-primary"
           : "text-muted-foreground hover:bg-accent hover:text-accent-foreground",
       )}
       onClick={onNavigate}
@@ -274,8 +274,8 @@ export function AppShellLayout({ mode = "standard" }: AppShellLayoutProps) {
       className={cn(
         collapsed ? "mx-auto flex size-10 justify-center rounded-lg px-0" : "w-full justify-center",
         isLaporanActive
-          ? "bg-accent-lime font-semibold text-accent-lime-foreground hover:bg-accent-lime hover:brightness-95"
-          : "border-primary text-primary hover:bg-primary/10",
+          ? "bg-accent-lime font-semibold text-accent-lime-foreground hover:bg-accent-lime hover:brightness-95 dark:[&_svg]:text-primary"
+          : "border-primary text-primary hover:bg-primary/10 dark:border-border dark:bg-secondary/50 dark:text-foreground dark:hover:bg-accent",
       )}
       size={collapsed ? "icon" : "sm"}
       variant={isLaporanActive ? "default" : "outline"}
@@ -429,7 +429,7 @@ export function AppShellLayout({ mode = "standard" }: AppShellLayoutProps) {
                   <div className="space-y-2 p-3">
                     <Button
                       asChild
-                      className="w-full border-primary text-primary hover:bg-primary/10"
+                      className="w-full border-primary text-primary hover:bg-primary/10 dark:border-border dark:bg-secondary/50 dark:text-foreground dark:hover:bg-accent"
                       size="sm"
                       variant="outline"
                     >
