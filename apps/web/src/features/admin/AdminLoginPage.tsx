@@ -7,7 +7,6 @@ import {
   LogOut,
   Moon,
   ShieldAlert,
-  Sprout,
   Sun,
 } from "lucide-react"
 import { Link, Navigate, useLocation } from "react-router-dom"
@@ -18,6 +17,7 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
+import { RiceGuardLogo } from "@/components/ui/RiceGuardLogo"
 import { useAdminSession } from "@/hooks/useAdminSession"
 import { useTema } from "@/hooks/useTema"
 
@@ -96,13 +96,11 @@ export function AdminLoginPage() {
         <div className="w-full max-w-md space-y-5">
           <div className="flex flex-col items-center gap-2 text-center">
             <Link
-              className="inline-flex items-center gap-2.5 font-display text-lg font-bold tracking-tight transition-opacity duration-150 hover:opacity-90"
+              aria-label="RiceGuard Admin — Kembali ke beranda"
+              className="inline-flex items-center gap-2.5 transition-opacity duration-150 hover:opacity-90"
               to="/"
             >
-              <span className="flex size-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
-                <Sprout aria-hidden="true" className="size-4.5" />
-              </span>
-              <span>RiceGuard</span>
+              <RiceGuardLogo className="h-8 w-auto" variant="lockup" />
               <Badge className="border-transparent bg-accent-lime font-semibold text-accent-lime-foreground">
                 Admin
               </Badge>

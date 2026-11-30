@@ -3,6 +3,7 @@ import { Link } from "react-router-dom"
 
 import { Button } from "@/components/ui/button"
 import { CountUp } from "@/components/ui/CountUp"
+import { RiceGuardLogo } from "@/components/ui/RiceGuardLogo"
 import { useForecastStatus } from "@/features/forecast/forecastData"
 
 export interface LandingFooterProps {
@@ -74,10 +75,10 @@ export function LandingFooter({ deficitCount, activeYear, tahunSuffix }: Landing
 
   return (
     <footer
-      className="relative z-[16] rounded-t-[32px] bg-(--bg) px-4 pt-8 pb-8 shadow-[0_-24px_56px_-24px_rgba(16,38,26,0.2)] sm:px-6 sm:pt-12 sm:pb-12 lg:rounded-t-[40px]"
+      className="relative z-[16] rounded-t-[32px] bg-(--bg) px-4 pt-8 pb-8 shadow-[0_-24px_56px_-24px_rgba(16,38,26,0.2)] sm:px-6 sm:pt-12 sm:pb-12 lg:flex lg:min-h-[100svh] lg:flex-col lg:justify-center lg:rounded-t-[40px]"
       data-stack-section=""
     >
-      <div className="mx-auto max-w-[1200px] overflow-hidden rounded-[36px] border border-(--line) bg-(--bg-tint)">
+      <div className="mx-auto w-full max-w-[1200px] overflow-hidden rounded-[36px] border border-(--line) bg-(--bg-tint)">
         {/* Baris Atas: CTA editorial kiri + 2 kolom tautan kanan */}
         <div
           className="grid gap-10 px-6 pt-12 pb-10 sm:px-10 sm:pt-16 lg:grid-cols-12 lg:px-14"
@@ -101,7 +102,7 @@ export function LandingFooter({ deficitCount, activeYear, tahunSuffix }: Landing
             <div className="mt-7 flex flex-wrap items-center gap-3">
               <Button
                 asChild
-                className="min-h-11 rounded-full bg-(--ink) px-6 text-sm font-semibold text-white hover:bg-(--primary-deep) dark:bg-(--primary) dark:text-[#09150f] dark:hover:bg-(--primary-deep)"
+                className="min-h-11 rounded-full bg-(--ink) px-6 text-sm font-semibold text-white hover:bg-(--primary-deep) dark:bg-(--primary) dark:text-(--primary-foreground) dark:hover:bg-(--primary-deep)"
                 size="lg"
               >
                 <Link to={`/dashboard${tahunSuffix}`}>
@@ -196,7 +197,7 @@ export function LandingFooter({ deficitCount, activeYear, tahunSuffix }: Landing
           aria-hidden="true"
           className="relative overflow-hidden px-4 pt-2 text-center select-none"
         >
-          <p className="bg-gradient-to-b from-[#10261A] via-[#3F5A49] to-[#8FB09B] bg-clip-text font-sans text-[clamp(46px,13.4vw,188px)] leading-[0.86] font-extrabold tracking-[-0.045em] text-transparent whitespace-nowrap dark:from-[#E4F4EB] dark:via-[#7FB899] dark:to-[#284D3A]">
+          <p className="bg-gradient-to-b from-[#10261A] via-[#3F5A49] to-[#8FB09B] bg-clip-text font-sans text-[clamp(46px,13.4vw,188px)] leading-[0.86] font-extrabold tracking-[-0.045em] text-transparent whitespace-nowrap dark:from-[#F3F4F6] dark:via-[#9CA3AF] dark:to-[#374151]">
             RICEGUARD
           </p>
         </div>
@@ -233,20 +234,23 @@ export function LandingFooter({ deficitCount, activeYear, tahunSuffix }: Landing
 
         {/* Baris Hak Cipta + Catatan Data + Kembali ke atas */}
         <div className="flex flex-col items-center justify-between gap-3 border-t border-(--line) px-6 py-5 text-xs text-(--muted-ink) sm:flex-row sm:px-10 lg:px-14">
-          <p className="text-center sm:text-left">
-            © 2026 <strong className="font-semibold text-(--ink)">RiceGuard</strong> · SDG 2 Tanpa
-            Kelaparan. Data: BPS dan Bapanas, {activeYear}. Neraca = produksi − estimasi konsumsi,
-            bukan stok aktual. Rekomendasi bersifat potensial.
-          </p>
+            <p className="flex flex-wrap items-center justify-center gap-x-1.5 text-center sm:justify-start sm:text-left">
+              <RiceGuardLogo className="size-4.5 shrink-0" decorative variant="mark" />
+              <span>
+                © 2026 <strong className="font-semibold text-(--ink)">RiceGuard</strong> · SDG 2 Tanpa
+                Kelaparan. Data: BPS dan Bapanas, {activeYear}. Neraca = produksi − estimasi
+                konsumsi, bukan stok aktual. Rekomendasi bersifat potensial.
+              </span>
+            </p>
 
-          <button
-            className="inline-flex min-h-11 shrink-0 cursor-pointer items-center gap-1.5 rounded-full px-3 font-medium text-(--ink) transition-colors hover:bg-(--bg-muted) hover:text-(--primary-deep) sm:min-h-9"
-            onClick={scrollToTop}
-            type="button"
-          >
-            <span>Kembali ke atas</span>
-            <ArrowUp aria-hidden="true" className="size-3.5" />
-          </button>
+            <button
+              className="inline-flex min-h-11 shrink-0 cursor-pointer items-center gap-1.5 rounded-full px-3 font-medium text-(--ink) transition-colors hover:bg-(--bg-muted) hover:text-(--primary-deep) sm:min-h-9"
+              onClick={scrollToTop}
+              type="button"
+            >
+              <span>Kembali ke atas</span>
+              <ArrowUp aria-hidden="true" className="size-3.5" />
+            </button>
         </div>
       </div>
     </footer>

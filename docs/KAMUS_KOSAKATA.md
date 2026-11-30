@@ -70,8 +70,8 @@ Dilarang memakai sinonim bergantian untuk entitas, aksi, atau status yang sama. 
 
 | Path | Label Navigasi / Pemicu | Komponen Halaman | Catatan |
 |---|---|---|---|
-| `/` | `Beranda` / Logo `RiceGuard` | `LandingPage` | `LandingLayout` (navbar pil mengambang); seluruh teks dari `/content` dan `/sources` |
-| `/dashboard` | `Dashboard` | `DashboardPage` | `AppShellLayout` standar; KPI ringkas (`juta ton`), grafik `Neraca per Provinsi`, kontribusi pulau, peringkat bertab |
+| `/` | `Beranda` / Logo `RiceGuard` (`RiceGuardLogo`) | `LandingPage` | `LandingLayout` (navbar pil mengambang + favicon); seluruh teks dari `/content` dan `/sources` |
+| `/dashboard` | `Dashboard` | `DashboardPage` | `AppShellLayout` standar (sidebar `256px`/`72px` dengan `aria-label` & `Tooltip` saat terlipat); KPI ringkas (`juta ton`, `Sebaran Status`), grafik `Neraca per Provinsi` (`Lihat semua 38 provinsi` / `Tampilkan 20 teratas`), kontribusi pulau, peringkat bertab |
 | `/peta` | `Peta Beras` | `PetaPage` | `AppShellLayout` kanvas penuh + HUD frosted-light; `LimitationBanner` aktif |
 | `/analisis` | `Analisis Wilayah` | `AnalisisPage` (`AnalisisListView`) | Daftar & peringkat 38 provinsi; tab aktif `Tabel`/`Peringkat Wilayah` berlatar hijau (`bg-primary`) di tema terang dan gelap; kolom `Peringkat` rata tengah |
 | `/analisis/:kode` | Klik baris/panel provinsi | `AnalisisPage` (`AnalisisDetailView`) | Detail rumus terisi & 404 jika invalid |
@@ -87,7 +87,7 @@ Dilarang memakai sinonim bergantian untuk entitas, aksi, atau status yang sama. 
 
 | Path | Label Sidebar (`AdminLayout`) | Komponen Halaman |
 |---|---|---|
-| `/admin/login` | — | `AdminLoginPage` |
+| `/admin/login` | Logo `RiceGuard` + badge `Admin` | `AdminLoginPage` |
 | `/admin` | `Ringkasan` | `AdminDashboardPage` |
 | `/admin/versi` | `Versi Dataset` | `AdminVersionsPage` |
 | `/admin/versi/baru` | `Upload Versi Baru` | `AdminUploadWizardPage` |
@@ -108,7 +108,7 @@ Label kontrol baku (dipakai di semua halaman):
 | Pemilih urutan grafik | `Urutkan:` | `Produksi tertinggi`, `Produksi terendah`, `Kebutuhan terbesar`, `Kebutuhan terkecil`, `Nama provinsi A-Z`, `Nama provinsi Z-A` |
 | Paginasi tabel | `Menampilkan a-b dari N`, `Sebelumnya`, `Berikutnya` | Ukuran halaman rekomendasi resmi 10 baris |
 | `Filter rekomendasi resmi` | `Pemasok`, `Penerima` (label di atas select, tanpa titik dua) | Badge header `Bukan rencana logistik` dihapus; catatan tetap di alert |
-| HUD Hero Peta 3D (`/`) | `Surplus {n} · Seimbang {n} · Defisit {n}`, `Top 10 aliran potensial · Klik provinsi untuk detail · Bukan rencana logistik (jarak garis lurus)` | Navbar beranda minimalis memuat 5 anchor section (`Tentang`, `Masalah`, `Peta`, `Cara Kerja`, `Data`) + `Unduh Laporan`; beranda memakai foto editorial sawah Indonesia, pratinjau choropleth interaktif, sticky section-stacking (`useLandingParallax`), animasi angka `CountUp` (`id-ID`), animasi scroll `#tentang`, dan langkah berikon `#cara-kerja` |
+| HUD Hero Peta 3D (`/`) | `Surplus {n} · Seimbang {n} · Defisit {n}`, `Top 10 aliran potensial · Klik provinsi untuk detail · Bukan rencana logistik (jarak garis lurus)` | Navbar beranda minimalis memuat 5 anchor section (`Tentang`, `Masalah`, `Peta`, `Cara Kerja`, `Data`) + `Unduh Laporan`; beranda memakai foto editorial sawah Indonesia, pratinjau choropleth interaktif, sticky section-stacking full-bleed (`#tentang` proporsional mengikuti teks, section utama `min-h-[100svh]`) + smooth wheel scroll non-intrusif (`useLandingParallax`), animasi angka `CountUp` (`id-ID`), animasi scroll `#tentang`, langkah berikon `#cara-kerja`, serta tata letak hero beranda ringkas agar CTA dan baris status tetap di atas lipatan layar (`md:min-h-[580px]`), dan hero 3D tetap aktif dengan pembatasan 30 FPS bila di bawah 40 FPS (`< 15 FPS` jatuh ke SVG 2D) |
 
 Label yang **tidak** dipakai lagi: `Bukan rencana logistik`, `Catatan rekonsiliasi`, awalan `Peta dasar:`, badge `n/38` pada HUD peta, dan judul `Peta Interaktif Keseimbangan Beras` di HUD.
 

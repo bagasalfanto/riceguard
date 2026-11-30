@@ -33,6 +33,7 @@ import {
   useDistributionFlows,
   useMapProvinces,
   useProvincesGeoJSON,
+  type DistributionFlow,
   type ProvinceGeoJSON,
   type ProvinceRecord,
 } from "@/features/map/mapData"
@@ -44,6 +45,9 @@ import type { ContentItem, SourceItem, SummaryResponse } from "@/lib/tipe-api"
 import { cn } from "@/lib/utils"
 
 type PreviewLayerKey = "status" | "produksi" | "kebutuhan"
+
+const EMPTY_PROVINCES: ProvinceRecord[] = []
+const EMPTY_FLOWS: DistributionFlow[] = []
 
 const PREVIEW_LAYERS: Array<{ key: PreviewLayerKey; label: string }> = [
   { key: "status", label: "Status Neraca" },
@@ -197,7 +201,7 @@ function ScrollRevealAboutSection({ label }: { label: string }) {
       if (!el) return
       const rect = el.getBoundingClientRect()
       const vh = window.innerHeight || 800
-      // Mulai menyala saat section masuk 86% bawah viewport, selesai penuh saat puncak di 30% atas
+      // Mulai menyala saat section masuk 86% bawah viewport, selesai penuh sebelum tersentuh section bawah
       const startY = vh * 0.86
       const endY = vh * 0.24
       const raw = (startY - rect.top) / Math.max(startY - endY, 1)
@@ -223,11 +227,11 @@ function ScrollRevealAboutSection({ label }: { label: string }) {
   return (
     <section
       aria-labelledby="judul-tentang"
-      className="relative z-[11] rounded-t-[32px] bg-(--bg-soft) py-20 shadow-[0_-22px_50px_-24px_rgba(16,38,26,0.16)] sm:py-26 lg:rounded-t-[40px]"
+      className="relative z-[11] rounded-t-[32px] bg-(--bg-soft) py-20 shadow-[0_-22px_50px_-24px_rgba(16,38,26,0.16)] sm:py-24 lg:rounded-t-[40px] lg:py-28"
       data-stack-section=""
       ref={sectionRef}
     >
-      <div className="mx-auto max-w-[1200px] px-6 sm:px-8">
+      <div className="mx-auto w-full max-w-[1200px] px-6 sm:px-8" data-stack-inner="">
         <SectionPill id="judul-tentang" label={label} />
 
         <p className="mt-7 max-w-[30ch] text-[clamp(26px,3.3vw,42px)] leading-[1.24] font-medium tracking-[-0.02em]">
@@ -537,22 +541,50 @@ export function LandingPage() {
     navigate(`/peta?prov=${kode}${tahun ? `&tahun=${tahun}` : ""}`)
   }
 
-  if (loading || !summary.data) {
-    return (
-      <div className="w-full bg-(--bg)">
+  const data = summary.data
+  const isWaitingData = loading || !data
+  const about = teks.get("about")
+  const caraKerja = teks.get("how_it_works")
+  const batasan = teks.get("limitations")
+  const balanceSign =
+    data && Number.isFinite(data.rice_balance_ton) && data.rice_balance_ton > 0 ? "+" : ""
+
+  const limitationPoints = parseLimitationPoints(batasan?.body_md || "")
+  const mapPreviewStatusInfo = mapPreviewProvince
+    ? tampilanStatus(mapPreviewProvince.status)
+    : null
+
+  const totalProv = Math.max(provinceCount, 1)
+  const surplusPct = data ? (data.jumlah_status.surplus / totalProv) * 100 : 0
+  const balancedPct = data ? (data.jumlah_status.balanced / totalProv) * 100 : 0
+  const defisitPct = data ? (data.jumlah_status.defisit / totalProv) * 100 : 0
+
+  const coveragePct =
+    topExampleFlow && exampleToProv && exampleToProv.kebutuhan_beras_ton > 0
+      ? Math.min(100, (topExampleFlow.ton / exampleToProv.kebutuhan_beras_ton) * 100)
+      : null
+
+  return (
+    <div className="w-full overflow-x-clip bg-(--bg) text-(--ink)" ref={landingRootRef}>
+      {/* 1. HERO (tetap satu instance saat loading selesai agar kanvas 3D tidak ter-remount) */}
+      <div className="relative z-10" data-stack-section="">
         <RiceFlowHero
           activeYear={activeYear}
           dashboardTo={`/dashboard${tahunSuffix}`}
-          flows={flowsQuery.data ?? []}
+          flows={flowsQuery.data ?? EMPTY_FLOWS}
           geoData={geoQuery.data}
+          jumlahStatus={data?.jumlah_status}
           mapTo={`/peta${tahunSuffix}`}
           onSelectProvince={handleSelectHeroProvince}
-          provinces={mapProvincesQuery.data ?? []}
+          provinces={mapProvincesQuery.data ?? EMPTY_PROVINCES}
           provincesByCode={mapProvincesQuery.byCode}
           sdg2Title={heroSdg2}
           subtitle={heroSubtitle}
           title={heroTitle}
         />
+      </div>
+
+      {isWaitingData ? (
         <div className="mx-auto w-full max-w-[1200px] space-y-12 px-6 py-20 sm:px-8">
           <Skeleton className="h-32 w-full rounded-[28px]" />
           <Skeleton className="h-[380px] w-full rounded-[28px]" />
@@ -563,63 +595,21 @@ export function LandingPage() {
             <Skeleton className="h-28 w-full rounded-[16px]" />
           </div>
         </div>
-      </div>
-    )
-  }
-
-  const data = summary.data
-  const about = teks.get("about")
-  const caraKerja = teks.get("how_it_works")
-  const batasan = teks.get("limitations")
-  const balanceSign = Number.isFinite(data.rice_balance_ton) && data.rice_balance_ton > 0 ? "+" : ""
-
-  const limitationPoints = parseLimitationPoints(batasan?.body_md || "")
-  const mapPreviewStatusInfo = mapPreviewProvince
-    ? tampilanStatus(mapPreviewProvince.status)
-    : null
-
-  const totalProv = Math.max(provinceCount, 1)
-  const surplusPct = (data.jumlah_status.surplus / totalProv) * 100
-  const balancedPct = (data.jumlah_status.balanced / totalProv) * 100
-  const defisitPct = (data.jumlah_status.defisit / totalProv) * 100
-
-  const coveragePct =
-    topExampleFlow && exampleToProv && exampleToProv.kebutuhan_beras_ton > 0
-      ? Math.min(100, (topExampleFlow.ton / exampleToProv.kebutuhan_beras_ton) * 100)
-      : null
-
-  return (
-    <div className="w-full overflow-x-clip bg-(--bg) text-(--ink)" ref={landingRootRef}>
-      {/* 1. HERO (struktur & 3D dipertahankan penuh, tertimpa lembut oleh section Tentang saat digulir) */}
-      <div className="relative z-10" data-stack-section="">
-        <RiceFlowHero
-          activeYear={activeYear}
-          dashboardTo={`/dashboard${tahunSuffix}`}
-          flows={flowsQuery.data ?? []}
-          geoData={geoQuery.data}
-          jumlahStatus={data.jumlah_status}
-          mapTo={`/peta${tahunSuffix}`}
-          onSelectProvince={handleSelectHeroProvince}
-          provinces={mapProvincesQuery.data ?? []}
-          provincesByCode={mapProvincesQuery.byCode}
-          sdg2Title={heroSdg2}
-          subtitle={heroSubtitle}
-          title={heroTitle}
-        />
-      </div>
+      ) : (
+        <>
 
       {/* 2. TENTANG — ringkas + animasi warna mengikuti scroll + efek menimpa hero */}
-      <div aria-hidden="true" className="h-0 scroll-mt-20" id="tentang" />
+      <div aria-hidden="true" className="h-0 scroll-mt-0" id="tentang" />
       <ScrollRevealAboutSection label={about?.title || "Tentang RiceGuard"} />
 
       {/* 3. MASALAH — foto sawah terasering realistis + 2 widget mengambang + 4 ubin CountUp */}
-      <div aria-hidden="true" className="h-0 scroll-mt-20" id="masalah" />
+      <div aria-hidden="true" className="h-0 scroll-mt-0" id="masalah" />
       <section
         aria-labelledby="judul-masalah"
-        className="relative z-[12] rounded-t-[32px] bg-(--bg) py-24 shadow-[0_-24px_56px_-24px_rgba(16,38,26,0.18)] sm:py-28 lg:rounded-t-[40px]"
+        className="relative z-[12] rounded-t-[32px] bg-(--bg) pt-24 pb-28 shadow-[0_-24px_56px_-24px_rgba(16,38,26,0.18)] sm:pt-28 sm:pb-32 lg:flex lg:min-h-[100svh] lg:flex-col lg:justify-center lg:rounded-t-[40px] lg:pb-36"
         data-stack-section=""
       >
-        <div className="mx-auto max-w-[1200px] px-6 sm:px-8">
+        <div className="mx-auto w-full max-w-[1200px] px-6 sm:px-8" data-stack-inner="">
           <div className="grid items-end gap-6 lg:grid-cols-12" data-reveal="">
             <div className="lg:col-span-7">
               <SectionPill label="Masalahnya" />
@@ -809,13 +799,13 @@ export function LandingPage() {
       </section>
 
       {/* 4. PETA — tata letak bento dengan pratinjau choropleth interaktif */}
-      <div aria-hidden="true" className="h-0 scroll-mt-20" id="peta" />
+      <div aria-hidden="true" className="h-0 scroll-mt-0" id="peta" />
       <section
         aria-labelledby="judul-peta"
-        className="relative z-[13] rounded-t-[32px] border-t border-(--line) bg-(--bg-soft) py-24 shadow-[0_-24px_56px_-24px_rgba(16,38,26,0.18)] sm:py-28 lg:rounded-t-[40px]"
+        className="relative z-[13] rounded-t-[32px] border-t border-(--line) bg-(--bg-soft) pt-24 pb-28 shadow-[0_-24px_56px_-24px_rgba(16,38,26,0.18)] sm:pt-28 sm:pb-32 lg:flex lg:min-h-[100svh] lg:flex-col lg:justify-center lg:rounded-t-[40px] lg:pb-36"
         data-stack-section=""
       >
-        <div className="mx-auto max-w-[1200px] px-6 sm:px-8">
+        <div className="mx-auto w-full max-w-[1200px] px-6 sm:px-8" data-stack-inner="">
           <div className="grid items-end gap-6 lg:grid-cols-12" data-reveal="">
             <div className="lg:col-span-7">
               <SectionPill label="Peta" />
@@ -922,7 +912,7 @@ export function LandingPage() {
 
               {/* Chip kecil di kanan bawah */}
               <Link
-                className="absolute right-4 bottom-4 z-20 inline-flex min-h-11 items-center gap-1.5 rounded-full bg-(--primary-deep)/92 px-4 text-[12.5px] font-semibold text-white transition-colors hover:bg-(--primary) sm:right-5 sm:bottom-5 sm:min-h-9 dark:bg-(--primary) dark:text-[#09150f]"
+                className="absolute right-4 bottom-4 z-20 inline-flex min-h-11 items-center gap-1.5 rounded-full bg-(--primary-deep)/92 px-4 text-[12.5px] font-semibold text-white transition-colors hover:bg-(--primary) sm:right-5 sm:bottom-5 sm:min-h-9 dark:bg-(--primary) dark:text-(--primary-foreground)"
                 to={`/peta?layer=${activePreviewLayer}${mapPreviewProvince ? `&prov=${mapPreviewProvince.kode_bps}` : ""}${tahun ? `&tahun=${tahun}` : ""}`}
               >
                 <span>Klik provinsi untuk detail</span>
@@ -1036,13 +1026,13 @@ export function LandingPage() {
       </section>
 
       {/* 5. CARA KERJA — ringkas, berikon, dengan animasi alur bertahap */}
-      <div aria-hidden="true" className="h-0 scroll-mt-20" id="cara-kerja" />
+      <div aria-hidden="true" className="h-0 scroll-mt-0" id="cara-kerja" />
       <section
         aria-labelledby="judul-cara-kerja"
-        className="relative z-[14] rounded-t-[32px] border-t border-(--line) bg-(--bg) py-24 shadow-[0_-24px_56px_-24px_rgba(16,38,26,0.18)] sm:py-28 lg:rounded-t-[40px]"
+        className="relative z-[14] rounded-t-[32px] border-t border-(--line) bg-(--bg) pt-24 pb-28 shadow-[0_-24px_56px_-24px_rgba(16,38,26,0.18)] sm:pt-28 sm:pb-32 lg:flex lg:min-h-[100svh] lg:flex-col lg:justify-center lg:rounded-t-[40px] lg:pb-36"
         data-stack-section=""
       >
-        <div className="mx-auto max-w-[1200px] px-6 sm:px-8">
+        <div className="mx-auto w-full max-w-[1200px] px-6 sm:px-8" data-stack-inner="">
           <div className="grid items-end gap-6 lg:grid-cols-12" data-reveal="">
             <div className="lg:col-span-7">
               <SectionPill label={caraKerja?.title || "Cara Kerja"} />
@@ -1268,13 +1258,13 @@ export function LandingPage() {
       </section>
 
       {/* 6. DATA & BATASAN — tata letak editorial di latar --bg-soft */}
-      <div aria-hidden="true" className="h-0 scroll-mt-20" id="data" />
+      <div aria-hidden="true" className="h-0 scroll-mt-0" id="data" />
       <section
         aria-labelledby="judul-data"
-        className="relative z-[15] rounded-t-[32px] border-t border-(--line) bg-(--bg-soft) py-24 shadow-[0_-24px_56px_-24px_rgba(16,38,26,0.18)] sm:py-28 lg:rounded-t-[40px]"
+        className="relative z-[15] rounded-t-[32px] border-t border-(--line) bg-(--bg-soft) pt-24 pb-28 shadow-[0_-24px_56px_-24px_rgba(16,38,26,0.18)] sm:pt-28 sm:pb-32 lg:flex lg:min-h-[100svh] lg:flex-col lg:justify-center lg:rounded-t-[40px] lg:pb-36"
         data-stack-section=""
       >
-        <div className="mx-auto max-w-[1200px] px-6 sm:px-8">
+        <div className="mx-auto w-full max-w-[1200px] px-6 sm:px-8" data-stack-inner="">
           <div className="grid items-end gap-6 lg:grid-cols-12" data-reveal="">
             <div className="lg:col-span-7">
               <SectionPill label="Data & batasan" />
@@ -1388,6 +1378,8 @@ export function LandingPage() {
         deficitCount={data.jumlah_status.defisit}
         tahunSuffix={tahunSuffix}
       />
+        </>
+      )}
     </div>
   )
 }

@@ -14,17 +14,17 @@ import {
   Network,
   PanelLeftClose,
   PanelLeftOpen,
-  Sprout,
   Sun,
   TrendingUp,
   type LucideIcon,
 } from "lucide-react"
-import { Link, NavLink, Outlet, useLocation } from "react-router-dom"
+import { Link, NavLink, Outlet, useLocation, useMatch, useResolvedPath } from "react-router-dom"
 
 import { DisclaimerPopover } from "@/components/layout/DisclaimerPopover"
 import { Footer } from "@/components/layout/Footer"
 import { YearSelect } from "@/components/layout/YearSelect"
 import { Button } from "@/components/ui/button"
+import { RiceGuardLogo } from "@/components/ui/RiceGuardLogo"
 import { Separator } from "@/components/ui/separator"
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet"
 import {
@@ -122,17 +122,20 @@ function SidebarNavItem({
   onNavigate?: () => void
 }) {
   const Icon = item.icon
+  const resolved = useResolvedPath(item.to)
+  const isActive = Boolean(useMatch({ path: resolved.pathname, end: false }))
+
+  // Gunakan className string agar TooltipTrigger asChild (Radix Slot) tidak mengubah fungsi menjadi string mentah.
   const linkNode = (
     <NavLink
-      className={({ isActive }) =>
-        cn(
-          "flex items-center gap-2.5 rounded-lg text-sm font-medium transition-colors duration-150",
-          collapsed ? "justify-center px-2 py-2.5" : "px-3 py-2",
-          isActive
-            ? "bg-accent-lime font-semibold text-accent-lime-foreground"
-            : "text-muted-foreground hover:bg-accent hover:text-accent-foreground",
-        )
-      }
+      aria-label={collapsed ? item.label : undefined}
+      className={cn(
+        "flex items-center rounded-lg text-sm font-medium transition-colors duration-150",
+        collapsed ? "mx-auto size-10 justify-center" : "gap-2.5 px-3 py-2",
+        isActive
+          ? "bg-accent-lime font-semibold text-accent-lime-foreground dark:[&_svg]:text-primary"
+          : "text-muted-foreground hover:bg-accent hover:text-accent-foreground",
+      )}
       onClick={onNavigate}
       to={`${item.to}${suffix}`}
     >
@@ -169,8 +172,11 @@ function SidebarNavGroups({
   onNavigate?: () => void
 }) {
   return (
-    <nav aria-label="Navigasi aplikasi" className="flex flex-col gap-5">
-      <div className="space-y-1">
+    <nav
+      aria-label="Navigasi aplikasi"
+      className={cn("flex flex-col", collapsed ? "gap-3" : "gap-5")}
+    >
+      <div className={collapsed ? "space-y-1.5" : "space-y-1"}>
         {!collapsed ? (
           <p className="px-3 pb-1 text-[11px] font-semibold tracking-wider text-muted-foreground/80 uppercase">
             UTAMA
@@ -187,14 +193,14 @@ function SidebarNavGroups({
         ))}
       </div>
 
-      <div className="space-y-1">
+      {collapsed ? <Separator className="mx-auto w-7" /> : null}
+
+      <div className={collapsed ? "space-y-1.5" : "space-y-1"}>
         {!collapsed ? (
           <p className="px-3 pb-1 text-[11px] font-semibold tracking-wider text-muted-foreground/80 uppercase">
             ALAT &amp; DATA
           </p>
-        ) : (
-          <Separator className="mx-auto my-1 w-8" />
-        )}
+        ) : null}
         {toolsNav.map((item) => (
           <SidebarNavItem
             collapsed={collapsed}
@@ -266,11 +272,10 @@ export function AppShellLayout({ mode = "standard" }: AppShellLayoutProps) {
     <Button
       asChild
       className={cn(
-        "w-full",
-        collapsed ? "justify-center px-0" : "justify-center",
+        collapsed ? "mx-auto flex size-10 justify-center rounded-lg px-0" : "w-full justify-center",
         isLaporanActive
-          ? "bg-accent-lime font-semibold text-accent-lime-foreground hover:bg-accent-lime hover:brightness-95"
-          : "border-primary text-primary hover:bg-primary/10",
+          ? "bg-accent-lime font-semibold text-accent-lime-foreground hover:bg-accent-lime hover:brightness-95 dark:[&_svg]:text-primary"
+          : "border-primary text-primary hover:bg-primary/10 dark:border-border dark:bg-secondary/50 dark:text-foreground dark:hover:bg-accent",
       )}
       size={collapsed ? "icon" : "sm"}
       variant={isLaporanActive ? "default" : "outline"}
@@ -286,8 +291,8 @@ export function AppShellLayout({ mode = "standard" }: AppShellLayoutProps) {
     <Button
       asChild
       className={cn(
-        "w-full text-muted-foreground hover:text-foreground",
-        collapsed ? "justify-center px-0" : "justify-start",
+        "text-muted-foreground hover:text-foreground",
+        collapsed ? "mx-auto flex size-10 justify-center rounded-lg px-0" : "w-full justify-start",
       )}
       size={collapsed ? "icon" : "sm"}
       variant="ghost"
@@ -304,7 +309,7 @@ export function AppShellLayout({ mode = "standard" }: AppShellLayoutProps) {
       <div className="flex min-h-svh bg-background text-foreground">
         <aside
           className={cn(
-            "sticky top-0 hidden h-svh shrink-0 flex-col border-r bg-sidebar text-sidebar-foreground transition-[width] duration-200 ease-out lg:flex",
+            "sticky top-0 hidden h-svh shrink-0 flex-col overflow-x-hidden border-r bg-sidebar text-sidebar-foreground transition-[width] duration-200 ease-out lg:flex",
             collapsed ? "w-[72px]" : "w-64",
           )}
         >
@@ -316,13 +321,11 @@ export function AppShellLayout({ mode = "standard" }: AppShellLayoutProps) {
           >
             {!collapsed ? (
               <Link
-                className="flex min-w-0 items-center gap-2 font-display text-base font-bold tracking-tight text-sidebar-foreground transition-colors hover:text-primary"
+                aria-label="RiceGuard — Kembali ke beranda"
+                className="flex min-w-0 items-center transition-opacity hover:opacity-85"
                 to={`/${suffix}`}
               >
-                <span className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground">
-                  <Sprout aria-hidden="true" className="size-4" />
-                </span>
-                <span className="truncate">RiceGuard</span>
+                <RiceGuardLogo className="h-6.5 w-auto" variant="lockup" />
               </Link>
             ) : null}
 
@@ -330,8 +333,16 @@ export function AppShellLayout({ mode = "standard" }: AppShellLayoutProps) {
               <TooltipTrigger asChild>
                 <Button
                   aria-label={collapsed ? "Perluas sidebar" : "Ciutkan sidebar"}
-                  onClick={() => setCollapsed((prev) => !prev)}
-                  size="icon-sm"
+                  className={cn(
+                    "rounded-lg text-muted-foreground hover:text-foreground",
+                    collapsed && "size-10",
+                  )}
+                  onClick={(event) => {
+                    // Lepas fokus hanya saat klik pointer agar ring fokus tidak menempel di tombol header.
+                    if (event.detail > 0) event.currentTarget.blur()
+                    setCollapsed((prev) => !prev)
+                  }}
+                  size={collapsed ? "icon" : "icon-sm"}
                   type="button"
                   variant="ghost"
                 >
@@ -356,7 +367,7 @@ export function AppShellLayout({ mode = "standard" }: AppShellLayoutProps) {
             />
           </div>
 
-          <div className="space-y-2 border-t p-3">
+          <div className={cn("border-t p-3", collapsed ? "space-y-1.5" : "space-y-2")}>
             {collapsed ? (
               <Tooltip>
                 <TooltipTrigger asChild>{unduhLaporanButton}</TooltipTrigger>
@@ -400,13 +411,9 @@ export function AppShellLayout({ mode = "standard" }: AppShellLayoutProps) {
                   className="flex flex-col gap-0 bg-sidebar p-0 text-sidebar-foreground"
                   side="left"
                 >
-                  <div className="flex h-14 shrink-0 items-center gap-2 border-b px-4">
-                    <span className="flex size-7 items-center justify-center rounded-lg bg-primary text-primary-foreground">
-                      <Sprout aria-hidden="true" className="size-4" />
-                    </span>
-                    <SheetTitle className="font-display text-base font-bold">
-                      RiceGuard
-                    </SheetTitle>
+                  <div className="flex h-14 shrink-0 items-center border-b px-4">
+                    <RiceGuardLogo className="h-6.5 w-auto" variant="lockup" />
+                    <SheetTitle className="sr-only">RiceGuard</SheetTitle>
                   </div>
 
                   <div className="flex-1 overflow-y-auto px-3 py-4">
@@ -422,7 +429,7 @@ export function AppShellLayout({ mode = "standard" }: AppShellLayoutProps) {
                   <div className="space-y-2 p-3">
                     <Button
                       asChild
-                      className="w-full border-primary text-primary hover:bg-primary/10"
+                      className="w-full border-primary text-primary hover:bg-primary/10 dark:border-border dark:bg-secondary/50 dark:text-foreground dark:hover:bg-accent"
                       size="sm"
                       variant="outline"
                     >
@@ -453,11 +460,11 @@ export function AppShellLayout({ mode = "standard" }: AppShellLayoutProps) {
               </Sheet>
 
               <Link
-                className="flex min-w-0 shrink-0 items-center gap-2 font-display text-sm font-bold tracking-tight lg:hidden"
+                aria-label="RiceGuard — Kembali ke beranda"
+                className="flex min-w-0 shrink-0 items-center transition-opacity hover:opacity-85 lg:hidden"
                 to={`/${suffix}`}
               >
-                <Sprout aria-hidden="true" className="size-4 text-primary" />
-                <span>RiceGuard</span>
+                <RiceGuardLogo className="h-6 w-auto" variant="lockup" />
               </Link>
 
               <div className="hidden min-w-0 items-center gap-2 text-sm lg:flex">

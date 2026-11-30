@@ -37,19 +37,19 @@ export function LimitationBanner() {
 
   return (
     <div
-      className="w-full border-b border-(--primary-tint-2,var(--border)) bg-(--primary-tint,var(--secondary)) text-(--primary-deep,var(--foreground))"
+      className="w-full border-b border-(--primary-tint-2,var(--border)) bg-(--primary-tint,var(--secondary)) text-(--primary-deep,var(--foreground)) dark:border-border dark:bg-card/90 dark:text-muted-foreground"
       role="note"
     >
       <div className="mx-auto flex max-w-7xl items-center gap-2 px-4 py-2 text-xs leading-relaxed sm:px-6 sm:text-[13px]">
         <Info
           aria-hidden="true"
-          className="size-4 shrink-0 text-primary"
+          className="size-4 shrink-0 text-primary dark:text-muted-foreground"
         />
-        <p className="flex-1">
-          Neraca Beras = produksi - estimasi kebutuhan konsumsi, bukan stok aktual. Rekomendasi
-          bersifat potensial, bukan rencana logistik.{" "}
+        <p className="flex-1 text-pretty">
+          Neraca Beras = produksi &minus; estimasi kebutuhan konsumsi, bukan stok aktual.
+          Rekomendasi bersifat potensial, bukan rencana logistik.{" "}
           <Link
-            className="font-medium text-primary underline decoration-primary/50 underline-offset-4 transition-colors hover:text-primary/80"
+            className="font-medium text-primary underline decoration-primary/50 underline-offset-4 transition-colors hover:text-primary/80 dark:text-foreground dark:decoration-border dark:hover:text-primary"
             to="/data#batasan"
           >
             Baca batasan lengkap

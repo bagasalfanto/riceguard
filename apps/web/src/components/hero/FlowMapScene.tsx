@@ -1043,6 +1043,7 @@ export function FlowMapScene({
         let benchActive = !isMobile
         let benchStart = 0
         let benchFrames = 0
+        let capped30Fps = false
 
         const raycaster = new Raycaster()
         const pointerNdc = new Vector2()
@@ -1355,14 +1356,15 @@ export function FlowMapScene({
           rafId = null
           if (disposed || !isVisible || document.hidden) return
 
-          const highRateMode = !introComplete || benchActive
+          const highRateMode = !capped30Fps && (!introComplete || benchActive)
           const minInterval = highRateMode ? 0 : 1000 / 30
           if (now - lastRenderTime < minInterval) {
             rafId = window.requestAnimationFrame(step)
             return
           }
 
-          const dt = Math.min((now - lastFrameTime) / 1000, 0.08)
+          const rawDeltaMs = now - lastFrameTime
+          const dt = Math.min(rawDeltaMs / 1000, 0.08)
           lastFrameTime = now
           lastRenderTime = now
           elapsedAnim += dt
@@ -1403,7 +1405,8 @@ export function FlowMapScene({
           }
 
           if (benchActive) {
-            if (benchStart === 0) {
+            // Jeda > 400ms (mis. pindah tab / hidrasi halaman) tidak dihitung sebagai FPS rendah
+            if (benchStart === 0 || rawDeltaMs > 400) {
               benchStart = now
               benchFrames = 0
             } else {
@@ -1413,9 +1416,21 @@ export function FlowMapScene({
                 const avgFps = (benchFrames * 1000) / elapsedBench
                 benchActive = false
                 container.dataset.avgFps = String(Math.round(avgFps))
-                if (avgFps < 40) {
+                if (avgFps < 15) {
                   onLowFpsRef.current?.()
                   return
+                }
+                if (avgFps < 40) {
+                  capped30Fps = true
+                  container.dataset.fpsCap = "30"
+                  if (avgFps < 25) {
+                    renderer.setPixelRatio(1)
+                    renderer.setSize(
+                      Math.max(container.clientWidth, 1),
+                      Math.max(container.clientHeight, 1),
+                      false,
+                    )
+                  }
                 }
               }
             }
