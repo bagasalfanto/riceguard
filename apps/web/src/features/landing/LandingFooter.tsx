@@ -3,6 +3,7 @@ import { Link } from "react-router-dom"
 
 import { Button } from "@/components/ui/button"
 import { CountUp } from "@/components/ui/CountUp"
+import { RiceGuardLogo } from "@/components/ui/RiceGuardLogo"
 import { useForecastStatus } from "@/features/forecast/forecastData"
 
 export interface LandingFooterProps {
@@ -233,20 +234,23 @@ export function LandingFooter({ deficitCount, activeYear, tahunSuffix }: Landing
 
         {/* Baris Hak Cipta + Catatan Data + Kembali ke atas */}
         <div className="flex flex-col items-center justify-between gap-3 border-t border-(--line) px-6 py-5 text-xs text-(--muted-ink) sm:flex-row sm:px-10 lg:px-14">
-          <p className="text-center sm:text-left">
-            © 2026 <strong className="font-semibold text-(--ink)">RiceGuard</strong> · SDG 2 Tanpa
-            Kelaparan. Data: BPS dan Bapanas, {activeYear}. Neraca = produksi − estimasi konsumsi,
-            bukan stok aktual. Rekomendasi bersifat potensial.
-          </p>
+            <p className="flex flex-wrap items-center justify-center gap-x-1.5 text-center sm:justify-start sm:text-left">
+              <RiceGuardLogo className="size-4.5 shrink-0" decorative variant="mark" />
+              <span>
+                © 2026 <strong className="font-semibold text-(--ink)">RiceGuard</strong> · SDG 2 Tanpa
+                Kelaparan. Data: BPS dan Bapanas, {activeYear}. Neraca = produksi − estimasi
+                konsumsi, bukan stok aktual. Rekomendasi bersifat potensial.
+              </span>
+            </p>
 
-          <button
-            className="inline-flex min-h-11 shrink-0 cursor-pointer items-center gap-1.5 rounded-full px-3 font-medium text-(--ink) transition-colors hover:bg-(--bg-muted) hover:text-(--primary-deep) sm:min-h-9"
-            onClick={scrollToTop}
-            type="button"
-          >
-            <span>Kembali ke atas</span>
-            <ArrowUp aria-hidden="true" className="size-3.5" />
-          </button>
+            <button
+              className="inline-flex min-h-11 shrink-0 cursor-pointer items-center gap-1.5 rounded-full px-3 font-medium text-(--ink) transition-colors hover:bg-(--bg-muted) hover:text-(--primary-deep) sm:min-h-9"
+              onClick={scrollToTop}
+              type="button"
+            >
+              <span>Kembali ke atas</span>
+              <ArrowUp aria-hidden="true" className="size-3.5" />
+            </button>
         </div>
       </div>
     </footer>

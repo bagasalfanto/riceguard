@@ -13,6 +13,7 @@ last-verified: 2026-11-30
 
 - **Palet tunggal putih + hijau muda (*clean editorial agrarian*):** permukaan putih bersih (`--bg: #FFFFFF`) berselang-seling dengan hijau muda pucat (`--bg-soft: #F6FAF7`, `--bg-tint: #EEF3EF`, sorotan `--mint: #DCEFE2`), primer hijau agraris (`--primary: #1B6B45`, hover/judul hero `--primary-deep: #0F4A2E`), tanpa blok hijau tua pekat besar maupun callout kuning/amber. Mode gelap (`.dark`) tetap dirawat penuh sebagai tema sekunder.
 - **Tipografi (`apps/web/index.html`):** `Public Sans` (400–800) untuk antarmuka, judul, dan angka bisnis `tabular-nums` (`--font-sans` / `--font-display`), `Source Serif 4` (500–700 & italic 500–600, `--font-serif`) untuk aksen kata kunci judul, angka besar, dan tautan italic footer, serta `JetBrains Mono` (`--font-mono`) khusus `kode_bps`, rumus ringkas, UUID, dan detail JSON audit.
+- **Identitas visual & logo (`RiceGuardLogo.tsx`, `public/favicon.png`, `public/apple-touch-icon.png`):** menggunakan logo resmi huruf `R` dengan tangkai padi & wordmark (`logo-riceguard.png` & `logo-mark.png` pada tema terang; varian adaptif `logo-riceguard-dark.png` & `logo-mark-dark.png` untuk `.dark`) pada `LandingLayout`, `AppShellLayout`, `AdminLayout`, `AdminLoginPage`, `LandingFooter`, serta header cetak `laporan.html`.
 - **Redundansi non-warna wajib:** status (`surplus`, `balanced`, `defisit` → `Surplus`, `Seimbang`, `Defisit`) **tidak pernah** mengandalkan warna semata — selalu disertai label teks, ikon arah (`ArrowUpRight`, `Minus`, `ArrowDownRight`), pola CSS di legenda peta (`solid`, `garis`, `titik`), serta simbol `[+]`, `[=]`, `[-]` dan arsiran Matplotlib (`///`, `...`, `xxx`) pada laporan cetak.
 - **Integritas angka:** angka bisnis memakai `tabular-nums` dan pemformat `id-ID` (`src/lib/format.ts`).
 
@@ -63,14 +64,14 @@ Tailwind CSS v4 dikonfigurasi dengan custom variant `@custom-variant dark (&:is(
 
 ### 3.5 Komponen Primitif (`apps/web/src/components/ui/`)
 
-Memakai komponen shadcn/ui (Radix UI + Tailwind v4): `alert`, `alert-dialog`, `badge`, `button` (`size-8`/`size-9` & perluasan area sentuh `after:` pada tombol ikon seluler), `card` (mendukung prop `density`: `"default"`, `"compact"`, dan `"flush"`), `dialog`, `dropdown-menu`, `input`, `label`, `progress`, `separator`, `sheet`, `skeleton`, `slider`, `sonner`, `switch`, `table`, `tabs`, `textarea`, `tooltip`.
+Memakai komponen shadcn/ui (Radix UI + Tailwind v4): `alert`, `alert-dialog`, `badge`, `button` (`size-8`/`size-9` & perluasan area sentuh `after:` pada tombol ikon seluler), `card` (mendukung prop `density`: `"default"`, `"compact"`, dan `"flush"`), `dialog`, `dropdown-menu`, `input`, `label`, `progress`, `RiceGuardLogo`, `separator`, `sheet`, `skeleton`, `slider`, `sonner`, `switch`, `table`, `tabs`, `textarea`, `tooltip`.
 
 ## 4. State UI Standar & Desain Cetak Laporan
 
 - **Loading:** `Skeleton` berdimensi sesuai kartu, tabel, atau peta target.
 - **Error:** `Alert` (`variant="destructive"`) berisi pesan `ApiError` terstruktur + tombol `"Coba lagi"`.
 - **Kosong / Gating:** halaman `/tren` menampilkan pesan `"Butuh minimal 2 tahun data"` saat tahun published < 2; halaman `/prediksi` menampilkan `"Prediksi belum tersedia"` + alasan dari `details.alasan` saat `503` (tanpa angka pengganti).
-- **Cetak laporan A4 (`laporan.html` & `services/pdf.py`):** ukuran `@page { size: A4 portrait; margin: 12mm 12mm 18mm 12mm; }`, toolbar `Cetak / Simpan PDF` yang disembunyikan saat `@media print`, footer teks persisten (versi dataset, tanggal cetak, batasan klaim) lewat `position: fixed`, grafik/peta PNG Matplotlib `Agg` berarsir, dan `window.print()` otomatis saat halaman dibuka. Nomor halaman `Halaman X / Y` tidak dipakai karena margin box `@page` tidak didukung browser.
+- **Cetak laporan A4 (`laporan.html` & `services/pdf.py`):** ukuran `@page { size: A4 portrait; margin: 12mm 12mm 18mm 12mm; }`, header bermerek logo mark `RiceGuard`, toolbar `Cetak / Simpan PDF` yang disembunyikan saat `@media print`, footer teks persisten (versi dataset, tanggal cetak, batasan klaim) lewat `position: fixed`, grafik/peta PNG Matplotlib `Agg` berarsir, dan `window.print()` otomatis saat halaman dibuka. Nomor halaman `Halaman X / Y` tidak dipakai karena margin box `@page` tidak didukung browser.
 
 ## 5. Target Responsif, Performa & Aksesibilitas
 

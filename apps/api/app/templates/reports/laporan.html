@@ -32,11 +32,20 @@
     }
 
     .brand {
+      display: flex;
+      align-items: center;
+      gap: 5pt;
       font-size: 8pt;
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.6pt;
       color: #334155;
+    }
+
+    .brand-mark {
+      width: 15pt;
+      height: 15pt;
+      object-fit: contain;
     }
 
     h1 {
@@ -304,7 +313,14 @@
   </div>
   <header class="header">
     <div>
-      <div class="brand">RiceGuard · Ketahanan Beras Indonesia</div>
+      <div class="brand">
+        <img
+          class="brand-mark"
+          alt="Logo RiceGuard"
+          src="data:image/png;base64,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"
+        />
+        <span>RiceGuard · Ketahanan Beras Indonesia</span>
+      </div>
       <h1>{{ data.judul }}</h1>
       <p class="subjudul">{{ data.subjudul }} — Tahun {{ data.tahun }}</p>
     </div>

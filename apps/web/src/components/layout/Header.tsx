@@ -1,10 +1,11 @@
 import { useQuery } from "@tanstack/react-query"
-import { FileDown, Menu, Moon, Sprout, Sun } from "lucide-react"
+import { FileDown, Menu, Moon, Sun } from "lucide-react"
 import { useState } from "react"
 import { Link, NavLink } from "react-router-dom"
 
 import { YearSelect } from "@/components/layout/YearSelect"
 import { Button } from "@/components/ui/button"
+import { RiceGuardLogo } from "@/components/ui/RiceGuardLogo"
 import { Separator } from "@/components/ui/separator"
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet"
 import { useForecastStatus } from "@/features/forecast/forecastData"
@@ -98,9 +99,12 @@ export function Header() {
   return (
     <header className="sticky top-0 z-40 border-b bg-background/90 backdrop-blur-md">
       <div className="mx-auto flex min-h-14 max-w-7xl items-center gap-2 px-4 sm:px-6">
-        <Link className="flex shrink-0 items-center gap-2 font-display font-bold tracking-tight" to={`/${suffix}`}>
-          <Sprout aria-hidden="true" className="size-5 text-primary" />
-          RiceGuard
+        <Link
+          aria-label="RiceGuard — Kembali ke beranda"
+          className="flex shrink-0 items-center transition-opacity hover:opacity-85"
+          to={`/${suffix}`}
+        >
+          <RiceGuardLogo className="h-6.5 w-auto" variant="lockup" />
         </Link>
 
         <Separator className="mx-2 hidden h-6 xl:block" orientation="vertical" />

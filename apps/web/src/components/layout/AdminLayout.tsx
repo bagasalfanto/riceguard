@@ -10,7 +10,6 @@ import {
   Menu,
   Moon,
   ShieldAlert,
-  Sprout,
   Sun,
   Upload,
   UserCheck,
@@ -20,6 +19,7 @@ import { Link, NavLink, Navigate, Outlet, useLocation } from "react-router-dom"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
+import { RiceGuardLogo } from "@/components/ui/RiceGuardLogo"
 import { Separator } from "@/components/ui/separator"
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -188,14 +188,12 @@ export function AdminLayout() {
       <aside className="sticky top-0 hidden h-svh w-64 shrink-0 flex-col border-r bg-sidebar text-sidebar-foreground lg:flex">
         <div className="flex h-14 items-center justify-between border-b px-4">
           <Link
-            className="flex items-center gap-2 font-display text-base font-bold tracking-tight"
+            aria-label="RiceGuard Admin"
+            className="flex min-w-0 items-center gap-2 transition-opacity hover:opacity-85"
             to="/admin"
           >
-            <span className="flex size-7 items-center justify-center rounded-lg bg-primary text-primary-foreground">
-              <Sprout aria-hidden="true" className="size-4" />
-            </span>
-            <span>RiceGuard</span>
-            <Badge className="border-transparent bg-accent-lime font-semibold text-accent-lime-foreground">
+            <RiceGuardLogo className="h-6 w-auto" variant="lockup" />
+            <Badge className="shrink-0 border-transparent bg-accent-lime font-semibold text-accent-lime-foreground">
               Admin
             </Badge>
           </Link>
@@ -253,11 +251,9 @@ export function AdminLayout() {
                 side="left"
               >
                 <div className="flex h-14 items-center gap-2 border-b px-4">
-                  <span className="flex size-7 items-center justify-center rounded-lg bg-primary text-primary-foreground">
-                    <Sprout aria-hidden="true" className="size-4" />
-                  </span>
-                  <SheetTitle className="font-display font-bold">RiceGuard</SheetTitle>
-                  <Badge className="border-transparent bg-accent-lime font-semibold text-accent-lime-foreground">
+                  <RiceGuardLogo className="h-6 w-auto" variant="lockup" />
+                  <SheetTitle className="sr-only">RiceGuard Admin</SheetTitle>
+                  <Badge className="shrink-0 border-transparent bg-accent-lime font-semibold text-accent-lime-foreground">
                     Admin
                   </Badge>
                 </div>
@@ -298,12 +294,12 @@ export function AdminLayout() {
               </SheetContent>
             </Sheet>
             <Link
-              className="flex items-center gap-2 font-display font-bold tracking-tight"
+              aria-label="RiceGuard Admin"
+              className="flex items-center gap-2 transition-opacity hover:opacity-85"
               to="/admin"
             >
-              <Sprout aria-hidden="true" className="size-5 text-primary" />
-              <span>RiceGuard</span>
-              <Badge className="border-transparent bg-accent-lime font-semibold text-accent-lime-foreground">
+              <RiceGuardLogo className="h-5.5 w-auto" variant="lockup" />
+              <Badge className="shrink-0 border-transparent bg-accent-lime font-semibold text-accent-lime-foreground">
                 Admin
               </Badge>
             </Link>

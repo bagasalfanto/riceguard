@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react"
-import { FileDown, Menu, Moon, Sprout, Sun } from "lucide-react"
+import { FileDown, Menu, Moon, Sun } from "lucide-react"
 import { Link, Outlet } from "react-router-dom"
 
 import { YearSelect } from "@/components/layout/YearSelect"
 import { Button } from "@/components/ui/button"
+import { RiceGuardLogo } from "@/components/ui/RiceGuardLogo"
 import { Separator } from "@/components/ui/separator"
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet"
 import { useTahun } from "@/hooks/useTahun"
@@ -100,14 +101,12 @@ export function LandingLayout() {
       <header className="sticky top-3 z-40 mx-auto w-full max-w-4xl px-4 sm:px-6">
         <div className="flex min-w-0 items-center justify-between gap-2 rounded-full border border-(--line) bg-(--hud-bg) px-3 py-2 shadow-[0_8px_24px_-12px_rgba(16,38,26,0.12)] backdrop-blur-md">
           <Link
-            className="flex shrink-0 items-center gap-2 rounded-full px-2 py-1 font-display text-sm font-bold tracking-tight text-(--ink) transition-colors hover:text-(--primary-deep)"
+            aria-label="RiceGuard — Kembali ke beranda"
+            className="flex shrink-0 items-center rounded-full px-2 py-1 transition-opacity hover:opacity-85"
             onClick={scrollToTop}
             to={`/${suffix}`}
           >
-            <span className="flex size-7 items-center justify-center rounded-full bg-(--primary) text-white">
-              <Sprout aria-hidden="true" className="size-4" />
-            </span>
-            <span>RiceGuard</span>
+            <RiceGuardLogo className="h-6.5 w-auto sm:h-7" variant="lockup" />
           </Link>
 
           <nav
@@ -161,13 +160,9 @@ export function LandingLayout() {
                 </Button>
               </SheetTrigger>
               <SheetContent className="flex flex-col gap-0 p-0" side="right">
-                <div className="flex h-14 shrink-0 items-center gap-2 border-b border-(--line) px-4">
-                  <span className="flex size-7 items-center justify-center rounded-full bg-(--primary) text-white">
-                    <Sprout aria-hidden="true" className="size-4" />
-                  </span>
-                  <SheetTitle className="font-display text-base font-bold text-(--ink)">
-                    RiceGuard
-                  </SheetTitle>
+                <div className="flex h-14 shrink-0 items-center border-b border-(--line) px-4">
+                  <RiceGuardLogo className="h-6.5 w-auto" variant="lockup" />
+                  <SheetTitle className="sr-only">RiceGuard</SheetTitle>
                 </div>
 
                 <div className="shrink-0 border-b border-(--line) px-4 py-3">

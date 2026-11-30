@@ -14,7 +14,6 @@ import {
   Network,
   PanelLeftClose,
   PanelLeftOpen,
-  Sprout,
   Sun,
   TrendingUp,
   type LucideIcon,
@@ -25,6 +24,7 @@ import { DisclaimerPopover } from "@/components/layout/DisclaimerPopover"
 import { Footer } from "@/components/layout/Footer"
 import { YearSelect } from "@/components/layout/YearSelect"
 import { Button } from "@/components/ui/button"
+import { RiceGuardLogo } from "@/components/ui/RiceGuardLogo"
 import { Separator } from "@/components/ui/separator"
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet"
 import {
@@ -321,13 +321,11 @@ export function AppShellLayout({ mode = "standard" }: AppShellLayoutProps) {
           >
             {!collapsed ? (
               <Link
-                className="flex min-w-0 items-center gap-2 font-display text-base font-bold tracking-tight text-sidebar-foreground transition-colors hover:text-primary"
+                aria-label="RiceGuard — Kembali ke beranda"
+                className="flex min-w-0 items-center transition-opacity hover:opacity-85"
                 to={`/${suffix}`}
               >
-                <span className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground">
-                  <Sprout aria-hidden="true" className="size-4" />
-                </span>
-                <span className="truncate">RiceGuard</span>
+                <RiceGuardLogo className="h-6.5 w-auto" variant="lockup" />
               </Link>
             ) : null}
 
@@ -413,13 +411,9 @@ export function AppShellLayout({ mode = "standard" }: AppShellLayoutProps) {
                   className="flex flex-col gap-0 bg-sidebar p-0 text-sidebar-foreground"
                   side="left"
                 >
-                  <div className="flex h-14 shrink-0 items-center gap-2 border-b px-4">
-                    <span className="flex size-7 items-center justify-center rounded-lg bg-primary text-primary-foreground">
-                      <Sprout aria-hidden="true" className="size-4" />
-                    </span>
-                    <SheetTitle className="font-display text-base font-bold">
-                      RiceGuard
-                    </SheetTitle>
+                  <div className="flex h-14 shrink-0 items-center border-b px-4">
+                    <RiceGuardLogo className="h-6.5 w-auto" variant="lockup" />
+                    <SheetTitle className="sr-only">RiceGuard</SheetTitle>
                   </div>
 
                   <div className="flex-1 overflow-y-auto px-3 py-4">
@@ -466,11 +460,11 @@ export function AppShellLayout({ mode = "standard" }: AppShellLayoutProps) {
               </Sheet>
 
               <Link
-                className="flex min-w-0 shrink-0 items-center gap-2 font-display text-sm font-bold tracking-tight lg:hidden"
+                aria-label="RiceGuard — Kembali ke beranda"
+                className="flex min-w-0 shrink-0 items-center transition-opacity hover:opacity-85 lg:hidden"
                 to={`/${suffix}`}
               >
-                <Sprout aria-hidden="true" className="size-4 text-primary" />
-                <span>RiceGuard</span>
+                <RiceGuardLogo className="h-6 w-auto" variant="lockup" />
               </Link>
 
               <div className="hidden min-w-0 items-center gap-2 text-sm lg:flex">
